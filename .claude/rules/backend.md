@@ -56,5 +56,5 @@ paths: ["backend/**"]
 - Don't mock database calls — use real SQLite test databases via fixtures.
 - Don't use `:memory:` SQLite without `StaticPool` — tables are invisible across connections without it.
 - Factory fixtures (`make_feed`, `make_article`, `make_category`) go in `conftest.py` — per-file helpers only when no factory covers the need.
-- A module that imports the `llm_client` singleton by name is also added to the `monkeypatch.setattr` list in the `fake_llm` fixture in `tests/conftest.py`.
+- A module that calls the LLM through the `llm_client` it imports by name is also added to the `monkeypatch.setattr` list in the `fake_llm` fixture in `tests/conftest.py`.
 - Patch lifespan side-effects in `test_client` fixture — don't let TestClient hit production DB or start scheduler.
