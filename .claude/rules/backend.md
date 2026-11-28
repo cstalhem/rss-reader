@@ -9,13 +9,16 @@ paths: ["backend/**"]
 - All API routes prefixed with `/api/`.
 - List endpoints must use lightweight schemas — omit large fields (HTML content, summaries) only needed in detail views.
 - SQLModel for models — not raw SQLAlchemy ORM classes. Models live in `models.py`.
+- API request and response schemas are pydantic `BaseModel` classes in `schemas.py`, and table models are never returned directly.
 - Categories are kebab-case, lowercase, English-only — normalized on storage.
+- Timestamps are naive local datetimes from `datetime.now()`, never timezone-aware ones like `datetime.now(UTC)`.
 - REST naming: nouns in URLs, HTTP methods as verbs. Action endpoints use POST with a noun (`POST /downloads` not `POST /pull`). Singleton resources skip IDs (`/api/preferences`, `/api/ollama/downloads`).
 - Don't mix CRUD with actions — saving config and triggering rescore are separate endpoints, not one overloaded call.
 
 ## SQLAlchemy / SQLite
 
 - SQLAlchemy does NOT detect in-place mutations to JSON columns. Reassign the entire value: `obj.field = {**obj.field, key: value}` — never mutate in place.
+- State and vocabulary columns are plain `str` fields guarded by a `CheckConstraint` named `ck_<table>_<column>`, and changing their values needs a hand-written Alembic migration.
 - Schema versioning via `schema_version` table in `database.py` — version-gated migrations run once per version bump, not every startup.
 - Startup code that references DB columns must run AFTER `_run_alembic_migrations()` — never inside the pre-migration `engine.begin()` block.
 - In Alembic migrations using `sa.text()` on SQLite, bind datetime params explicitly with `sa.bindparam(..., type_=sa.DateTime())` — never pass untyped Python datetime values.
@@ -27,6 +30,7 @@ paths: ["backend/**"]
 ## Dependencies & Background Jobs
 
 - **feedparser** for RSS/Atom parsing. **APScheduler** for background jobs (feed refresh, scoring queue).
+- Every LLM call goes through `llm_client.complete(task, schema)`, and no code builds another `AsyncOpenAI` client.
 - The Azure wrapper must catch `openai.OpenAIError` as its last handler — `LengthFinishReasonError`/`ContentFilterFinishReasonError` subclass `OpenAIError` directly (not `APIError`) and otherwise escape untyped, stranding queue batches.
 - Queue workers must keep the catch-all `except Exception` that requeues the in-flight batch — a batch committed to 'categorizing'/'scoring' with no handler is stuck until restart.
 - `ollama.AsyncClient` is NOT an async context manager — use `client = AsyncClient(...)` directly, never `async with`.
@@ -52,4 +56,5 @@ paths: ["backend/**"]
 - Don't mock database calls — use real SQLite test databases via fixtures.
 - Don't use `:memory:` SQLite without `StaticPool` — tables are invisible across connections without it.
 - Factory fixtures (`make_feed`, `make_article`, `make_category`) go in `conftest.py` — per-file helpers only when no factory covers the need.
+- A module that imports the `llm_client` singleton by name is also added to the `monkeypatch.setattr` list in the `fake_llm` fixture in `tests/conftest.py`.
 - Patch lifespan side-effects in `test_client` fixture — don't let TestClient hit production DB or start scheduler.

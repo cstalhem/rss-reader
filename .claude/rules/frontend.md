@@ -18,6 +18,9 @@ paths: ["frontend/**"]
 
 - TanStack Query for all server state. No `useEffect` + `useState` fetch patterns.
 - Mutation error handling centralized via `MutationCache.onError`. Per-mutation `onError` only for overrides. No silent failures.
+- Every `useMutation` sets `meta.errorTitle`, or `meta.handlesOwnErrors: true` when it shows its own error.
+- Every fetch function in `lib/api.ts` checks `response.ok` and fails through `throwApiError`.
+- A changed or new endpoint also updates its hand-written type in `lib/types.ts` and its MSW handler in `test/mocks/handlers/`.
 - Return mutation objects directly from hooks. Do NOT wrap in thin functions that hide `isPending`/`mutateAsync`.
 - Query keys centralized in `lib/queryKeys.ts`. No inline string literals.
 - Use named interval constants per app state for polling. No bare numeric literals.

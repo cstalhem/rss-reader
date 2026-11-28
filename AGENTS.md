@@ -83,7 +83,6 @@ Frontend Prettier uses `prettier-plugin-tailwindcss` to auto-sort Tailwind class
 
 - **Single-user app** — No authentication, no multi-tenancy. One UserPreferences row, one SQLite database.
 - **Self-hosted, cloud LLM** — All data lives on the user's machine (SQLite, Docker volume). LLM scoring/categorization calls Azure AI Foundry (v2 decision — supersedes v1's "no external APIs" rule). No telemetry.
-- **Let package managers manage dependency files** — Don't manually edit `pyproject.toml` or `package.json`. Use `uv add`, `bun add`, etc.
 
 ---
 
