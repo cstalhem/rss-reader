@@ -30,7 +30,7 @@ paths: ["backend/**"]
 ## Dependencies & Background Jobs
 
 - **feedparser** for RSS/Atom parsing. **APScheduler** for background jobs (feed refresh, scoring queue).
-- Every LLM call goes through `llm_client.complete(task, schema)`, and no code builds another `AsyncOpenAI` client.
+- Every LLM call goes through `llm_client.complete(task, system_prompt, user_message, response_schema)`, and no code builds another `AsyncOpenAI` client.
 - The Azure wrapper must catch `openai.OpenAIError` as its last handler — `LengthFinishReasonError`/`ContentFilterFinishReasonError` subclass `OpenAIError` directly (not `APIError`) and otherwise escape untyped, stranding queue batches.
 - Queue workers must keep the catch-all `except Exception` that requeues the in-flight batch — a batch committed to 'categorizing'/'scoring' with no handler is stuck until restart.
 - `ollama.AsyncClient` is NOT an async context manager — use `client = AsyncClient(...)` directly, never `async with`.
