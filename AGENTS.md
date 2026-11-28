@@ -89,9 +89,9 @@ Frontend Prettier uses `prettier-plugin-tailwindcss` to auto-sort Tailwind class
 ## Branching
 
 - **`main`** — Production. Always deployable. Docker images are built and pushed to GHCR on every push here.
-- **`dev`** — Development. Day-to-day v1 maintenance happens here.
-- **`v2`** — Long-lived rewrite branch (branched from `dev`). All v2 work targets this branch; it merges to `main` when 2.0 reaches parity-plus.
-- Merge `dev` → `main` when ready to deploy. **Always use "Create a merge commit"** (never squash or rebase) to preserve shared history between branches. Pushes to `dev` trigger CI builds (validation only, no image push).
+- Day-to-day work happens on `<n>-<slug>` branches based on `main`, with PRs back into `main`.
+- A rewrite is an umbrella issue: its feature branch `<n>-<slug>` is based on `main`, sub-issue PRs target it, and its final PR merges to `main` when 2.0 reaches parity-plus.
+- **Always use "Squash and merge"** for every PR (never a merge commit or rebase), so each PR is one commit and `main` stays linear. A feature branch takes `main` in by merge, never by rebase.
 
 ## Pull Requests
 
