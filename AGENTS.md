@@ -219,4 +219,4 @@ Canonical triage roles map 1:1 to same-named GitHub labels (`needs-triage`, `nee
 
 ### Domain docs
 
-Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
+Single-context: one `docs/glossary.md` + `docs/adr/`, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.

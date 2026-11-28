@@ -39,7 +39,7 @@ def visible_condition() -> ColumnElement[bool]:
 def unread_condition() -> ColumnElement[bool]:
     """The single definition of "unread": visible, unread.
 
-    Matches CONTEXT.md's "Unread" entry — blocking is the only suppression
+    Matches the "Unread" entry in docs/glossary.md — blocking is the only suppression
     axis, so a scored zero-score article is still unread (visible and counted).
     Shared by the articles list/counts endpoints and the feeds/feed-folders
     unread_count aggregates so there is exactly one definition in the codebase.

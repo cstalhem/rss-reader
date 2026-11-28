@@ -18,4 +18,4 @@ Read-state is an **orthogonal filter** (`ReadFilter = "unread" | "read"`) layere
 - The read population is the mirror of unread — `read_condition()` = visible (scored or rescued) AND `is_read` — so blocked-but-opened articles never appear in the read view; they stay in the blocked view only.
 - The filter is ephemeral shell state (not persisted): every fresh load starts unread-first, honoring the unread-first default (PRD story #8), while the mode carries across scope changes within a session.
 - The `useArticles` pagination offset generalizes to "count of cached items still matching the active filter," covering both filters with one rule. The `blocked` view keeps its own hook because it paginates via full invalidation (rescue), not surgical cache edits.
-- See CONTEXT.md entries **Read** and **Scope**.
+- See docs/glossary.md entries **Read** and **Scope**.

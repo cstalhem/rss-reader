@@ -72,7 +72,7 @@ def test_counts_match_list_query_rows(test_client: TestClient, make_feed, make_a
 
     counts = test_client.get("/api/articles/counts").json()
 
-    # Unread is scored + not blocked + not read (CONTEXT.md definition) — a
+    # Unread is scored + not blocked + not read (docs/glossary.md definition) — a
     # zero-score scored article is still unread, so the count equals the
     # unread list rows exactly, with no client-side filtering.
     unread_list = test_client.get("/api/articles", params={"is_read": "false"}).json()
