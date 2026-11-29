@@ -20,7 +20,7 @@ A personal RSS reader with LLM-powered relevance scoring. Self-hosted, simple, m
 | `frontend/`          | Next.js App Router frontend (v2: shadcn/ui + Tailwind v4 + TanStack Query) |
 | `config/`            | Production YAML configuration (`app.yaml`)                   |
 | `spec/`              | PRD and milestone implementation plans                       |
-| `docs/agents/`       | Agent process config: issue tracker, triage labels, domain docs |
+| `docs/agents/`       | Agent process config: the repo profile (`commands.md`)       |
 | `.claude/rules/`     | Concise do/don't rules, loaded by file path context          |
 | `.claude/skills/`    | Deep reference: examples, anti-patterns, decision aids       |
 | `.github/workflows/` | CI/CD: Docker image builds pushed to GHCR                    |
@@ -203,19 +203,3 @@ When you discover something worth capturing during work:
 ## Available MCP Tools
 
 1. **Context7 MCP** — Look up documentation for libraries (TanStack Query, Next.js, shadcn/ui, etc.)
-
----
-
-## Agent skills
-
-### Issue tracker
-
-Issues and PRDs are tracked in this repo's GitHub Issues via the `gh` CLI. External PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Canonical triage roles map 1:1 to same-named GitHub labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Single-context: one `docs/glossary.md` + `docs/adr/`, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
