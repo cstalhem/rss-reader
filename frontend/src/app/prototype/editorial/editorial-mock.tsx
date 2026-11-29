@@ -1,5 +1,3 @@
-"use client";
-
 import { MockBar } from "./mock-bar";
 import { DIRECTIONS } from "./registry";
 
