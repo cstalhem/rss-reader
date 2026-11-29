@@ -1,0 +1,210 @@
+/*
+ * Editorial direction mocks. Every colour and size of the mock route lives in
+ * this file, scoped under `.editorial-mock`, so `globals.css` and the app's
+ * tokens stay untouched (#152 D7).
+ *
+ * Each direction has one token block per theme, keyed by `data-direction`.
+ * The theme follows the device (`prefers-color-scheme`), not the app's own
+ * theme choice, so the mocks can be compared by switching the phone's theme.
+ */
+
+.editorial-mock {
+  min-height: 100dvh;
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+/* ── Broadsheet: classical, ruled, kickers and datelines ─────────────────── */
+
+.editorial-mock[data-direction="broadsheet"] {
+  color-scheme: light;
+  --ed-paper: #f6f3ea;
+  --ed-ink: #17140f;
+  --ed-ink-soft: #5d574b;
+  --ed-rule: #17140f;
+  --ed-rule-soft: #cdc6b5;
+  --ed-accent: #7b2222;
+  --ed-display: var(--font-caslon-display), "Times New Roman", serif;
+  --ed-text: var(--font-caslon-text), Georgia, serif;
+  --ed-label: var(--font-franklin), "Helvetica Neue", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  .editorial-mock[data-direction="broadsheet"] {
+    color-scheme: dark;
+    --ed-paper: #15140f;
+    --ed-ink: #e9e4d7;
+    --ed-ink-soft: #a29b8b;
+    --ed-rule: #e9e4d7;
+    --ed-rule-soft: #3b382f;
+    --ed-accent: #d0958a;
+  }
+}
+
+.bs-page {
+  max-width: 76rem;
+  margin: 0 auto;
+  /* The bottom padding keeps the last story clear of the mock bar. */
+  padding: 2rem 1.25rem 6rem;
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.bs-masthead {
+  text-align: center;
+}
+
+.bs-nameplate {
+  font-family: var(--ed-display);
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  padding-bottom: 1.25rem;
+}
+
+/* The folio line sits between a heavy rule and a hairline, as under a nameplate. */
+.bs-folio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 0;
+  border-top: 3px solid var(--ed-rule);
+  border-bottom: 1px solid var(--ed-rule);
+  font-family: var(--ed-label);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bs-status {
+  padding: 4rem 0;
+  text-align: center;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+.bs-story {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--ed-rule-soft);
+  break-inside: avoid;
+}
+
+.bs-kicker {
+  font-family: var(--ed-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ed-accent);
+}
+
+.bs-headline {
+  margin-top: 0.5rem;
+  font-family: var(--ed-display);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.bs-byline {
+  margin-top: 0.625rem;
+  font-family: var(--ed-label);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ed-ink-soft);
+}
+
+.bs-excerpt {
+  margin-top: 0.625rem;
+  color: var(--ed-ink-soft);
+  hyphens: auto;
+}
+
+.bs-dateline {
+  font-family: var(--ed-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ed-ink);
+}
+
+.bs-reasoning {
+  max-width: 34rem;
+  margin: 1rem auto 0;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+/* The lead story: centred, at display size, closed by a full-strength rule. */
+.bs-lead {
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--ed-rule);
+  text-align: center;
+}
+
+.bs-lead .bs-headline {
+  max-width: 56rem;
+  margin: 0.75rem auto 0;
+  font-size: clamp(2rem, 6.5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.bs-lead .bs-excerpt {
+  max-width: 40rem;
+  margin: 1rem auto 0;
+  font-size: 1.1875rem;
+}
+
+/* Stories flow down newspaper columns, split by a vertical rule, once the
+   window is wide enough. Width decides, never the device (#152 D6). */
+.bs-columns {
+  column-gap: 2.5rem;
+  column-rule: 1px solid var(--ed-rule-soft);
+}
+
+@media (min-width: 44rem) {
+  .bs-page {
+    padding: 3rem 2.5rem 6rem;
+  }
+
+  .bs-columns {
+    column-count: 2;
+  }
+}
+
+@media (min-width: 68rem) {
+  .bs-columns {
+    column-count: 3;
+  }
+}
+
+/* ── Mock bar: deliberately unlike any direction ─────────────────────────── */
+
+.mock-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.875rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: #101418;
+  color: #d7dde4;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.mock-bar-size {
+  color: #8fe3b0;
+  font-variant-numeric: tabular-nums;
+}
