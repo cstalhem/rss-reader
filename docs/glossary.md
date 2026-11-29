@@ -1,0 +1,52 @@
+# Glossary
+
+**Group**: A display-only shelf in the sidebar that organizes categories, assigned manually or by LLM auto-grouping. It carries no scoring semantics and never enters the categorization vocabulary, so regrouping can never change what gets filtered.
+_Avoid_: parent category, hierarchy
+
+**Weight**: The user's per-category stance on how much a category counts toward relevance: block, reduce, normal, boost, or max. It is the only suppression mechanism; there is no separate "hidden" state.
+_Avoid_: hidden, category priority
+
+**Blocked**: The absolute weight: an article carrying any blocked category scores zero, skips the scoring LLM, and stays inspectable in the blocked view. Blocking suppresses articles, never labels, so blocked categories stay in the vocabulary.
+_Avoid_: hidden, banned, excluded
+
+**Alias**: A remembered former category name that deterministically resolves future LLM proposals to a surviving category or to discard; it is created when categories are merged, renamed or deleted. Explicitly creating a category with an aliased name overrides the memory.
+_Avoid_: synonym list, tombstone
+
+**Proposal**: The single channel, at most one per article, by which the categorization LLM nominates a category name when nothing in the vocabulary fits. It resolves through aliases first, and a surviving proposal becomes a live category flagged for triage.
+_Avoid_: suggestion, suggested category
+
+**Category triage**: Reviewing LLM-created categories after the fact: keep, rename, merge, or block. New categories are usable from creation, so triage is cleanup, never an approval gate.
+_Avoid_: category approval, moderation queue
+
+**Interests**: Free prose in which the reader describes what they want to read, fed to the scoring LLM to steer relevance. It carries nuance that a keyword list can't.
+_Avoid_: keywords, filters, rules
+
+**Anti-interests**: The counterpart prose describing what the reader wants to see less of, steering the scoring LLM toward a lower score. Unlike Weight and Blocked, which act on categories, it acts on prose.
+_Avoid_: blocklist, mute list, exclusions
+
+**Reader**: The article reading surface, full-screen on the phone (the primary device). It is one component tree across breakpoints, never parallel layouts.
+_Avoid_: detail view, drawer, article page
+
+**Unread**: The state of a scored, non-blocked article that the reader hasn't read yet. Articles awaiting scoring aren't unread yet and blocked articles never are, and every unread count shares this one backend-computed definition.
+_Avoid_: new, unseen, not-read (for anything still in the pipeline)
+
+**Read**: The state of a visible (scored or rescued) article that the reader has marked read, the exact counterpart of Unread. Blocked articles are never read, and it is surfaced by an opt-in filter layered on the current scope, never a scope of its own.
+_Avoid_: seen, archived, done
+
+**Scope**: Where the reader is looking: All articles, a single feed, a folder, or the blocked view, one choice at a time and persisted. Blocked is a scope because blocking is system-wide, while the Unread/Read filter only qualifies a scope already chosen.
+_Avoid_: view, section, selection (in prose)
+
+**Rating**: The explicit feedback signal: a single thumbs up or down on an article, from the list or the Reader. It is binary by design, with no stars or scales.
+_Avoid_: stars, score (that's the LLM's number)
+
+**Feedback event**: An append-only, timestamped record of a fact about user behavior, emitted on each genuine state transition: rated, marked read, or rescued. Events record facts only; interpreting them into preference signals is the learning layer's job.
+_Avoid_: engagement metric, analytics
+
+**Rescue**: Retrieving an article from the blocked view back into visibility, the strongest available signal that filtering was wrong.
+_Avoid_: unblock, restore
+
+**Aggregator feed**: A feed whose entries point at external articles instead of carrying their own content (e.g., Hacker News, Lobsters). The user declares it when adding the feed; it is never auto-detected.
+_Avoid_: linker feed, link feed
+
+**Fetch-through**: Resolving an aggregator feed entry to its linked article's extracted content, so categorization and scoring see the real substance instead of bare RSS metadata.
+_Avoid_: reach-through, link resolution, linked-content fetching

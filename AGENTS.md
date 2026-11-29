@@ -69,7 +69,7 @@ This is also run automatically by `bun install` in `frontend/` (its `prepare` sc
 | --- | --- | --- | --- |
 | **pre-commit** (`.githooks/pre-commit`) | staged files, auto-fix | `ruff format` + `ruff check --fix` | `lint-staged`: `eslint --fix` + `prettier --write` |
 | **pre-push** (`.githooks/pre-push`) | whole project, per changed stack | `ruff check` + `ruff format --check` + `pyright` + `pytest` | `lint` + `tsc --noEmit` + `prettier --check` + `vitest` |
-| **CI** (`.github/workflows/docker-publish.yml`) | PR/push gate to `main`/`dev` | same as pre-push | same as pre-push |
+| **CI** (`.github/workflows/docker-publish.yml`) | every PR, and pushes to `main` | same as pre-push | same as pre-push |
 
 Plus two stack-agnostic pre-commit guards: rejects merge-conflict markers / trailing whitespace, and blocks staged files > 1 MB.
 
@@ -83,16 +83,15 @@ Frontend Prettier uses `prettier-plugin-tailwindcss` to auto-sort Tailwind class
 
 - **Single-user app** — No authentication, no multi-tenancy. One UserPreferences row, one SQLite database.
 - **Self-hosted, cloud LLM** — All data lives on the user's machine (SQLite, Docker volume). LLM scoring/categorization calls Azure AI Foundry (v2 decision — supersedes v1's "no external APIs" rule). No telemetry.
-- **Let package managers manage dependency files** — Don't manually edit `pyproject.toml` or `package.json`. Use `uv add`, `bun add`, etc.
 
 ---
 
 ## Branching
 
 - **`main`** — Production. Always deployable. Docker images are built and pushed to GHCR on every push here.
-- **`dev`** — Development. Day-to-day v1 maintenance happens here.
-- **`v2`** — Long-lived rewrite branch (branched from `dev`). All v2 work targets this branch; it merges to `main` when 2.0 reaches parity-plus.
-- Merge `dev` → `main` when ready to deploy. **Always use "Create a merge commit"** (never squash or rebase) to preserve shared history between branches. Pushes to `dev` trigger CI builds (validation only, no image push).
+- Day-to-day work happens on `<n>-<slug>` branches based on `main`, with PRs back into `main`.
+- A rewrite is an umbrella issue: its feature branch `<n>-<slug>` is based on `main`, sub-issue PRs target it, and its final PR merges to `main` when 2.0 reaches parity-plus.
+- **Always use "Squash and merge"** for every PR (never a merge commit or rebase), so each PR is one commit and `main` stays linear. A feature branch takes `main` in by merge, never by rebase.
 
 ## Pull Requests
 
@@ -135,7 +134,7 @@ Two Docker images published to GHCR via GitHub Actions (`.github/workflows/docke
 - `ghcr.io/cstalhem/rss-reader/backend:latest`
 - `ghcr.io/cstalhem/rss-reader/frontend:latest`
 
-Images are only pushed on merges to `main` or version tags. Pushes to `dev` and PRs run the build for validation without publishing.
+Images are only pushed on merges to `main` or version tags. PRs run the build for validation without publishing.
 
 The frontend image is built with relative API URLs — a reverse proxy routes `PathPrefix('/api')` to the backend, all other requests to the frontend. See `README.md` for an example Docker Compose setup.
 
@@ -219,4 +218,4 @@ Canonical triage roles map 1:1 to same-named GitHub labels (`needs-triage`, `nee
 
 ### Domain docs
 
-Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.
+Single-context: one `docs/glossary.md` + `docs/adr/`, created lazily by `/domain-modeling`. See `docs/agents/domain.md`.

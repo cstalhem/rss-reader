@@ -2,10 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, dev, v2]
+    branches: [main]
     tags: ["v*.*.*"]
   pull_request:
-    branches: [main, dev, v2]
 
 env:
   REGISTRY: ghcr.io

@@ -1,6 +1,7 @@
 ---
 name: tanstack-query
 description: TanStack Query patterns — query key factory, MutationCache error handler, mutation object exposure, cache invalidation, and anti-patterns
+when_to_use: Writing or changing a `useMutation` or `useQuery` hook, a query key, or cache invalidation in the frontend.
 ---
 
 # TanStack Query
@@ -136,10 +137,6 @@ onSettled: () => {
 ```
 
 TanStack Query uses **prefix matching** by default. `["categories"]` matches `["categories"]`, `["categories", "new-count"]`, and any other key starting with `"categories"`. Only use a more specific key if you want to invalidate a subset.
-
-### Silent Error Swallowing
-
-Every mutation MUST have either `meta.errorTitle` (for global toast) or `meta.handlesOwnErrors: true` (for custom handling). A mutation with neither silently fails — the user sees nothing. The MutationCache's fallback title is "Operation failed", which is vague. Always provide a specific `errorTitle`.
 
 ### Inline Query Key Strings
 
