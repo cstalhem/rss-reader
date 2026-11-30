@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
 import { MockBar } from "./mock-bar";
-import { DIRECTIONS, PAIRINGS } from "./registry";
+import { DIRECTIONS, PAIRINGS, VIEWS, type ViewId } from "./registry";
 
 function EditorialMockView() {
   const router = useRouter();
@@ -15,11 +15,13 @@ function EditorialMockView() {
   const pairing =
     PAIRINGS.find(({ id }) => id === searchParams.get("pairing")) ??
     direction.pairing;
-  const List = direction.List;
+  const view: ViewId =
+    VIEWS.find(({ id }) => id === searchParams.get("view"))?.id ?? "list";
+  const View = view === "feeds" ? direction.Feeds : direction.List;
 
-  function selectPairing(id: string) {
+  function setParam(name: string, id: string) {
     const params = new URLSearchParams(searchParams);
-    params.set("pairing", id);
+    params.set(name, id);
     router.replace(`?${params}`, { scroll: false });
   }
 
@@ -31,11 +33,13 @@ function EditorialMockView() {
       data-direction={direction.id}
       data-pairing={pairing.id}
     >
-      <List />
+      <View />
       <MockBar
         directionName={direction.name}
         pairingId={pairing.id}
-        onPairingChange={selectPairing}
+        onPairingChange={(id) => setParam("pairing", id)}
+        view={view}
+        onViewChange={(id) => setParam("view", id)}
       />
     </div>
   );
