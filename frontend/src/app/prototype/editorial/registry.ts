@@ -1,53 +1,45 @@
 import type { ComponentType } from "react";
 
-import { BroadsheetFeeds } from "./directions/broadsheet/feeds";
-import { BroadsheetList } from "./directions/broadsheet/list";
+import { broadsheet } from "./directions/broadsheet";
+import { magazine } from "./directions/magazine";
 
 /**
- * One type pairing of the mock: a typeface for each of the three type roles
- * (display, text, label). The typefaces themselves are set in the token block
- * for its `id` in `editorial.css`.
+ * The type pairings of the mock: a typeface for each of the three type roles
+ * (display, text, label). An `id` is the URL's `pairing` value, and matches
+ * the `data-pairing` token block in `editorial.css` that sets the typefaces.
  */
-export interface Pairing {
-  /** Matches the `data-pairing` token block in `editorial.css`, and the URL's `pairing` value. */
-  id: string;
-  name: string;
-}
-
-const CASLON: Pairing = { id: "caslon", name: "Caslon" };
-
-export const PAIRINGS: Pairing[] = [
-  CASLON,
+export const PAIRINGS = [
+  { id: "caslon", name: "Caslon" },
   { id: "newsreader", name: "Newsreader" },
   { id: "source-serif", name: "Source Serif" },
   { id: "literata", name: "Literata" },
   { id: "playfair", name: "Playfair" },
-];
+] as const;
+
+export type PairingId = (typeof PAIRINGS)[number]["id"];
 
 /**
- * One editorial direction of the mock. Each direction owns its components and
- * shares no layout with the others; its colours and sizes live in the token
- * block for its `id` in `editorial.css`.
+ * One editorial direction of the mock. A direction is one folder,
+ * `directions/<id>/`, that owns its components and its stylesheet and shares
+ * no layout with the others. The folder's `index.ts` exports this object.
  */
 export interface Direction {
-  /** Matches the `data-direction` token block in `editorial.css`. */
+  /** The URL's `direction` value, and the `data-direction` its stylesheet's token blocks are keyed by. */
   id: string;
+  /** The name in the mock bar's direction switch. */
   name: string;
   /** The pairing the direction shows until another one is chosen. */
-  pairing: Pairing;
+  pairing: PairingId;
+  /** The article list. It also renders the reader, and the spread, for the open article. */
   List: ComponentType;
   Feeds: ComponentType;
 }
 
-export const DIRECTIONS: Direction[] = [
-  {
-    id: "broadsheet",
-    name: "Broadsheet",
-    pairing: CASLON,
-    List: BroadsheetList,
-    Feeds: BroadsheetFeeds,
-  },
-];
+/**
+ * Every direction, in the order of #152 D4. The first one shows when the URL
+ * names none. Adding a direction is one import above and one entry here.
+ */
+export const DIRECTIONS: Direction[] = [broadsheet, magazine];
 
 /** A view of the mock. Its `id` is the URL's `view` value. */
 export const VIEWS = [

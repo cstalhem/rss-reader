@@ -11,9 +11,11 @@ function EditorialMockView() {
   // The URL holds every choice, so a reload or a shared link keeps it.
   const searchParams = useSearchParams();
 
-  const direction = DIRECTIONS[0];
-  const pairing =
-    PAIRINGS.find(({ id }) => id === searchParams.get("pairing")) ??
+  const direction =
+    DIRECTIONS.find(({ id }) => id === searchParams.get("direction")) ??
+    DIRECTIONS[0];
+  const pairingId =
+    PAIRINGS.find(({ id }) => id === searchParams.get("pairing"))?.id ??
     direction.pairing;
   const view: ViewId =
     VIEWS.find(({ id }) => id === searchParams.get("view"))?.id ?? "list";
@@ -22,6 +24,10 @@ function EditorialMockView() {
   function setParam(name: string, id: string) {
     const params = new URLSearchParams(searchParams);
     params.set(name, id);
+    // A direction opens in its own pairing, not in the one chosen for the
+    // last direction. The view and the open article are kept, so the same
+    // page can be compared across directions.
+    if (name === "direction") params.delete("pairing");
     router.replace(`?${params}`, { scroll: false });
   }
 
@@ -31,12 +37,13 @@ function EditorialMockView() {
     <div
       className="editorial-mock"
       data-direction={direction.id}
-      data-pairing={pairing.id}
+      data-pairing={pairingId}
     >
       <View />
       <MockBar
-        directionName={direction.name}
-        pairingId={pairing.id}
+        directionId={direction.id}
+        onDirectionChange={(id) => setParam("direction", id)}
+        pairingId={pairingId}
         onPairingChange={(id) => setParam("pairing", id)}
         view={view}
         onViewChange={(id) => setParam("view", id)}

@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-
-import { useFeedFolders } from "@/hooks/useFeedFolders";
 import { useFeeds } from "@/hooks/useFeeds";
 import type { Feed } from "@/lib/types";
-import { parseServerDate } from "@/lib/utils";
+
+import { formatServerDate } from "../../dates";
+import { useAddFeedDraft } from "../../use-add-feed-draft";
 
 const FETCHED_DATE = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -14,15 +13,9 @@ const FETCHED_DATE = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
-/** "Nov 30, 8:32 AM" for a feed's last fetch. Null for a missing or invalid date. */
-function fetchedAt(lastFetchedAt: string | null): string | null {
-  if (!lastFetchedAt) return null;
-  const fetched = parseServerDate(lastFetchedAt);
-  return Number.isNaN(fetched.getTime()) ? null : FETCHED_DATE.format(fetched);
-}
-
 function FeedEntry({ feed }: { feed: Feed }) {
-  const fetched = fetchedAt(feed.last_fetched_at);
+  // "Nov 30, 8:32 AM".
+  const fetched = formatServerDate(feed.last_fetched_at, FETCHED_DATE);
   return (
     <li className="bs-feed">
       <p className="bs-kicker">
@@ -39,19 +32,18 @@ function FeedEntry({ feed }: { feed: Feed }) {
   );
 }
 
-/**
- * The add-feed form, to judge the direction's controls in use. It keeps what
- * is entered on the page and sends nothing: the mocks are read-only (#152 D8).
- */
+/** The add-feed form, to judge the direction's controls in use. */
 function AddFeedForm() {
-  const { data: folders = [] } = useFeedFolders();
-  const [url, setUrl] = useState("");
-  const [folder, setFolder] = useState("");
-  const [isAggregator, setIsAggregator] = useState(false);
-
-  function keepOnThePage(event: FormEvent) {
-    event.preventDefault();
-  }
+  const {
+    folders,
+    url,
+    setUrl,
+    folder,
+    setFolder,
+    isAggregator,
+    setIsAggregator,
+    keepOnThePage,
+  } = useAddFeedDraft();
 
   return (
     <form
