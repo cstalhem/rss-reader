@@ -1,8 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { Suspense } from "react";
+
 import { useArticles } from "@/hooks/useArticles";
 import { ALL_ARTICLES_SELECTION, type ArticleListItem } from "@/lib/types";
 import { parseServerDate } from "@/lib/utils";
+
+import { useOpenArticle } from "../../open-article";
+import { useIsSpread } from "../../use-spread";
+import { BroadsheetReader } from "./reader";
 
 const FOLIO_DATE = new Intl.DateTimeFormat("en-US", {
   weekday: "long",
@@ -25,12 +32,32 @@ function dateline(publishedAt: string | null): string | null {
     : DATELINE_DATE.format(published);
 }
 
-function Story({ article, lead }: { article: ArticleListItem; lead: boolean }) {
+function Story({
+  article,
+  lead,
+  href,
+  open,
+}: {
+  article: ArticleListItem;
+  lead: boolean;
+  /** The URL that opens the story in the reader. */
+  href: string;
+  /** Whether the reader is showing this story. */
+  open: boolean;
+}) {
   const date = dateline(article.published_at);
   return (
     <article className={lead ? "bs-story bs-lead" : "bs-story"}>
       <p className="bs-kicker">{article.feed_title}</p>
-      <h2 className="bs-headline">{article.title}</h2>
+      <h2 className="bs-headline">
+        <Link
+          href={href}
+          prefetch={false}
+          aria-current={open ? "true" : undefined}
+        >
+          {article.title}
+        </Link>
+      </h2>
       {article.author && <p className="bs-byline">By {article.author}</p>}
       {(date || article.summary_preview) && (
         <p className="bs-excerpt">
@@ -47,15 +74,37 @@ function Story({ article, lead }: { article: ArticleListItem; lead: boolean }) {
   );
 }
 
-export function BroadsheetList() {
+function BroadsheetPage() {
   const { articles, isPending, isError } = useArticles(
     ALL_ARTICLES_SELECTION,
     "unread",
   );
+  const { openArticleId, articleHref } = useOpenArticle();
+  const isSpread = useIsSpread();
   const [lead, ...rest] = articles;
 
+  const reading = openArticleId !== null;
+  // One column in a narrow window: the reader takes the place of the list.
+  // A window wide enough for a spread sets the list beside the reader.
+  const showList = !reading || isSpread;
+
+  function story(article: ArticleListItem, isLead: boolean) {
+    return (
+      <Story
+        key={article.id}
+        article={article}
+        lead={isLead}
+        href={articleHref(article.id)}
+        open={article.id === openArticleId}
+      />
+    );
+  }
+
+  let pageClass = "bs-page";
+  if (reading) pageClass += isSpread ? " bs-reading bs-spread" : " bs-reading";
+
   return (
-    <div className="bs-page">
+    <div className={pageClass}>
       <header className="bs-masthead">
         <h1 className="bs-nameplate">The Daily Reader</h1>
         <p className="bs-folio">
@@ -66,23 +115,46 @@ export function BroadsheetList() {
         </p>
       </header>
 
-      <main>
-        {isPending && <p className="bs-status">Setting the edition…</p>}
-        {isError && (
-          <p className="bs-status">The edition could not be loaded.</p>
+      <main className="bs-body">
+        {showList && (
+          <section className="bs-list" aria-label="The edition">
+            {isPending && <p className="bs-status">Setting the edition…</p>}
+            {isError && (
+              <p className="bs-status">The edition could not be loaded.</p>
+            )}
+            {!isPending && !isError && !lead && (
+              <p className="bs-status">
+                Nothing unread. The presses are quiet.
+              </p>
+            )}
+            {lead && story(lead, true)}
+            {rest.length > 0 && (
+              <div className="bs-columns">
+                {rest.map((article) => story(article, false))}
+              </div>
+            )}
+          </section>
         )}
-        {!isPending && !isError && !lead && (
-          <p className="bs-status">Nothing unread. The presses are quiet.</p>
-        )}
-        {lead && <Story article={lead} lead />}
-        {rest.length > 0 && (
-          <div className="bs-columns">
-            {rest.map((article) => (
-              <Story key={article.id} article={article} lead={false} />
-            ))}
-          </div>
+        {reading && (
+          <BroadsheetReader
+            articleId={openArticleId}
+            feedTitle={
+              articles.find(({ id }) => id === openArticleId)?.feed_title
+            }
+            closeHref={articleHref(null)}
+          />
         )}
       </main>
     </div>
+  );
+}
+
+export function BroadsheetList() {
+  return (
+    // The page reads the open article from the URL's query. A production build
+    // fails on a page that does so outside a Suspense boundary.
+    <Suspense>
+      <BroadsheetPage />
+    </Suspense>
   );
 }

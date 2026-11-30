@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { VIEWS } from "./registry";
+import { PAIRINGS, VIEWS } from "./registry";
 
 function subscribeToResize(onChange: () => void) {
   window.addEventListener("resize", onChange);
@@ -20,16 +20,20 @@ function readServerWindowSize() {
 }
 
 /**
- * The control strip of the mock route. It switches the view, and reports the
- * live window size, which is what the layouts respond to (#152 D6), so a
- * width can be read off the device in hand.
+ * The control strip of the mock route. It switches the type pairing and the
+ * view, and reports the live window size, which is what the layouts respond
+ * to (#152 D6), so a width can be read off the device in hand.
  */
 export function MockBar({
   directionName,
+  pairingId,
+  onPairingChange,
   view,
   onViewChange,
 }: {
   directionName: string;
+  pairingId: string;
+  onPairingChange: (id: string) => void;
   view: string;
   onViewChange: (id: string) => void;
 }) {
@@ -41,6 +45,18 @@ export function MockBar({
   return (
     <aside className="mock-bar" aria-label="Mock controls">
       <span>{directionName}</span>
+      <select
+        className="mock-bar-select"
+        aria-label="Type pairing"
+        value={pairingId}
+        onChange={(event) => onPairingChange(event.target.value)}
+      >
+        {PAIRINGS.map((pairing) => (
+          <option key={pairing.id} value={pairing.id}>
+            {pairing.name}
+          </option>
+        ))}
+      </select>
       <select
         className="mock-bar-select"
         aria-label="View"
