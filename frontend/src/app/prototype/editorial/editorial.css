@@ -3,7 +3,8 @@
  * this file, scoped under `.editorial-mock`, so `globals.css` and the app's
  * tokens stay untouched (#152 D7).
  *
- * Each direction has one token block per theme, keyed by `data-direction`.
+ * Each direction has one token block per theme, keyed by `data-direction`,
+ * and each type pairing has one, keyed by `data-pairing`.
  * The theme follows the device (`prefers-color-scheme`), not the app's own
  * theme choice, so the mocks can be compared by switching the phone's theme.
  */
@@ -12,6 +13,46 @@
   min-height: 100dvh;
   background: var(--ed-paper);
   color: var(--ed-ink);
+}
+
+/* ── Type pairings ───────────────────────────────────────────────────────── */
+
+/*
+ * A pairing sets the three type roles and nothing else, so switching it leaves
+ * every direction's layout alone (#152 D5). The blocks are keyed by
+ * `data-pairing`, apart from direction, so any pairing can be tried on any
+ * direction. `layout.tsx` defines the `--font-*` variables.
+ */
+
+.editorial-mock[data-pairing="caslon"] {
+  --ed-display: var(--font-caslon-display), "Times New Roman", serif;
+  --ed-text: var(--font-caslon-text), Georgia, serif;
+  --ed-label: var(--font-franklin), "Helvetica Neue", sans-serif;
+}
+
+.editorial-mock[data-pairing="newsreader"] {
+  --ed-display: var(--font-newsreader), "Times New Roman", serif;
+  --ed-text: var(--font-newsreader), Georgia, serif;
+  --ed-label: var(--font-public-sans), "Helvetica Neue", sans-serif;
+}
+
+.editorial-mock[data-pairing="source-serif"] {
+  --ed-display: var(--font-source-serif), "Times New Roman", serif;
+  --ed-text: var(--font-source-serif), Georgia, serif;
+  --ed-label: var(--font-franklin), "Helvetica Neue", sans-serif;
+}
+
+.editorial-mock[data-pairing="literata"] {
+  --ed-display: var(--font-literata), "Times New Roman", serif;
+  --ed-text: var(--font-literata), Georgia, serif;
+  --ed-label: var(--font-public-sans), "Helvetica Neue", sans-serif;
+}
+
+/* Playfair Display is a headline face; Source Serif 4 carries the text. */
+.editorial-mock[data-pairing="playfair"] {
+  --ed-display: var(--font-playfair), "Times New Roman", serif;
+  --ed-text: var(--font-source-serif), Georgia, serif;
+  --ed-label: var(--font-franklin), "Helvetica Neue", sans-serif;
 }
 
 /* ── Broadsheet: classical, ruled, kickers and datelines ─────────────────── */
@@ -24,9 +65,6 @@
   --ed-rule: #17140f;
   --ed-rule-soft: #cdc6b5;
   --ed-accent: #7b2222;
-  --ed-display: var(--font-caslon-display), "Times New Roman", serif;
-  --ed-text: var(--font-caslon-text), Georgia, serif;
-  --ed-label: var(--font-franklin), "Helvetica Neue", sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -202,6 +240,15 @@
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 0.75rem;
   line-height: 1.4;
+}
+
+.mock-bar-select {
+  padding: 0.125rem 0.25rem;
+  border: 1px solid #3a444f;
+  border-radius: 0.25rem;
+  background: #1b2229;
+  color: inherit;
+  font: inherit;
 }
 
 .mock-bar-size {
