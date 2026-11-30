@@ -1,0 +1,818 @@
+/*
+ * Modern editorial: strong headline weight, scale contrast and asymmetry.
+ * Every colour and size of the direction lives in this file: its token block
+ * per theme, keyed by `data-direction`, then its own classes, all prefixed
+ * `me-`. `index.ts` imports it.
+ *
+ * What sets its structure apart: everything hangs from the left edge of a
+ * twelve-column page and nothing is centred. The stories step down through
+ * three scales (a lead that fills the width, two uneven seconds, then ruled
+ * rows that start a quarter of the way in), so their order reads from their
+ * size. Heavy rules of ink mark the steps. In the spread the index stands to
+ * the right of the reader, and in the reader a narrow rail of notes stands to
+ * the left of the text.
+ */
+
+.editorial-mock[data-direction="modern"] {
+  color-scheme: light;
+  --ed-paper: #f8f8f6;
+  --ed-ink: #0d0d0e;
+  --ed-ink-soft: #5c5c5f;
+  --ed-rule: #0d0d0e;
+  --ed-rule-soft: #d3d3d0;
+  --ed-accent: #1f3c8f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .editorial-mock[data-direction="modern"] {
+    color-scheme: dark;
+    --ed-paper: #0e0f11;
+    --ed-ink: #f1f0ec;
+    --ed-ink-soft: #a09f9b;
+    --ed-rule: #f1f0ec;
+    --ed-rule-soft: #2e2f33;
+    --ed-accent: #a3b8ee;
+  }
+}
+
+.me-page {
+  /* The weight of every headline, the gutter of the grid and the heavy rule. */
+  --me-heavy: 800;
+  --me-gutter: 1.5rem;
+  --me-slab: 0.5rem;
+
+  max-width: 84rem;
+  margin: 0 auto;
+  /* The bottom padding keeps the last story clear of the mock bar. */
+  padding: 1.25rem 1.25rem 8rem;
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* ── Masthead ────────────────────────────────────────────────────────────── */
+
+.me-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 0 3rem;
+  border-top: var(--me-slab) solid var(--ed-rule);
+}
+
+.me-wordmark {
+  font-family: var(--ed-display);
+  font-size: 1.25rem;
+  font-weight: var(--me-heavy);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* Sans is for labels and controls only: small, heavy capitals. */
+.me-folio,
+.me-label,
+.me-meta,
+.me-ordinal,
+.me-reader-back,
+.me-reader-source {
+  font-family: var(--ed-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.me-folio,
+.me-meta {
+  color: var(--ed-ink-soft);
+}
+
+.me-label {
+  display: block;
+  color: var(--ed-accent);
+}
+
+.me-status {
+  padding: 3rem 0;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Index ───────────────────────────────────────────────────────────────── */
+
+.me-headline {
+  font-family: var(--ed-display);
+  font-weight: var(--me-heavy);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Headlines open the story. They read as headlines, not as links. */
+.me-headline a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.me-headline a:hover,
+.me-headline a:focus-visible {
+  color: var(--ed-accent);
+}
+
+.me-headline a:focus-visible,
+.me-reader-back a:focus-visible,
+.me-reader-source a:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+.me-deck {
+  margin-top: 0.625rem;
+  color: var(--ed-ink-soft);
+}
+
+.me-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-top: 0.875rem;
+}
+
+.me-source {
+  color: var(--ed-ink);
+}
+
+.me-ordinal {
+  color: var(--ed-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The lead: the largest thing on the page, hard against the left edge. Its
+   size says it comes first, so it carries no numeral. */
+.me-lead {
+  padding-bottom: 3.5rem;
+}
+
+.me-lead .me-ordinal {
+  display: none;
+}
+
+.me-lead .me-headline {
+  font-size: clamp(2.75rem, 12vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.me-lead .me-deck {
+  margin-top: 1.5rem;
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  color: var(--ed-ink);
+}
+
+.me-why {
+  margin-top: 1.25rem;
+  color: var(--ed-ink-soft);
+}
+
+.me-lead .me-meta {
+  margin-top: 1.5rem;
+}
+
+/* The seconds: two stories at uneven widths under a heavy rule. */
+.me-seconds {
+  border-top: 2px solid var(--ed-rule);
+}
+
+.me-second {
+  padding: 1.25rem 0 2.25rem;
+}
+
+.me-second + .me-second {
+  border-top: 1px solid var(--ed-rule-soft);
+}
+
+.me-second .me-ordinal {
+  display: block;
+  margin-bottom: 0.625rem;
+}
+
+.me-second .me-headline {
+  font-size: 1.875rem;
+  line-height: 1.08;
+}
+
+/* The rest: ruled rows, each led by its place in the order. */
+.me-rest {
+  border-top: 2px solid var(--ed-rule);
+}
+
+.me-rest-label {
+  padding: 0.875rem 0 1rem;
+}
+
+.me-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  padding: 1.125rem 0 1.5rem;
+  border-top: 1px solid var(--ed-rule-soft);
+}
+
+.me-row .me-ordinal {
+  /* Sits on the headline's first line. */
+  padding-top: 0.4375rem;
+}
+
+.me-row .me-headline {
+  font-size: 1.375rem;
+  line-height: 1.15;
+}
+
+/* Wide enough for the twelve columns. Width decides, never the device
+   (#152 D6). The spread has its own rules, at the end of the file. */
+@media (min-width: 48rem) {
+  .me-page {
+    --me-gutter: 2rem;
+    padding: 2rem 2.5rem 9rem;
+  }
+
+  .me-masthead {
+    padding-bottom: 4.5rem;
+  }
+
+  .me-page:not(.me-spread) .me-lead {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--me-gutter);
+    padding-bottom: 5rem;
+  }
+
+  /* The lead's parts sit on the page's grid themselves: the headline runs
+     the width, the meta stands at the left, and the deck and the reasoning
+     start a third of the way in. */
+  .me-page:not(.me-spread) .me-lead .me-story-text {
+    display: contents;
+  }
+
+  .me-page:not(.me-spread) .me-lead .me-headline {
+    grid-column: 1 / -1;
+    font-size: clamp(3.75rem, 9.5vw, 8rem);
+    line-height: 0.92;
+  }
+
+  .me-page:not(.me-spread) .me-lead .me-meta {
+    display: block;
+    grid-column: 1 / span 3;
+    grid-row: 2 / span 2;
+    margin-top: 2.25rem;
+    padding-top: 0.75rem;
+    border-top: 2px solid var(--ed-rule);
+  }
+
+  .me-page:not(.me-spread) .me-meta > span {
+    display: block;
+  }
+
+  .me-page:not(.me-spread) .me-lead .me-deck {
+    grid-column: 5 / span 7;
+    grid-row: 2;
+    margin-top: 2.25rem;
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  .me-page:not(.me-spread) .me-why {
+    grid-column: 5 / span 7;
+    grid-row: 3;
+  }
+
+  .me-page:not(.me-spread) .me-seconds {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--me-gutter);
+  }
+
+  .me-page:not(.me-spread) .me-second {
+    padding: 1.25rem 0 4rem;
+  }
+
+  .me-page:not(.me-spread) .me-second + .me-second {
+    padding-left: var(--me-gutter);
+    border-top: 0;
+    border-left: 1px solid var(--ed-rule-soft);
+  }
+
+  .me-page:not(.me-spread) .me-second:first-child .me-headline {
+    font-size: clamp(2.25rem, 4.25vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  .me-page:not(.me-spread) .me-second .me-deck {
+    max-width: 34rem;
+  }
+
+  /* The rows start a quarter of the way in; their label holds the left. */
+  .me-page:not(.me-spread) .me-rest {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+    column-gap: var(--me-gutter);
+    align-items: start;
+  }
+
+  .me-page:not(.me-spread) .me-rest-label {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .me-page:not(.me-spread) .me-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr) 9.5rem;
+    column-gap: 1rem;
+    padding: 1.25rem 0 1.75rem;
+  }
+
+  .me-page:not(.me-spread) .me-row:first-child {
+    border-top: 0;
+  }
+
+  .me-page:not(.me-spread) .me-row .me-story-text {
+    display: contents;
+  }
+
+  .me-page:not(.me-spread) .me-row .me-headline,
+  .me-page:not(.me-spread) .me-row .me-deck {
+    grid-column: 2;
+  }
+
+  .me-page:not(.me-spread) .me-row .me-headline {
+    font-size: 1.625rem;
+  }
+
+  .me-page:not(.me-spread) .me-row .me-meta {
+    display: block;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+    padding-top: 0.4375rem;
+  }
+}
+
+/* ── Feeds view ──────────────────────────────────────────────────────────── */
+
+.me-page-title {
+  padding-bottom: 3rem;
+  font-family: var(--ed-display);
+  font-size: clamp(2.75rem, 12vw, 7rem);
+  font-weight: var(--me-heavy);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.me-feed {
+  padding: 1.125rem 0 1.5rem;
+  border-top: 1px solid var(--ed-rule-soft);
+}
+
+.me-feed:first-child {
+  border-top: 2px solid var(--ed-rule);
+}
+
+.me-feed .me-headline {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.me-feed-address {
+  margin-top: 0.375rem;
+  color: var(--ed-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.me-form {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: var(--me-slab) solid var(--ed-rule);
+}
+
+.me-form-title {
+  font-family: var(--ed-display);
+  font-size: 1.875rem;
+  font-weight: var(--me-heavy);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.me-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.me-field-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.me-field .me-label {
+  color: var(--ed-ink);
+}
+
+/* A field is a line to write on: no frame, one heavy rule under it. */
+.me-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 2px solid var(--ed-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-text);
+  font-size: 1.125rem;
+}
+
+.me-input:hover,
+.me-input:focus-visible {
+  border-bottom-color: var(--ed-accent);
+}
+
+.me-input::placeholder {
+  color: var(--ed-ink-soft);
+  opacity: 1;
+}
+
+.me-select {
+  appearance: none;
+  padding-right: 2rem;
+  /* A small caret drawn from two gradients, in the ink. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ed-ink) 50%),
+    linear-gradient(135deg, var(--ed-ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.6875rem) 52%,
+    calc(100% - 0.3125rem) 52%;
+  background-size: 0.375rem 0.375rem;
+  background-repeat: no-repeat;
+}
+
+.me-select option {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+/* The switch is a square block in a square frame: paper at rest, ink when on. */
+.me-switch {
+  position: relative;
+  width: 3.25rem;
+  height: 1.75rem;
+  /* A taller target than the frame that is drawn. */
+  margin: 0.5rem 0;
+  border: 2px solid var(--ed-rule);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.me-switch::after {
+  content: "";
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  background: var(--ed-ink-soft);
+}
+
+.me-switch[aria-checked="true"] {
+  background: var(--ed-ink);
+}
+
+.me-switch[aria-checked="true"]::after {
+  left: calc(100% - 1.3125rem);
+  background: var(--ed-paper);
+}
+
+/* The button is a block of ink the width of its column. */
+.me-button {
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  font-family: var(--ed-label);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.me-button:hover {
+  background: var(--ed-accent);
+}
+
+.me-input:focus-visible,
+.me-switch:focus-visible,
+.me-button:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+.me-form-note {
+  margin-top: -0.75rem;
+  font-size: 0.9375rem;
+  color: var(--ed-ink-soft);
+}
+
+@media (min-width: 48rem) {
+  .me-page-title {
+    padding-bottom: 4.5rem;
+    font-size: clamp(3.75rem, 9.5vw, 8rem);
+    line-height: 0.92;
+  }
+
+  .me-feeds {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    column-gap: calc(var(--me-gutter) * 2);
+    align-items: start;
+  }
+
+  .me-feed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    column-gap: 1rem;
+  }
+
+  .me-feed .me-meta {
+    display: block;
+    margin-top: 0;
+    padding-top: 0.4375rem;
+  }
+
+  /* The form stays in view while the list scrolls under the same top line. */
+  .me-form {
+    position: sticky;
+    top: 1rem;
+    margin-top: 0;
+  }
+}
+
+/* ── Reader ──────────────────────────────────────────────────────────────── */
+
+.me-reading .me-masthead {
+  padding-bottom: 1.5rem;
+}
+
+/* The reader lays itself out by its own width, not the window's: it is the
+   whole page in one column and a part of it in the spread. */
+.me-reader {
+  container-type: inline-size;
+}
+
+.me-reader-back a,
+.me-reader-source a {
+  color: var(--ed-ink-soft);
+  text-decoration: none;
+}
+
+.me-reader-back a:hover,
+.me-reader-source a:hover {
+  color: var(--ed-accent);
+}
+
+.me-reader-title {
+  margin-top: 1.5rem;
+  font-family: var(--ed-display);
+  font-size: clamp(2.375rem, 9cqi, 5.5rem);
+  font-weight: var(--me-heavy);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.me-reader-grid {
+  margin-top: 2.25rem;
+}
+
+/* The rail: who, when, and why the story is here, under a heavy rule. */
+.me-rail {
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ed-rule);
+}
+
+.me-rail .me-meta {
+  margin-top: 0;
+}
+
+.me-reader-why {
+  margin-top: 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.me-reader-why .me-label {
+  margin-bottom: 0.25rem;
+}
+
+.me-reader-main {
+  max-width: 38rem;
+  margin-top: 2.25rem;
+}
+
+.me-reader-body {
+  font-size: 1.1875rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+/* The opening paragraph is set a size up, as an introduction. */
+.me-reader-body > p:first-child {
+  font-size: 1.4375rem;
+  line-height: 1.4;
+}
+
+.me-reader-body p,
+.me-reader-body ul,
+.me-reader-body ol,
+.me-reader-body blockquote,
+.me-reader-body pre,
+.me-reader-body figure {
+  margin-top: 1.15em;
+}
+
+.me-reader-body > :first-child {
+  margin-top: 0;
+}
+
+.me-reader-body h2,
+.me-reader-body h3,
+.me-reader-body h4 {
+  margin-top: 2.75rem;
+  font-family: var(--ed-display);
+  font-size: 1.75rem;
+  font-weight: var(--me-heavy);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.me-reader-body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.me-reader-body ul,
+.me-reader-body ol {
+  padding-left: 1.25rem;
+}
+
+.me-reader-body ul {
+  list-style: square;
+}
+
+.me-reader-body ol {
+  list-style: decimal;
+}
+
+/* A quotation is pulled out: heavier and larger, behind a bar of ink. */
+.me-reader-body blockquote {
+  padding-left: 1.25rem;
+  border-left: var(--me-slab) solid var(--ed-rule);
+  font-family: var(--ed-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.me-reader-body img,
+.me-reader-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.me-reader-body pre {
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.me-reader-source {
+  margin-top: 3.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ed-rule);
+}
+
+/* A reader with room: the rail stands to the left of the text and stays in
+   view beside it. */
+@container (min-width: 46rem) {
+  .me-reader-grid {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 38rem);
+    column-gap: 3rem;
+    align-items: start;
+    margin-top: 3.5rem;
+  }
+
+  .me-rail {
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .me-rail .me-meta > span {
+    display: block;
+  }
+
+  .me-reader-main {
+    margin-top: 0;
+  }
+}
+
+/* ── Spread: the reader, with the index to its right ─────────────────────── */
+
+/* `use-reading.ts` decides when the window is wide enough and the list sets
+   this class. The page then fills the window and each side scrolls on its
+   own. The reader takes the broad left side and the index stands in a narrow
+   column at the right, behind a heavy rule. */
+.me-spread {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-bottom: 0;
+}
+
+.me-spread .me-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 17rem);
+  flex: 1;
+  min-height: 0;
+}
+
+.me-spread .me-index,
+.me-spread .me-reader {
+  overflow-y: auto;
+  /* Keeps the last lines clear of the mock bar. */
+  padding-bottom: 8rem;
+}
+
+.me-spread .me-reader {
+  order: 1;
+  padding-right: var(--me-gutter);
+}
+
+.me-spread .me-index {
+  order: 2;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--ed-rule);
+}
+
+/* Beside the reader the index is a numbered list of headlines at one size. */
+.me-spread .me-index .me-story {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  padding: 0.875rem 0 1rem;
+  border-top: 1px solid var(--ed-rule-soft);
+}
+
+.me-spread .me-index .me-lead {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.me-spread .me-seconds,
+.me-spread .me-rest {
+  border-top: 0;
+}
+
+.me-spread .me-index .me-ordinal {
+  display: block;
+  margin: 0;
+  padding-top: 0.25rem;
+}
+
+.me-spread .me-index .me-headline {
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.me-spread .me-index .me-meta {
+  margin-top: 0.375rem;
+}
+
+.me-spread .me-index .me-deck,
+.me-spread .me-index .me-why,
+.me-spread .me-index .me-meta > span:not(.me-source),
+.me-spread .me-rest-label {
+  display: none;
+}
+
+.me-spread .me-headline a[aria-current="true"] {
+  color: var(--ed-accent);
+}

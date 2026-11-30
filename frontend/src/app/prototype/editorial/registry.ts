@@ -4,6 +4,7 @@ import { book } from "./directions/book";
 import { broadsheet } from "./directions/broadsheet";
 import { financial } from "./directions/financial";
 import { magazine } from "./directions/magazine";
+import { modern } from "./directions/modern";
 import { modernist } from "./directions/modernist";
 import { review } from "./directions/review";
 
@@ -46,6 +47,7 @@ export interface Direction {
 export const DIRECTIONS: Direction[] = [
   broadsheet,
   magazine,
+  modern,
   book,
   review,
   financial,
