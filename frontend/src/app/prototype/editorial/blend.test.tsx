@@ -323,12 +323,16 @@ describe("Blend direction", () => {
   it("sets the plain list beside the open article in a window wide enough for a spread, without the lead group", async () => {
     openMock("direction=blend&article=1", SPREAD_WIDTH);
 
-    expect(
-      await screen.findByRole("article", { name: "Article 1" }),
-    ).toBeInTheDocument();
+    const reader = await screen.findByRole("article", { name: "Article 1" });
     expect(
       await screen.findByRole("link", { name: "Article 2" }),
     ).toBeInTheDocument();
+    // The list comes first, so the grid sets it on the left of the reader.
+    expect(
+      screen
+        .getByRole("region", { name: "Contents" })
+        .compareDocumentPosition(reader) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getByRole("link", { name: "Article 1" })).toHaveAttribute(
       "aria-current",
       "true",
