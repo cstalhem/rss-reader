@@ -1,0 +1,564 @@
+/*
+ * Review: narrow measure, larger text, the reasoning as margin notes. Every
+ * colour and size of the direction lives in this file: its token block per
+ * theme, keyed by `data-direction`, then its own classes, all prefixed `rv-`.
+ * `index.ts` imports it.
+ *
+ * What sets its structure apart: the page is a sheet of two unequal columns.
+ * A narrow column of large text sits to the left, and a margin to its right
+ * holds the notes: the model's reasoning beside every piece of the contents
+ * and beside the opening of the text in the reader. Where the sheet has no
+ * room for a margin, a note is set in under what it annotates.
+ */
+
+.editorial-mock[data-direction="review"] {
+  color-scheme: light;
+  --ed-paper: #f4f3ee;
+  --ed-ink: #1a1c20;
+  --ed-ink-soft: #5f636b;
+  --ed-rule: #1a1c20;
+  --ed-rule-soft: #d3d2ca;
+  --ed-accent: #27426b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .editorial-mock[data-direction="review"] {
+    color-scheme: dark;
+    --ed-paper: #111318;
+    --ed-ink: #e3e3e0;
+    --ed-ink-soft: #9a9da4;
+    --ed-rule: #e3e3e0;
+    --ed-rule-soft: #2e3138;
+    --ed-accent: #a3badb;
+  }
+}
+
+.rv-page {
+  /* The text column, the gap and the margin that every page is set on. */
+  --rv-measure: 31rem;
+  --rv-gap: 2.5rem;
+  --rv-margin: 13rem;
+  --rv-sheet: calc(var(--rv-measure) + var(--rv-gap) + var(--rv-margin));
+
+  max-width: calc(var(--rv-sheet) + 3rem);
+  margin: 0 auto;
+  /* The bottom padding keeps the last piece clear of the mock bar. */
+  padding: 1.75rem 1.5rem 8rem;
+  font-family: var(--ed-text);
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+/* ── Running head ────────────────────────────────────────────────────────── */
+
+.rv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--ed-rule);
+}
+
+.rv-wordmark {
+  font-family: var(--ed-display);
+  font-size: 1.375rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* Sans is for labels and controls only. */
+.rv-folio,
+.rv-source,
+.rv-note-label,
+.rv-label,
+.rv-reader-back,
+.rv-reader-source {
+  font-family: var(--ed-label);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rv-folio,
+.rv-date {
+  color: var(--ed-ink-soft);
+}
+
+.rv-status {
+  padding: 4rem 0;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Contents ────────────────────────────────────────────────────────────── */
+
+/* A hairline runs over each piece, across the text and its margin. */
+.rv-piece {
+  padding: 1.75rem 0 2.25rem;
+  border-top: 1px solid var(--ed-rule-soft);
+}
+
+.rv-piece:first-child {
+  border-top: 0;
+}
+
+.rv-source {
+  color: var(--ed-accent);
+}
+
+.rv-title {
+  margin-top: 0.5rem;
+  font-family: var(--ed-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+/* Titles open the piece. They read as titles, not as links. */
+.rv-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.rv-title a:hover,
+.rv-title a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.rv-author {
+  margin-top: 0.375rem;
+  font-style: italic;
+}
+
+.rv-excerpt {
+  margin-top: 0.75rem;
+  color: var(--ed-ink-soft);
+  hyphens: auto;
+}
+
+/* A note: smaller than the text it annotates, with one fine rule down its
+   left side in the accent. */
+.rv-note {
+  margin-top: 1.25rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid var(--ed-accent);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ed-ink-soft);
+}
+
+.rv-note-label {
+  margin-bottom: 0.25rem;
+  color: var(--ed-accent);
+}
+
+.rv-page-title {
+  padding: 3rem 0 1.5rem;
+  font-family: var(--ed-display);
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+/* Wide enough for the margin: each note moves out of the column and stands
+   beside its piece, level with the title. Width decides, never the device
+   (#152 D6). */
+@media (min-width: 52rem) {
+  .rv-page {
+    padding: 3rem 2.75rem 9rem;
+  }
+
+  .rv-piece {
+    display: grid;
+    grid-template-columns: minmax(0, var(--rv-measure)) var(--rv-margin);
+    column-gap: var(--rv-gap);
+    align-items: start;
+  }
+
+  .rv-piece > .rv-note {
+    margin-top: 1.75rem;
+  }
+
+  .rv-page-title {
+    padding-top: 4.5rem;
+  }
+}
+
+/* ── Feeds view ──────────────────────────────────────────────────────────── */
+
+.rv-feed-address {
+  margin-top: 0.5rem;
+  font-size: 1.0625rem;
+  color: var(--ed-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.rv-form {
+  margin-top: 1.5rem;
+  border-top: 2px solid var(--ed-rule);
+}
+
+.rv-form .rv-page-title {
+  padding-top: 2.5rem;
+}
+
+.rv-fields {
+  display: grid;
+  gap: 2rem;
+  max-width: var(--rv-measure);
+}
+
+.rv-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rv-field-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.rv-label {
+  color: var(--ed-ink-soft);
+}
+
+/* A field is a line to write on: one rule under the text, no frame. */
+.rv-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.375rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ed-ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-text);
+  font-size: 1.25rem;
+}
+
+.rv-input:hover,
+.rv-input:focus-visible {
+  border-bottom-color: var(--ed-accent);
+}
+
+.rv-input::placeholder {
+  color: var(--ed-ink-soft);
+  opacity: 1;
+}
+
+.rv-select {
+  appearance: none;
+  padding-right: 1.75rem;
+  /* A small caret drawn from two gradients, in the soft ink. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ed-ink-soft) 50%),
+    linear-gradient(135deg, var(--ed-ink-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.5625rem) 52%,
+    calc(100% - 0.25rem) 52%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.rv-select option {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+/* The switch is a ruled box with a square block in it: at the left and
+   hollow at rest, at the right and inked when on. */
+.rv-switch {
+  position: relative;
+  width: 3.25rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rv-switch::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.75rem) 0 auto 0;
+  height: 1.5rem;
+  border: 1px solid var(--ed-ink);
+  border-radius: 1px;
+}
+
+.rv-switch::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  left: 0.3125rem;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--ed-ink);
+  background: transparent;
+}
+
+.rv-switch[aria-checked="true"]::after {
+  left: calc(100% - 1.1875rem);
+  border-color: var(--ed-accent);
+  background: var(--ed-accent);
+}
+
+.rv-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+/* A block of ink, square at the corners. */
+.rv-button {
+  min-height: 3rem;
+  padding: 0.5rem 1.75rem;
+  border: 1px solid var(--ed-ink);
+  border-radius: 1px;
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  font-family: var(--ed-label);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.rv-button:hover {
+  border-color: var(--ed-accent);
+  background: var(--ed-accent);
+}
+
+.rv-input:focus-visible,
+.rv-switch:focus-visible,
+.rv-button:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+.rv-form-note {
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Reader ──────────────────────────────────────────────────────────────── */
+
+/* The reader is measured by its own width, not the window's, so its margin
+   opens whenever there is room for one: alone on the page or in a spread. */
+.rv-reader {
+  container-type: inline-size;
+}
+
+.rv-reader-back {
+  padding-top: 1.25rem;
+}
+
+.rv-reader-back a,
+.rv-reader-source a {
+  color: var(--ed-ink-soft);
+  text-decoration: none;
+}
+
+.rv-reader-back a:hover,
+.rv-reader-source a:hover {
+  color: var(--ed-accent);
+}
+
+.rv-reader-head {
+  max-width: var(--rv-measure);
+  padding-top: 2.5rem;
+}
+
+.rv-reader-title {
+  margin-top: 0.75rem;
+  font-family: var(--ed-display);
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.rv-reader-head .rv-author {
+  margin-top: 1rem;
+}
+
+.rv-reader-note {
+  max-width: var(--rv-measure);
+  margin-top: 2rem;
+}
+
+/* The text: a narrow measure, set large. */
+.rv-reader-body {
+  max-width: var(--rv-measure);
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--ed-rule-soft);
+  font-size: 1.3125rem;
+  line-height: 1.65;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.rv-reader-body p,
+.rv-reader-body ul,
+.rv-reader-body ol,
+.rv-reader-body blockquote,
+.rv-reader-body pre,
+.rv-reader-body figure {
+  margin-top: 1.1em;
+}
+
+.rv-reader-body > :first-child {
+  margin-top: 0;
+}
+
+.rv-reader-body h2,
+.rv-reader-body h3,
+.rv-reader-body h4 {
+  margin-top: 2.5rem;
+  font-family: var(--ed-display);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.rv-reader-body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.rv-reader-body ul,
+.rv-reader-body ol {
+  padding-left: 1.5rem;
+}
+
+.rv-reader-body ul {
+  list-style: disc;
+}
+
+.rv-reader-body ol {
+  list-style: decimal;
+}
+
+/* A quotation is set smaller and set in, as a review sets an extract. */
+.rv-reader-body blockquote {
+  padding-left: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.rv-reader-body img,
+.rv-reader-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.rv-reader-body pre {
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.rv-reader-source {
+  margin-top: 3.5rem;
+}
+
+/* Room for the margin: the note leaves the column and stands beside the
+   opening of the text. */
+@container (min-width: 44rem) {
+  .rv-reader-sheet {
+    display: grid;
+    grid-template-columns: minmax(0, var(--rv-measure)) minmax(
+        0,
+        var(--rv-margin)
+      );
+    column-gap: var(--rv-gap);
+    align-items: start;
+  }
+
+  .rv-reader-head,
+  .rv-reader-body,
+  .rv-reader-source {
+    grid-column: 1;
+  }
+
+  .rv-reader-note {
+    grid-column: 2;
+    grid-row: 2;
+    /* Level with the first line of the text, under the rule. */
+    margin-top: 4rem;
+  }
+}
+
+/* ── Spread: the contents beside the reader ──────────────────────────────── */
+
+/* `use-reading.ts` decides when the window is wide enough and the list sets
+   this class. The page then fills the window and each side scrolls on its
+   own. These rules come last, so they win over the sheet layout above. */
+.rv-spread {
+  display: flex;
+  flex-direction: column;
+  max-width: 82rem;
+  height: 100dvh;
+  padding-top: 1.75rem;
+  padding-bottom: 0;
+}
+
+.rv-spread .rv-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.rv-spread .rv-contents,
+.rv-spread .rv-reader {
+  overflow-y: auto;
+  /* Keeps the last lines clear of the mock bar. */
+  padding-bottom: 8rem;
+}
+
+.rv-spread .rv-contents {
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--ed-rule-soft);
+}
+
+.rv-spread .rv-reader {
+  padding-left: clamp(1.5rem, 5vw, 4rem);
+}
+
+/* Beside the reader the contents are an index: a source and a title. */
+.rv-spread .rv-piece {
+  display: block;
+  padding: 1rem 0 1.125rem;
+}
+
+.rv-spread .rv-piece .rv-title {
+  margin-top: 0.25rem;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+
+.rv-spread .rv-contents .rv-date,
+.rv-spread .rv-contents .rv-author,
+.rv-spread .rv-contents .rv-excerpt {
+  display: none;
+}
+
+.rv-spread .rv-title a[aria-current="true"] {
+  color: var(--ed-accent);
+}
