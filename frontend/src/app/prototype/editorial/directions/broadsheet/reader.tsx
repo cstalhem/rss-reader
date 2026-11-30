@@ -1,26 +1,18 @@
 "use client";
 
-import DOMPurify from "dompurify";
 import Link from "next/link";
-import { useId, useMemo } from "react";
+import { useId } from "react";
 
 import { useArticle } from "@/hooks/useArticle";
-import { parseServerDate } from "@/lib/utils";
+
+import { formatServerDate } from "../../dates";
+import { useArticleBody } from "../../use-article-body";
 
 const PUBLISHED_DATE = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
   year: "numeric",
 });
-
-/** "July 1, 2026". Null for a missing or invalid date. */
-function publishedDate(publishedAt: string | null): string | null {
-  if (!publishedAt) return null;
-  const published = parseServerDate(publishedAt);
-  return Number.isNaN(published.getTime())
-    ? null
-    : PUBLISHED_DATE.format(published);
-}
 
 /**
  * The Broadsheet reader. It only reads: opening an article here marks nothing
@@ -39,12 +31,11 @@ export function BroadsheetReader({
   const { data: article, isPending, isError } = useArticle(articleId);
   const headlineId = useId();
 
-  const rawBody = article ? (article.content ?? article.summary) : null;
-  const bodyHtml = useMemo(
-    () => (rawBody !== null ? DOMPurify.sanitize(rawBody) : null),
-    [rawBody],
-  );
-  const date = article ? publishedDate(article.published_at) : null;
+  const bodyHtml = useArticleBody(article);
+  // "July 1, 2026".
+  const date = article
+    ? formatServerDate(article.published_at, PUBLISHED_DATE)
+    : null;
 
   return (
     <article

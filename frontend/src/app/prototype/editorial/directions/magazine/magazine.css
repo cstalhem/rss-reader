@@ -1,0 +1,684 @@
+/*
+ * Magazine: generous margins, literary, small caps. Every colour and size of
+ * the direction lives in this file: its token block per theme, keyed by
+ * `data-direction`, then its own classes, all prefixed `mg-`. `index.ts`
+ * imports it.
+ *
+ * What sets its structure apart: no nameplate and almost no rules. One
+ * measured column sits in wide margins, the label of each piece hangs in the
+ * left margin, and whitespace does the dividing.
+ */
+
+.editorial-mock[data-direction="magazine"] {
+  color-scheme: light;
+  --ed-paper: #fbfaf6;
+  --ed-ink: #1c1b19;
+  --ed-ink-soft: #69655d;
+  --ed-rule: #1c1b19;
+  --ed-rule-soft: #dcd8cd;
+  --ed-accent: #2e5241;
+}
+
+@media (prefers-color-scheme: dark) {
+  .editorial-mock[data-direction="magazine"] {
+    color-scheme: dark;
+    --ed-paper: #131415;
+    --ed-ink: #e6e3db;
+    --ed-ink-soft: #9d998f;
+    --ed-rule: #e6e3db;
+    --ed-rule-soft: #303134;
+    --ed-accent: #a3c4ae;
+  }
+}
+
+.mg-page {
+  /* The margin column, the gap and the measure that every page is set on. */
+  --mg-margin: 8.5rem;
+  --mg-gap: 2.5rem;
+  --mg-measure: 34rem;
+
+  max-width: calc(
+    var(--mg-margin) + var(--mg-gap) + var(--mg-measure) + 3.5rem
+  );
+  margin: 0 auto;
+  /* The bottom padding keeps the last piece clear of the mock bar. */
+  padding: 2.25rem 1.75rem 8rem;
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* ── Running head ────────────────────────────────────────────────────────── */
+
+.mg-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding-bottom: 3.5rem;
+}
+
+/* Small caps are set in the text face, a little wide, as a magazine sets them. */
+.mg-wordmark,
+.mg-source,
+.mg-section,
+.mg-why-label {
+  font-family: var(--ed-text);
+  font-variant-caps: all-small-caps;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+}
+
+.mg-wordmark {
+  font-size: 1.0625rem;
+  letter-spacing: 0.18em;
+}
+
+.mg-issue,
+.mg-date {
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+.mg-issue {
+  font-size: 0.9375rem;
+}
+
+.mg-status {
+  padding: 4rem 0;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Contents ────────────────────────────────────────────────────────────── */
+
+/* No rule between the pieces: the space is the divider. */
+.mg-entry {
+  padding-bottom: 2.75rem;
+}
+
+.mg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.mg-source {
+  font-size: 1rem;
+  color: var(--ed-accent);
+}
+
+.mg-title {
+  margin-top: 0.375rem;
+  font-family: var(--ed-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Titles open the piece. They read as titles, not as links. */
+.mg-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mg-title a:hover,
+.mg-title a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.mg-author {
+  margin-top: 0.375rem;
+  font-style: italic;
+}
+
+.mg-standfirst {
+  margin-top: 0.625rem;
+  color: var(--ed-ink-soft);
+  hyphens: auto;
+}
+
+/* The feature: the largest thing on the page, where a nameplate would be. */
+.mg-feature {
+  padding-bottom: 4rem;
+}
+
+.mg-feature .mg-title {
+  margin-top: 0.75rem;
+  font-size: clamp(2.25rem, 8.5vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+.mg-feature .mg-author {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+.mg-feature .mg-standfirst {
+  max-width: var(--mg-measure);
+  margin-top: 1.25rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--ed-ink);
+}
+
+.mg-why {
+  max-width: var(--mg-measure);
+  margin-top: 1.25rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+.mg-why-label {
+  font-size: 1rem;
+  font-style: normal;
+  color: var(--ed-accent);
+}
+
+/* A section opens under the one short rule the page allows itself. */
+.mg-section {
+  padding: 1.25rem 0 2.5rem;
+  font-size: 1rem;
+}
+
+.mg-section::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  margin-bottom: 1.25rem;
+  border-top: 1px solid var(--ed-rule);
+}
+
+.mg-page-title {
+  padding-bottom: 3.5rem;
+  font-family: var(--ed-display);
+  font-size: clamp(2.25rem, 8.5vw, 3.75rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+}
+
+/* Wide enough for a margin: the label of each piece hangs to the left of the
+   measure. Width decides, never the device (#152 D6). */
+@media (min-width: 44rem) {
+  .mg-page {
+    padding: 4rem 3.5rem 9rem;
+  }
+
+  .mg-masthead {
+    padding-bottom: 6rem;
+  }
+
+  .mg-entry {
+    display: grid;
+    grid-template-columns: var(--mg-margin) minmax(0, var(--mg-measure));
+    column-gap: var(--mg-gap);
+    align-items: baseline;
+    padding-bottom: 3.25rem;
+  }
+
+  .mg-entry .mg-meta {
+    display: block;
+    text-align: right;
+  }
+
+  .mg-entry .mg-meta > span {
+    display: block;
+  }
+
+  .mg-entry .mg-title {
+    margin-top: 0;
+  }
+
+  /* The feature breaks out of the measure and runs across the margin too. */
+  .mg-feature {
+    display: block;
+    padding-bottom: 5.5rem;
+  }
+
+  .mg-feature .mg-meta {
+    display: flex;
+    text-align: left;
+  }
+
+  .mg-feature .mg-meta > span {
+    display: inline;
+  }
+
+  .mg-feature .mg-title {
+    margin-top: 1rem;
+  }
+
+  .mg-feature .mg-author,
+  .mg-feature .mg-standfirst,
+  .mg-feature .mg-why {
+    margin-left: calc(var(--mg-margin) + var(--mg-gap));
+  }
+
+  .mg-section {
+    margin-left: calc(var(--mg-margin) + var(--mg-gap));
+  }
+}
+
+/* ── Feeds view ──────────────────────────────────────────────────────────── */
+
+.mg-feed-address {
+  margin-top: 0.375rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.mg-feed-state {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  color: var(--ed-ink-soft);
+}
+
+.mg-form {
+  padding-top: 1.5rem;
+}
+
+.mg-fields {
+  display: grid;
+  gap: 1.75rem;
+  max-width: var(--mg-measure);
+}
+
+.mg-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mg-field-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+/* Sans is for the controls and their labels only. */
+.mg-label {
+  font-family: var(--ed-label);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--ed-ink-soft);
+}
+
+/* Fields are a hairline frame, lighter than the text they hold. */
+.mg-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--ed-rule-soft);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+}
+
+.mg-input:hover,
+.mg-input:focus-visible {
+  border-color: var(--ed-ink-soft);
+}
+
+.mg-input::placeholder {
+  color: var(--ed-ink-soft);
+  font-style: italic;
+  opacity: 1;
+}
+
+.mg-select {
+  appearance: none;
+  padding-right: 2.25rem;
+  /* A small caret drawn from two gradients, in the soft ink. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ed-ink-soft) 50%),
+    linear-gradient(135deg, var(--ed-ink-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.1875rem) 52%,
+    calc(100% - 0.875rem) 52%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.mg-select option {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+/* The switch is a marker on a line: hollow at rest, filled when on. */
+.mg-switch {
+  position: relative;
+  width: 3rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mg-switch::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  border-top: 1px solid var(--ed-ink-soft);
+}
+
+.mg-switch::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  left: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 1px solid var(--ed-ink);
+  border-radius: 1px;
+  background: var(--ed-paper);
+}
+
+.mg-switch[aria-checked="true"]::after {
+  left: calc(100% - 0.875rem);
+  border-color: var(--ed-accent);
+  background: var(--ed-accent);
+}
+
+.mg-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+/* An outlined button: the frame carries it, not a block of ink. */
+.mg-button {
+  min-height: 3rem;
+  padding: 0.5rem 1.75rem;
+  border: 1px solid var(--ed-ink);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-label);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.mg-button:hover {
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+}
+
+.mg-input:focus-visible,
+.mg-switch:focus-visible,
+.mg-button:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+.mg-form-note {
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+@media (min-width: 44rem) {
+  .mg-form {
+    padding-top: 2.5rem;
+  }
+
+  .mg-fields {
+    margin-left: calc(var(--mg-margin) + var(--mg-gap));
+  }
+}
+
+/* ── Reader ──────────────────────────────────────────────────────────────── */
+
+.mg-reading .mg-masthead {
+  padding-bottom: 2rem;
+}
+
+.mg-reader-back,
+.mg-reader-source {
+  font-family: var(--ed-label);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.mg-reader-back a,
+.mg-reader-source a {
+  color: var(--ed-ink-soft);
+  text-decoration: none;
+}
+
+.mg-reader-back a:hover,
+.mg-reader-source a:hover {
+  color: var(--ed-accent);
+}
+
+/* One measure for the head, the note and the text. */
+.mg-reader-column {
+  max-width: var(--mg-measure);
+  margin: 0 auto;
+}
+
+.mg-reader-head {
+  padding-top: 3rem;
+}
+
+.mg-reader-title {
+  margin-top: 0.875rem;
+  font-family: var(--ed-display);
+  font-size: clamp(2.125rem, 7.5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.mg-reader-head .mg-author {
+  margin-top: 1.25rem;
+  font-size: 1.125rem;
+}
+
+/* The model's reasoning stands where a magazine sets its standfirst. */
+.mg-reader-why {
+  margin-top: 2rem;
+  font-size: 1.1875rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ed-ink-soft);
+}
+
+.mg-reader-why .mg-why-label {
+  margin-bottom: 0.125rem;
+}
+
+.mg-reader-body {
+  margin-top: 2.5rem;
+  font-size: 1.1875rem;
+  line-height: 1.7;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* The text opens under a short rule, as the sections of the contents do. */
+.mg-reader-body::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  margin-bottom: 2.5rem;
+  border-top: 1px solid var(--ed-rule);
+}
+
+/* A drop cap and a first line in small caps, when the text opens on a paragraph. */
+.mg-reader-body > p:first-child::first-letter {
+  float: left;
+  padding: 0.07em 0.1em 0 0;
+  font-family: var(--ed-display);
+  font-size: 3.45em;
+  line-height: 0.82;
+}
+
+.mg-reader-body > p:first-child::first-line {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.mg-reader-body p,
+.mg-reader-body ul,
+.mg-reader-body ol,
+.mg-reader-body blockquote,
+.mg-reader-body pre,
+.mg-reader-body figure {
+  margin-top: 1.15em;
+}
+
+.mg-reader-body > :first-child {
+  margin-top: 0;
+}
+
+.mg-reader-body h2,
+.mg-reader-body h3,
+.mg-reader-body h4 {
+  margin-top: 2.75rem;
+  font-family: var(--ed-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.mg-reader-body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.mg-reader-body ul,
+.mg-reader-body ol {
+  padding-left: 1.25rem;
+}
+
+.mg-reader-body ul {
+  list-style: disc;
+}
+
+.mg-reader-body ol {
+  list-style: decimal;
+}
+
+/* A quotation is set in, in italic, without a rule beside it. */
+.mg-reader-body blockquote {
+  padding: 0 1.5rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+.mg-reader-body img,
+.mg-reader-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.mg-reader-body pre {
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.mg-reader-source {
+  margin-top: 4rem;
+}
+
+/* ── Spread: the contents beside the reader ──────────────────────────────── */
+
+/* `use-reading.ts` decides when the window is wide enough and the list sets
+   this class. The page then fills the window and each side scrolls on its
+   own. These rules come last, so they win over the margin layout above. */
+.mg-spread {
+  display: flex;
+  flex-direction: column;
+  max-width: 80rem;
+  height: 100dvh;
+  padding-top: 2.25rem;
+  padding-bottom: 0;
+}
+
+.mg-spread .mg-masthead {
+  padding-bottom: 2rem;
+}
+
+.mg-spread .mg-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, 17rem) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.mg-spread .mg-contents,
+.mg-spread .mg-reader {
+  overflow-y: auto;
+  /* Keeps the last lines clear of the mock bar. */
+  padding-bottom: 8rem;
+}
+
+.mg-spread .mg-contents {
+  padding-right: 1.75rem;
+  border-right: 1px solid var(--ed-rule-soft);
+}
+
+.mg-spread .mg-reader {
+  padding-left: clamp(1.75rem, 6vw, 5rem);
+}
+
+.mg-spread .mg-reader-head {
+  padding-top: 2rem;
+}
+
+/* Beside the reader the contents are an index: a source and a title. */
+.mg-spread .mg-entry,
+.mg-spread .mg-feature {
+  display: block;
+  padding-bottom: 1.75rem;
+}
+
+.mg-spread .mg-entry .mg-meta {
+  display: flex;
+  text-align: left;
+}
+
+.mg-spread .mg-entry .mg-meta > span {
+  display: inline;
+}
+
+.mg-spread .mg-entry .mg-title {
+  margin-top: 0.25rem;
+  font-size: 1.1875rem;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.mg-spread .mg-contents .mg-date,
+.mg-spread .mg-contents .mg-author,
+.mg-spread .mg-contents .mg-standfirst,
+.mg-spread .mg-contents .mg-why,
+.mg-spread .mg-contents .mg-section {
+  display: none;
+}
+
+.mg-spread .mg-title a[aria-current="true"] {
+  color: var(--ed-accent);
+  font-style: italic;
+}

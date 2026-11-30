@@ -5,10 +5,9 @@ import { Suspense } from "react";
 
 import { useArticles } from "@/hooks/useArticles";
 import { ALL_ARTICLES_SELECTION, type ArticleListItem } from "@/lib/types";
-import { parseServerDate } from "@/lib/utils";
 
-import { useOpenArticle } from "../../open-article";
-import { useIsSpread } from "../../use-spread";
+import { formatServerDate } from "../../dates";
+import { useReading } from "../../use-reading";
 import { BroadsheetReader } from "./reader";
 
 const FOLIO_DATE = new Intl.DateTimeFormat("en-US", {
@@ -23,15 +22,6 @@ const DATELINE_DATE = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 
-/** "Nov 30" for the dateline that opens a story's excerpt. Null for a missing or invalid date. */
-function dateline(publishedAt: string | null): string | null {
-  if (!publishedAt) return null;
-  const published = parseServerDate(publishedAt);
-  return Number.isNaN(published.getTime())
-    ? null
-    : DATELINE_DATE.format(published);
-}
-
 function Story({
   article,
   lead,
@@ -45,7 +35,8 @@ function Story({
   /** Whether the reader is showing this story. */
   open: boolean;
 }) {
-  const date = dateline(article.published_at);
+  // "Nov 30", for the dateline that opens a story's excerpt.
+  const date = formatServerDate(article.published_at, DATELINE_DATE);
   return (
     <article className={lead ? "bs-story bs-lead" : "bs-story"}>
       <p className="bs-kicker">{article.feed_title}</p>
@@ -79,14 +70,9 @@ function BroadsheetPage() {
     ALL_ARTICLES_SELECTION,
     "unread",
   );
-  const { openArticleId, articleHref } = useOpenArticle();
-  const isSpread = useIsSpread();
+  const { openArticleId, articleHref, isReading, isSpread, showList } =
+    useReading();
   const [lead, ...rest] = articles;
-
-  const reading = openArticleId !== null;
-  // One column in a narrow window: the reader takes the place of the list.
-  // A window wide enough for a spread sets the list beside the reader.
-  const showList = !reading || isSpread;
 
   function story(article: ArticleListItem, isLead: boolean) {
     return (
@@ -101,7 +87,8 @@ function BroadsheetPage() {
   }
 
   let pageClass = "bs-page";
-  if (reading) pageClass += isSpread ? " bs-reading bs-spread" : " bs-reading";
+  if (isReading)
+    pageClass += isSpread ? " bs-reading bs-spread" : " bs-reading";
 
   return (
     <div className={pageClass}>
@@ -135,7 +122,7 @@ function BroadsheetPage() {
             )}
           </section>
         )}
-        {reading && (
+        {openArticleId !== null && (
           <BroadsheetReader
             articleId={openArticleId}
             feedTitle={
