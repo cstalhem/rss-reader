@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { BroadsheetFeeds } from "./directions/broadsheet/feeds";
 import { BroadsheetList } from "./directions/broadsheet/list";
 
 /**
@@ -12,8 +13,22 @@ export interface Direction {
   id: string;
   name: string;
   List: ComponentType;
+  Feeds: ComponentType;
 }
 
 export const DIRECTIONS: Direction[] = [
-  { id: "broadsheet", name: "Broadsheet", List: BroadsheetList },
+  {
+    id: "broadsheet",
+    name: "Broadsheet",
+    List: BroadsheetList,
+    Feeds: BroadsheetFeeds,
+  },
 ];
+
+/** A view of the mock. Its `id` is the URL's `view` value. */
+export const VIEWS = [
+  { id: "list", name: "List" },
+  { id: "feeds", name: "Feeds" },
+] as const;
+
+export type ViewId = (typeof VIEWS)[number]["id"];
