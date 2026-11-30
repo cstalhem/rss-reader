@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { book } from "./directions/book";
 import { broadsheet } from "./directions/broadsheet";
 import { financial } from "./directions/financial";
 import { magazine } from "./directions/magazine";
@@ -46,6 +47,7 @@ export const DIRECTIONS: Direction[] = [
   broadsheet,
   magazine,
   modern,
+  book,
   review,
   financial,
 ];
