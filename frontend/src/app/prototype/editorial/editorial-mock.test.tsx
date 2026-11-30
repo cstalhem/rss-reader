@@ -5,6 +5,14 @@ import { act, renderWithProviders, screen } from "@/test/utils";
 
 import EditorialPrototypePage from "./page";
 
+// The mock reads its choices from the URL through the Next router, which no
+// test mounts. `notFound` stays the real one.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 const JSDOM_WIDTH = window.innerWidth;
 const JSDOM_HEIGHT = window.innerHeight;
 
