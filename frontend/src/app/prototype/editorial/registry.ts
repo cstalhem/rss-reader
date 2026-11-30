@@ -1,8 +1,11 @@
 import type { ComponentType } from "react";
 
+import { book } from "./directions/book";
 import { broadsheet } from "./directions/broadsheet";
+import { financial } from "./directions/financial";
 import { magazine } from "./directions/magazine";
 import { modernist } from "./directions/modernist";
+import { review } from "./directions/review";
 
 /**
  * The type pairings of the mock: a typeface for each of the three type roles
@@ -40,7 +43,14 @@ export interface Direction {
  * Every direction, in the order of #152 D4. The first one shows when the URL
  * names none. Adding a direction is one import above and one entry here.
  */
-export const DIRECTIONS: Direction[] = [broadsheet, magazine, modernist];
+export const DIRECTIONS: Direction[] = [
+  broadsheet,
+  magazine,
+  book,
+  review,
+  financial,
+  modernist,
+];
 
 /** A view of the mock. Its `id` is the URL's `view` value. */
 export const VIEWS = [
