@@ -1,0 +1,561 @@
+/*
+ * Book: one calm column, almost no furniture. Every colour and size of the
+ * direction lives in this file: its token block per theme, keyed by
+ * `data-direction`, then its own classes, all prefixed `bk-`. `index.ts`
+ * imports it.
+ *
+ * What sets its structure apart: there is no masthead, no rule and no
+ * feature. A page is one leaf of a book, set on a centre axis: a half title,
+ * then numbered chapters, every one alike. The reader is a chapter opening
+ * with the text set as a book sets it: justified, paragraphs indented and
+ * not spaced. The spread is the open book, contents on the left-hand page.
+ */
+
+.editorial-mock[data-direction="book"] {
+  color-scheme: light;
+  --ed-paper: #f4efe3;
+  --ed-ink: #26231d;
+  --ed-ink-soft: #6e685b;
+  --ed-rule: #26231d;
+  --ed-rule-soft: #d8d1bf;
+  --ed-accent: #2c4460;
+}
+
+@media (prefers-color-scheme: dark) {
+  .editorial-mock[data-direction="book"] {
+    color-scheme: dark;
+    --ed-paper: #191813;
+    --ed-ink: #dcd5c5;
+    --ed-ink-soft: #9a9384;
+    --ed-rule: #dcd5c5;
+    --ed-rule-soft: #34322a;
+    --ed-accent: #a4bbd6;
+  }
+}
+
+.bk-page {
+  /* The one measure every leaf is set on. */
+  --bk-measure: 31rem;
+
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variant-numeric: oldstyle-nums;
+}
+
+/* A leaf: the measure, centred, with a book's deep head and foot margins.
+   The bottom padding also keeps the last lines clear of the mock bar. */
+.bk-leaf {
+  padding: 3.5rem max(1.5rem, calc((100% - var(--bk-measure)) / 2)) 9rem;
+}
+
+.bk-status {
+  padding: 3rem 0;
+  font-style: italic;
+  text-align: center;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Half title ──────────────────────────────────────────────────────────── */
+
+.bk-half-title {
+  padding: 2.5rem 0 4.5rem;
+  text-align: center;
+}
+
+/* Small caps, set wide, at little more than the text size: a half title
+   names the book and does not shout. */
+.bk-book-title,
+.bk-part,
+.bk-epigraph-label,
+.bk-running-source {
+  font-family: var(--ed-display);
+  font-variant-caps: all-small-caps;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+}
+
+.bk-book-title {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+.bk-edition {
+  margin-top: 0.5rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Contents ────────────────────────────────────────────────────────────── */
+
+.bk-chapters {
+  counter-reset: bk-chapter;
+}
+
+/* Every chapter is set alike, on the centre axis, under its number. Space
+   divides them; there is no rule. */
+.bk-chapter {
+  counter-increment: bk-chapter;
+  padding-bottom: 3rem;
+  text-align: center;
+}
+
+.bk-chapter::before {
+  content: counter(bk-chapter, upper-roman);
+  display: block;
+  font-size: 0.875rem;
+  letter-spacing: 0.14em;
+  font-variant-numeric: lining-nums;
+  color: var(--ed-ink-soft);
+}
+
+.bk-title {
+  margin-top: 0.5rem;
+  font-family: var(--ed-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* Titles open the chapter. They read as titles, not as links. */
+.bk-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bk-title a:hover,
+.bk-title a:focus-visible {
+  color: var(--ed-accent);
+}
+
+.bk-byline {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+.bk-byline > span + span::before {
+  content: "\00a0\00b7\00a0 ";
+  font-style: normal;
+}
+
+/* ── Feeds view: the sources, set as a bibliography ──────────────────────── */
+
+/* A source is a run of text with a hanging indent, not a row of fields. */
+.bk-source {
+  padding-left: 1.75rem;
+  padding-bottom: 1rem;
+  text-indent: -1.75rem;
+  color: var(--ed-ink-soft);
+  hyphens: auto;
+}
+
+.bk-source-title {
+  display: inline;
+  font-size: inherit;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ed-ink);
+}
+
+.bk-source-address {
+  overflow-wrap: anywhere;
+}
+
+.bk-form {
+  display: grid;
+  gap: 1.75rem;
+  padding-top: 3.5rem;
+}
+
+.bk-part {
+  padding-bottom: 0.75rem;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.bk-field {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.bk-field-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+/* Sans is for the controls and their labels only. */
+.bk-label,
+.bk-switch,
+.bk-button,
+.bk-running-head a,
+.bk-colophon {
+  font-family: var(--ed-label);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.bk-label {
+  color: var(--ed-ink-soft);
+}
+
+/* A field is a line to write on: no frame, no fill. */
+.bk-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.375rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ed-ink-soft);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+}
+
+.bk-input:hover,
+.bk-input:focus-visible {
+  border-bottom-color: var(--ed-accent);
+}
+
+.bk-input::placeholder {
+  color: var(--ed-ink-soft);
+  font-style: italic;
+  opacity: 1;
+}
+
+.bk-select {
+  appearance: none;
+  padding-right: 1.5rem;
+  /* A small caret drawn from two gradients, in the soft ink. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ed-ink-soft) 50%),
+    linear-gradient(135deg, var(--ed-ink-soft) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.5625rem) 52%,
+    calc(100% - 0.25rem) 52%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.bk-select option {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+/* The switch is its two answers. The chosen one is in ink, over a short
+   stroke of the accent; the other recedes. */
+.bk-switch {
+  display: inline-flex;
+  gap: 1.25rem;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--ed-ink-soft);
+  cursor: pointer;
+}
+
+.bk-switch > span {
+  padding: 0.125rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.bk-switch[aria-checked="false"] > .bk-switch-off,
+.bk-switch[aria-checked="true"] > .bk-switch-on {
+  border-bottom-color: var(--ed-accent);
+  color: var(--ed-ink);
+}
+
+.bk-form-foot {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  padding-top: 1rem;
+}
+
+/* The one block of ink on the page. */
+.bk-button {
+  min-height: 2.75rem;
+  padding: 0.5rem 2rem;
+  border: 1px solid var(--ed-ink);
+  border-radius: 1px;
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  cursor: pointer;
+}
+
+.bk-button:hover {
+  border-color: var(--ed-accent);
+  background: var(--ed-accent);
+}
+
+.bk-input:focus-visible,
+.bk-switch:focus-visible,
+.bk-button:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+.bk-form-note {
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--ed-ink-soft);
+}
+
+/* ── Reader: a chapter opening ───────────────────────────────────────────── */
+
+/* The running head: the way back on the left, the source on the right. */
+.bk-running-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  color: var(--ed-ink-soft);
+}
+
+.bk-running-head a,
+.bk-colophon a {
+  color: var(--ed-ink-soft);
+  text-decoration: none;
+}
+
+.bk-running-head a:hover,
+.bk-colophon a:hover {
+  color: var(--ed-accent);
+}
+
+.bk-running-source {
+  font-size: 0.9375rem;
+  text-align: right;
+}
+
+/* A chapter opens low on the page, on the centre axis. */
+.bk-opening {
+  padding-top: 5rem;
+  text-align: center;
+}
+
+.bk-chapter-title {
+  font-family: var(--ed-display);
+  font-size: clamp(1.75rem, 6vw, 2.375rem);
+  font-weight: 400;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.bk-opening .bk-byline {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+/* The model's reasoning is set as an epigraph: narrower than the text and
+   off the axis, to the right, in italic. */
+.bk-epigraph {
+  margin: 3rem 0 0 28%;
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--ed-ink-soft);
+}
+
+.bk-epigraph-label {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-style: normal;
+  color: var(--ed-accent);
+}
+
+/* The text of a book: justified, paragraphs marked by an indent and not by
+   space, old-style figures. */
+.bk-text {
+  margin-top: 3.5rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  text-align: justify;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.bk-text p + p {
+  text-indent: 1.5em;
+}
+
+.bk-text ul,
+.bk-text ol,
+.bk-text blockquote,
+.bk-text pre,
+.bk-text figure,
+.bk-text > img {
+  margin: 1.4em 0;
+}
+
+/* A subhead is a quiet line of small caps on the axis. */
+.bk-text h2,
+.bk-text h3,
+.bk-text h4 {
+  margin: 2.5rem 0 1rem;
+  font-family: var(--ed-display);
+  font-size: 1.125rem;
+  font-variant-caps: all-small-caps;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-align: center;
+  hyphens: manual;
+}
+
+.bk-text a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.bk-text ul,
+.bk-text ol {
+  padding-left: 1.5em;
+  text-align: left;
+}
+
+.bk-text ul {
+  list-style: disc;
+}
+
+.bk-text ol {
+  list-style: decimal;
+}
+
+/* An extract: set in on both sides and a size down, in roman, no rule. */
+.bk-text blockquote {
+  padding: 0 1.5em;
+  font-size: 0.9375em;
+}
+
+.bk-text img,
+.bk-text video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.bk-text figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--ed-ink-soft);
+}
+
+.bk-text pre {
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: left;
+  hyphens: manual;
+}
+
+/* The chapter ends on three asterisks, the only ornament in the book. */
+.bk-colophon {
+  margin-top: 3.5rem;
+  text-align: center;
+}
+
+.bk-colophon::before {
+  content: "*\2003*\2003*";
+  display: block;
+  margin-bottom: 2rem;
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  color: var(--ed-ink-soft);
+}
+
+/* Room for a book's margins. Width decides, never the device (#152 D6). */
+@media (min-width: 44rem) {
+  .bk-leaf {
+    padding-top: 5rem;
+  }
+
+  .bk-half-title {
+    padding-bottom: 5.5rem;
+  }
+
+  .bk-text {
+    font-size: 1.1875rem;
+  }
+}
+
+/* ── Spread: the open book ───────────────────────────────────────────────── */
+
+/* `use-reading.ts` decides when the window is wide enough and the list sets
+   this class. The contents are the left-hand page and the chapter the
+   right-hand one; a hairline is the gutter and each page scrolls on its own.
+   These rules come last, so they win over the single leaf above. */
+.bk-spread {
+  display: grid;
+  grid-template-columns: minmax(13rem, 5fr) minmax(0, 8fr);
+  max-width: 78rem;
+  height: 100dvh;
+  margin: 0 auto;
+}
+
+.bk-spread .bk-leaf {
+  overflow-y: auto;
+  padding-top: 2.5rem;
+}
+
+/* The left-hand page is narrower than the measure: a contents page, a size down. */
+.bk-spread .bk-contents {
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+  border-right: 1px solid var(--ed-rule-soft);
+}
+
+.bk-spread .bk-reader {
+  padding-inline: max(2rem, calc((100% - var(--bk-measure)) / 2));
+}
+
+.bk-spread .bk-half-title {
+  padding: 0 0 3rem;
+}
+
+.bk-spread .bk-book-title {
+  font-size: 1.125rem;
+}
+
+.bk-spread .bk-edition {
+  font-size: 0.9375rem;
+}
+
+.bk-spread .bk-chapter {
+  padding-bottom: 2rem;
+}
+
+.bk-spread .bk-title {
+  margin-top: 0.25rem;
+  font-size: 1.0625rem;
+}
+
+.bk-spread .bk-contents .bk-byline {
+  font-size: 0.875rem;
+}
+
+.bk-spread .bk-contents .bk-author,
+.bk-spread .bk-contents .bk-date {
+  display: none;
+}
+
+.bk-spread .bk-opening {
+  padding-top: 3.5rem;
+}
+
+/* The open chapter is marked in the contents by the accent alone. */
+.bk-spread .bk-chapter:has(a[aria-current="true"])::before,
+.bk-spread .bk-title a[aria-current="true"] {
+  color: var(--ed-accent);
+}
