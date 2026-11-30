@@ -77,3 +77,4 @@ paths: ["frontend/**"]
 - No snapshot tests for styled components (dynamic class names make them noisy).
 - Polyfill jsdom pointer-capture (`setPointerCapture`/`hasPointerCapture`/`releasePointerCapture`) + `scrollIntoView` in `src/test/setup.ts` — sonner/Radix/cmdk call them and throw unhandled errors that fail the run otherwise (see skill: frontend-testing).
 - Restore `vi.spyOn` (`vi.restoreAllMocks()` in `afterEach`, or `mockClear()` after the spy) — an unrestored spy is re-wrapped by a later `spyOn` on the same target in the same file and inherits its stale call history.
+- A `<header>` inside an `<article>` still matches `getByRole("banner")` in Testing Library — give the page one `<header>` and use a `<div>` for an article's head, or scope the query with `within`.
