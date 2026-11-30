@@ -4,6 +4,7 @@ import { book } from "./directions/book";
 import { broadsheet } from "./directions/broadsheet";
 import { financial } from "./directions/financial";
 import { magazine } from "./directions/magazine";
+import { modernist } from "./directions/modernist";
 import { review } from "./directions/review";
 
 /**
@@ -48,6 +49,7 @@ export const DIRECTIONS: Direction[] = [
   book,
   review,
   financial,
+  modernist,
 ];
 
 /** A view of the mock. Its `id` is the URL's `view` value. */
