@@ -120,6 +120,10 @@ Non-technical, step-by-step.
 2. ...
 3. ...
 
+## Screenshots
+
+Required when the change affects presentation: screenshots from the agent's own browser check, at a phone width and a wide width. Otherwise write "None: no presentation change".
+
 ## Notes
 
 For example:
@@ -148,7 +152,7 @@ The frontend image is built with relative API URLs — a reverse proxy routes `P
 4. **Async-first** — Use `pytest-asyncio` for FastAPI endpoints
 5. **Test important paths** — Feed fetching, article display, read/unread state
 6. **Don't over-invest** — Skip exhaustive CRUD unit tests and UI snapshots
-7. **Verify UI manually** — The user reviews UI changes on the running dev server (phone over LAN via `-H 0.0.0.0`, or Safari responsive mode). No automated UI-verification CLI.
+7. **Verify UI in a browser before the PR** — After any change that affects presentation, the agent that built it opens the result in a real browser on the running dev server, at a phone width and a wide width, and attaches screenshots of what it saw to the PR. The user then reviews from the screenshots and on their own device (phone over LAN via `-H 0.0.0.0`). Passing tests are not a substitute.
 
 ---
 
