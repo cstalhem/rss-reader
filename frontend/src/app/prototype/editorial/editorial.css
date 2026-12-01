@@ -58,6 +58,20 @@
   --ed-label: var(--font-franklin), "Helvetica Neue", sans-serif;
 }
 
+/* Newsreader headings over another text face, to judge the body text apart
+   from the headings (#173). */
+.editorial-mock[data-pairing="newsreader-source-serif"] {
+  --ed-display: var(--font-newsreader), "Times New Roman", serif;
+  --ed-text: var(--font-source-serif), Georgia, serif;
+  --ed-label: var(--font-public-sans), "Helvetica Neue", sans-serif;
+}
+
+.editorial-mock[data-pairing="newsreader-literata"] {
+  --ed-display: var(--font-newsreader), "Times New Roman", serif;
+  --ed-text: var(--font-literata), Georgia, serif;
+  --ed-label: var(--font-public-sans), "Helvetica Neue", sans-serif;
+}
+
 /* ── Mock bar: deliberately unlike any direction ─────────────────────────── */
 
 .mock-bar {

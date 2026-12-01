@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { blend } from "./directions/blend";
 import { book } from "./directions/book";
 import { broadsheet } from "./directions/broadsheet";
 import { financial } from "./directions/financial";
@@ -19,6 +20,10 @@ export const PAIRINGS = [
   { id: "source-serif", name: "Source Serif" },
   { id: "literata", name: "Literata" },
   { id: "playfair", name: "Playfair" },
+  // A heading face over another text face, to judge the body text apart from
+  // the headings (#173).
+  { id: "newsreader-source-serif", name: "Newsreader / Source Serif 4" },
+  { id: "newsreader-literata", name: "Newsreader / Literata" },
 ] as const;
 
 export type PairingId = (typeof PAIRINGS)[number]["id"];
@@ -41,8 +46,8 @@ export interface Direction {
 }
 
 /**
- * Every direction, in the order of #152 D4. The first one shows when the URL
- * names none. Adding a direction is one import above and one entry here.
+ * Every direction, in the order of #152 D4, then Blend, which combines parts
+ * of the seven (#173). The first one shows when the URL names none. Adding a direction is one import above and one entry here.
  */
 export const DIRECTIONS: Direction[] = [
   broadsheet,
@@ -52,6 +57,7 @@ export const DIRECTIONS: Direction[] = [
   review,
   financial,
   modernist,
+  blend,
 ];
 
 /** A view of the mock. Its `id` is the URL's `view` value. */

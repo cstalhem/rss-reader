@@ -1,0 +1,607 @@
+/*
+ * Blend: the parts picked from the seven directions, in one (#173). Every
+ * colour and size of the direction lives in this file: its token block per
+ * theme, keyed by `data-direction`, then its own classes, all prefixed `bl-`.
+ * `index.ts` imports it.
+ *
+ * Broadsheet's masthead, paper and ink; Magazine's rows and reader; Modern
+ * editorial's full-width opening as a lead group of three; Financial daily's
+ * feeds grouped by folder beside Broadsheet's form.
+ *
+ * The wide layouts hang on `.bl-wide`, which the components set from the
+ * window's width (`use-spread.ts`), because what the list renders changes
+ * with it too. Width decides, never the device (#152 D6).
+ */
+
+/* Broadsheet's colours, in both themes (#173 D2). */
+.editorial-mock[data-direction="blend"] {
+  color-scheme: light;
+  --ed-paper: #f6f3ea;
+  --ed-ink: #17140f;
+  --ed-ink-soft: #5d574b;
+  --ed-rule: #17140f;
+  --ed-rule-soft: #cdc6b5;
+  --ed-accent: #7b2222;
+}
+
+@media (prefers-color-scheme: dark) {
+  .editorial-mock[data-direction="blend"] {
+    color-scheme: dark;
+    --ed-paper: #15140f;
+    --ed-ink: #e9e4d7;
+    --ed-ink-soft: #a29b8b;
+    --ed-rule: #e9e4d7;
+    --ed-rule-soft: #3b382f;
+    --ed-accent: #d0958a;
+  }
+}
+
+.bl-page {
+  /* The margin column that a row's label hangs in, and the gap beside it. */
+  --bl-margin: 8.5rem;
+  --bl-gap: 1.75rem;
+
+  max-width: 64rem;
+  margin: 0 auto;
+  /* The bottom padding keeps the last row clear of the mock bar. */
+  padding: 1.5rem 1.25rem 7rem;
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.bl-wide {
+  padding: 2rem 2rem 7rem;
+}
+
+/* ── Masthead ────────────────────────────────────────────────────────────── */
+
+.bl-masthead {
+  text-align: center;
+}
+
+/* The name is set in Caslon whatever the pairing: it is the nameplate, not a
+   heading of the page. */
+.bl-nameplate {
+  font-family: var(--font-caslon-display), "Times New Roman", serif;
+  font-size: clamp(2.25rem, 8vw, 4rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  padding-bottom: 1rem;
+}
+
+/* The folio line sits between a heavy rule and a hairline, as under a nameplate. */
+.bl-folio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.5rem 0;
+  border-top: 3px solid var(--ed-rule);
+  border-bottom: 1px solid var(--ed-rule);
+}
+
+/* With an article open: one line, the name and the way back. */
+.bl-masthead-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ed-rule);
+  text-align: left;
+}
+
+.bl-masthead-line .bl-nameplate {
+  padding-bottom: 0;
+  font-size: 1.375rem;
+  letter-spacing: 0;
+}
+
+/* ── Labels: the one sans face, small and spaced ─────────────────────────── */
+
+.bl-folio,
+.bl-back,
+.bl-meta,
+.bl-categories,
+.bl-label,
+.bl-folder-name,
+.bl-reader-foot {
+  font-family: var(--ed-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bl-back a,
+.bl-reader-foot a {
+  color: var(--ed-ink-soft);
+  text-decoration: none;
+}
+
+.bl-back a:hover,
+.bl-reader-foot a:hover {
+  color: var(--ed-accent);
+}
+
+.bl-meta,
+.bl-categories {
+  color: var(--ed-ink-soft);
+}
+
+.bl-meta > span + span::before {
+  content: " · ";
+}
+
+.bl-band {
+  color: var(--ed-accent);
+}
+
+.bl-status {
+  padding: 4rem 0;
+  color: var(--ed-ink-soft);
+}
+
+/* ── List: Magazine's rows ───────────────────────────────────────────────── */
+
+.bl-entry {
+  padding: 1.125rem 0;
+  border-bottom: 1px solid var(--ed-rule-soft);
+}
+
+.bl-title {
+  margin-top: 0.25rem;
+  font-family: var(--ed-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+/* Titles open the article. They read as titles, not as links. */
+.bl-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bl-title a:hover,
+.bl-title a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* The reasoning, or the excerpt. Upright: italic at this size was hard to read. */
+.bl-why {
+  margin-top: 0.375rem;
+  color: var(--ed-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.bl-categories {
+  margin-top: 0.375rem;
+}
+
+/* An opened article steps back. */
+.bl-entry[data-read] {
+  opacity: 0.5;
+}
+
+/* Wide enough for a margin: a row's label hangs to the left of its text. */
+.bl-wide .bl-row {
+  display: grid;
+  grid-template-columns: var(--bl-margin) minmax(0, 1fr);
+  column-gap: var(--bl-gap);
+  align-items: baseline;
+}
+
+.bl-wide .bl-row .bl-source {
+  display: block;
+}
+
+.bl-wide .bl-row .bl-source + span::before {
+  content: none;
+}
+
+.bl-wide .bl-row .bl-title {
+  margin-top: 0;
+}
+
+/* ── Lead group: the first three unread, across the full width ───────────── */
+
+.bl-leads {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  padding: 1.25rem 0 1.5rem;
+  border-bottom: 1px solid var(--ed-rule);
+}
+
+.bl-lead {
+  padding: 0 1.25rem;
+  border-bottom: 0;
+  border-left: 1px solid var(--ed-rule-soft);
+}
+
+.bl-lead:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.bl-lead:last-child {
+  padding-right: 0;
+}
+
+.bl-lead .bl-title {
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+
+.bl-lead:first-child .bl-title {
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  line-height: 1.08;
+}
+
+/* ── Feeds: grouped by folder, the form beside the list ──────────────────── */
+
+.bl-feeds {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 1.5rem;
+}
+
+.bl-folder + .bl-folder {
+  margin-top: 2.25rem;
+}
+
+.bl-folder-name {
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--ed-rule);
+  color: var(--ed-accent);
+}
+
+.bl-feed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--ed-rule-soft);
+}
+
+.bl-feed .bl-title {
+  margin-top: 0;
+  font-size: 1.25rem;
+}
+
+.bl-feed-address {
+  font-size: 0.9375rem;
+  color: var(--ed-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.bl-form {
+  align-self: start;
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+  border-top: 3px solid var(--ed-rule);
+  border-bottom: 1px solid var(--ed-rule);
+}
+
+.bl-form-title {
+  font-family: var(--ed-display);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.bl-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.bl-field-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+/* Fields are a line to write on, not a box: one rule under the text. */
+.bl-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.375rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--ed-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-ink);
+  font-family: var(--ed-text);
+  font-size: 1.0625rem;
+}
+
+.bl-input::placeholder {
+  color: var(--ed-ink-soft);
+  opacity: 1;
+}
+
+.bl-select {
+  appearance: none;
+  padding-right: 1.5rem;
+  /* A small caret drawn from two gradients, in the ink colour. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ed-ink) 50%),
+    linear-gradient(135deg, var(--ed-ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.6875rem) 55%,
+    calc(100% - 0.375rem) 55%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+.bl-select option {
+  background: var(--ed-paper);
+  color: var(--ed-ink);
+}
+
+/* A near-square switch: an outlined slot with an ink block that slides. */
+.bl-switch {
+  position: relative;
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 1px solid var(--ed-rule);
+  border-radius: 1px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bl-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 1rem;
+  background: var(--ed-ink-soft);
+}
+
+.bl-switch[aria-checked="true"] {
+  background: var(--ed-ink);
+}
+
+.bl-switch[aria-checked="true"]::after {
+  left: auto;
+  right: 3px;
+  background: var(--ed-paper);
+}
+
+.bl-button {
+  min-height: 2.75rem;
+  padding: 0.625rem 1.25rem;
+  border: 1px solid var(--ed-ink);
+  border-radius: 1px;
+  background: var(--ed-ink);
+  color: var(--ed-paper);
+  font-family: var(--ed-label);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.bl-input:focus-visible,
+.bl-switch:focus-visible,
+.bl-button:focus-visible {
+  outline: 2px solid var(--ed-accent);
+  outline-offset: 3px;
+}
+
+.bl-form-note {
+  font-size: 0.9375rem;
+  color: var(--ed-ink-soft);
+}
+
+.bl-wide .bl-feeds {
+  grid-template-columns: minmax(0, 1fr) 18rem;
+}
+
+.bl-wide .bl-form {
+  position: sticky;
+  top: 1.5rem;
+}
+
+/* ── Reader: Magazine's header, the reasoning set apart ──────────────────── */
+
+/* One measure for the head, the reasoning and the text. */
+.bl-reader-column {
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.bl-reader-head {
+  padding-top: 1.25rem;
+}
+
+.bl-reader-title {
+  margin-top: 0.5rem;
+  font-family: var(--ed-display);
+  font-size: clamp(1.875rem, 6.5vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.bl-author {
+  margin-top: 0.875rem;
+  color: var(--ed-ink-soft);
+}
+
+/* The model's reasoning: a block of its own behind an accent rule, upright. */
+.bl-reader-why {
+  margin-top: 1.5rem;
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--ed-accent);
+}
+
+.bl-label {
+  color: var(--ed-ink-soft);
+}
+
+.bl-reader-body {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.bl-reader-body p,
+.bl-reader-body ul,
+.bl-reader-body ol,
+.bl-reader-body blockquote,
+.bl-reader-body pre,
+.bl-reader-body figure {
+  margin-top: 1.1em;
+}
+
+.bl-reader-body > :first-child {
+  margin-top: 0;
+}
+
+.bl-reader-body h2,
+.bl-reader-body h3,
+.bl-reader-body h4 {
+  margin-top: 2.25rem;
+  font-family: var(--ed-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.bl-reader-body a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ed-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.bl-reader-body ul,
+.bl-reader-body ol {
+  padding-left: 1.25rem;
+}
+
+.bl-reader-body ul {
+  list-style: disc;
+}
+
+.bl-reader-body ol {
+  list-style: decimal;
+}
+
+.bl-reader-body blockquote {
+  padding-left: 1rem;
+  border-left: 1px solid var(--ed-rule);
+  color: var(--ed-ink-soft);
+}
+
+.bl-reader-body img,
+.bl-reader-body video {
+  max-width: 100%;
+  height: auto;
+}
+
+.bl-reader-body pre {
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* The foot: the categories, then the link to the source. */
+.bl-reader-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 2.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--ed-rule-soft);
+  color: var(--ed-ink-soft);
+}
+
+.bl-reader-foot .bl-categories {
+  margin-top: 0;
+}
+
+.bl-reader-foot .bl-categories::after {
+  content: "—";
+  margin-left: 0.75rem;
+}
+
+/* ── Spread: the plain list beside the reader ────────────────────────────── */
+
+/* The page fills the window and each side scrolls on its own. These rules
+   come last, so they win over the row layout above. */
+.bl-spread {
+  display: flex;
+  flex-direction: column;
+  max-width: 80rem;
+  height: 100dvh;
+  padding-top: 1rem;
+  padding-bottom: 0;
+}
+
+.bl-spread .bl-body {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.bl-spread .bl-contents,
+.bl-spread .bl-reader {
+  overflow-y: auto;
+  /* Keeps the last lines clear of the mock bar. */
+  padding-bottom: 7rem;
+}
+
+.bl-spread .bl-contents {
+  padding-right: 1.25rem;
+  border-right: 1px solid var(--ed-rule-soft);
+}
+
+.bl-spread .bl-reader {
+  padding-left: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* Beside the reader the list is an index: a source and a title. */
+.bl-spread .bl-row {
+  display: block;
+  padding: 0.75rem 0;
+}
+
+.bl-spread .bl-row .bl-source {
+  display: inline;
+}
+
+.bl-spread .bl-row .bl-title {
+  margin-top: 0.125rem;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.bl-spread .bl-contents .bl-date,
+.bl-spread .bl-contents .bl-band,
+.bl-spread .bl-contents .bl-why,
+.bl-spread .bl-contents .bl-categories {
+  display: none;
+}
+
+.bl-spread .bl-title a[aria-current="true"] {
+  color: var(--ed-accent);
+}
