@@ -73,6 +73,7 @@ paths: ["frontend/**"]
 - Use MSW handlers for API mocking — never mock `fetch` or hook internals directly.
 - Use `waitFor` for all async assertions — never assert synchronously on query results.
 - Add `next/navigation`, `next-themes`, and `matchMedia` (for `useIsMobile`) stubs per-file, not in global setup. MSW handlers are path-only (no API base URL exists).
+- After any change that affects presentation, verify it yourself in a real browser on the running dev server (phone width and wide width) before opening the PR, and attach screenshots of the result to the PR — jsdom tests do not show a page that fails to hydrate or lay out.
 - Co-locate tests as siblings (e.g. `Foo.test.tsx` next to `Foo.tsx`).
 - No snapshot tests for styled components (dynamic class names make them noisy).
 - Polyfill jsdom pointer-capture (`setPointerCapture`/`hasPointerCapture`/`releasePointerCapture`) + `scrollIntoView` in `src/test/setup.ts` — sonner/Radix/cmdk call them and throw unhandled errors that fail the run otherwise (see skill: frontend-testing).
