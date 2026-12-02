@@ -45,14 +45,14 @@ export function SettingsHome() {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Settings</h1>
-      <ul className="border-border overflow-hidden rounded-lg border">
+      <ul className="border-rule overflow-hidden rounded-lg border">
         {SETTINGS_SECTIONS.map((section) => (
           <li key={section.id}>
             <Link
               href={section.href}
-              className="hover:bg-muted border-border/60 flex w-full items-center gap-3 border-b px-4 py-3.5 text-left last:border-b-0"
+              className="hover:bg-tint border-rule/60 flex w-full items-center gap-3 border-b px-4 py-3.5 text-left last:border-b-0"
             >
-              <section.icon className="text-muted-foreground size-4 shrink-0" />
+              <section.icon className="text-ink-soft size-4 shrink-0" />
               <span className="flex-1 text-sm font-medium">
                 {section.label}
               </span>
@@ -63,7 +63,7 @@ export function SettingsHome() {
                     : undefined
                 }
               />
-              <ChevronRight className="text-muted-foreground size-4 shrink-0" />
+              <ChevronRight className="text-ink-soft size-4 shrink-0" />
             </Link>
           </li>
         ))}

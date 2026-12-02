@@ -75,7 +75,7 @@ const SKELETON_WIDTHS = ["60%", "75%", "50%", "85%", "65%"] as const;
 
 /**
  * Active-row left border, matching the settings rail's active-section
- * indicator (`components/settings-shell.tsx`) exactly — same `bg-primary`
+ * indicator (`components/settings-shell.tsx`) exactly — same `bg-accent-strong`
  * token and dimensions — so the two sidebars' "selected" treatment reads as
  * one shared visual language. Relies on the row's `SidebarMenuItem`/
  * `SidebarMenuSubItem` ancestor being `relative` (it is, by default).
@@ -83,7 +83,7 @@ const SKELETON_WIDTHS = ["60%", "75%", "50%", "85%", "65%"] as const;
 function ActiveIndicator() {
   return (
     <span
-      className="bg-primary absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full"
+      className="bg-accent-strong absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full"
       aria-hidden
     />
   );
@@ -140,7 +140,7 @@ function AggregatorBadge() {
     <Badge
       variant="outline"
       title="Aggregator feed"
-      className="text-muted-foreground px-1 py-0"
+      className="text-ink-soft px-1 py-0"
     >
       <SatelliteDish aria-hidden />
       <span className="sr-only">Aggregator feed</span>
@@ -271,7 +271,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
           two top bars align across the sidebar/content divide; the primary-color
           icon and semibold mark set it apart from the muted nav rows below. */}
       <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-        <Rss className="text-primary size-5" />
+        <Rss className="text-accent size-5" />
         <span className="text-base font-semibold tracking-tight">
           RSS Reader
         </span>
@@ -334,7 +334,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
       <SidebarContent>
         {isError ? (
           <SidebarGroup>
-            <p className="text-muted-foreground px-2 text-sm">
+            <p className="text-ink-soft px-2 text-sm">
               Couldn&apos;t load feeds. Retrying…
             </p>
           </SidebarGroup>

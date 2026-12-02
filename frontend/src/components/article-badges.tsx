@@ -11,9 +11,9 @@ import { Badge } from "@/components/ui/badge";
 /** Filled accent (orange) circle = unread, check-circle = read (project visual rule). */
 export function ReadDot({ read }: { read: boolean }) {
   return read ? (
-    <CircleCheckBig className="text-muted-foreground size-3" aria-hidden />
+    <CircleCheckBig className="text-ink-soft size-3" aria-hidden />
   ) : (
-    <Circle className="fill-primary text-primary size-2" aria-hidden />
+    <Circle className="fill-accent text-accent size-2" aria-hidden />
   );
 }
 
@@ -38,11 +38,11 @@ export function CategoryChip({
   return (
     <Badge
       variant="outline"
-      className="text-muted-foreground max-w-full items-center gap-1 truncate rounded px-1.5 text-[11px] font-normal"
+      className="text-ink-soft max-w-full items-center gap-1 truncate rounded px-1.5 text-[11px] font-normal"
     >
       {needsTriage && (
         <span
-          className="bg-primary size-1.5 shrink-0 rounded-full"
+          className="bg-accent-strong size-1.5 shrink-0 rounded-full"
           aria-hidden
         />
       )}
@@ -72,7 +72,7 @@ export function ReaderScores({
         <ScoreStat label="Relevance" value={relevance.toFixed(1)} accent />
       )}
       {relevance !== null && quality !== null && (
-        <div className="border-border/60 border-l" aria-hidden />
+        <div className="border-rule/60 border-l" aria-hidden />
       )}
       {quality !== null && (
         <ScoreStat label="Quality" value={`${quality}`} suffix="/10" />
@@ -94,18 +94,18 @@ function ScoreStat({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-muted-foreground text-[10px] font-medium tracking-[0.14em] uppercase">
+      <dt className="text-ink-soft text-[10px] font-medium tracking-[0.14em] uppercase">
         {label}
       </dt>
       <dd
         className={cn(
           "text-2xl leading-none font-semibold tabular-nums",
-          accent && "text-primary",
+          accent && "text-accent",
         )}
       >
         {value}
         {suffix && (
-          <span className="text-muted-foreground ml-0.5 text-sm font-normal">
+          <span className="text-ink-soft ml-0.5 text-sm font-normal">
             {suffix}
           </span>
         )}

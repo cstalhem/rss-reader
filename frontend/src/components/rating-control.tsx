@@ -22,12 +22,12 @@ function valueToRating(value: string): 1 | -1 | null {
 /**
  * Selected styling for both thumbs — the primary color on the icon and the
  * outline, with no background fill (overriding the base
- * `data-[state=on]:bg-accent`). The `data-[state=on]:hover:` variants pin the
+ * `data-[state=on]:bg-tint`). The `data-[state=on]:hover:` variants pin the
  * look so an active thumb doesn't revert to the outline hover state, and the
  * matching `data-[state=on]:` prefix lets tailwind-merge dedupe the base away.
  */
 const SELECTED =
-  "data-[state=on]:bg-transparent data-[state=on]:text-primary data-[state=on]:border-primary data-[state=on]:hover:bg-transparent data-[state=on]:hover:text-primary";
+  "data-[state=on]:bg-transparent data-[state=on]:text-accent data-[state=on]:border-accent data-[state=on]:hover:bg-transparent data-[state=on]:hover:text-accent";
 
 interface RatingControlProps {
   articleId: number;

@@ -43,17 +43,17 @@ function BlockedRow({
       onClick={() => onOpen(article)}
       className={cn(
         "flex cursor-pointer items-center gap-2 px-4 py-2 opacity-60",
-        !isLast && "border-border/50 border-b",
+        !isLast && "border-rule/50 border-b",
       )}
     >
       <div className="min-w-0 flex-1">
         <h3 className="truncate font-serif text-base leading-snug">
           {article.title}
         </h3>
-        <p className="text-muted-foreground truncate text-xs">
+        <p className="text-ink-soft truncate text-xs">
           {meta}
           {also.length > 0 && (
-            <span className="text-destructive/70">
+            <span className="text-danger/70">
               {" "}
               · also blocked by {also.join(", ")}
             </span>
@@ -135,11 +135,11 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
     <div className="h-full overflow-y-auto">
       {groups.map((group) => (
         <section key={group.name}>
-          <h2 className="bg-background sticky top-0 z-[1] flex items-baseline gap-2 px-4 pt-4 pb-1.5">
-            <span className="text-destructive/80 text-xs font-semibold tracking-wide uppercase">
+          <h2 className="bg-paper sticky top-0 z-[1] flex items-baseline gap-2 px-4 pt-4 pb-1.5">
+            <span className="text-danger/80 text-xs font-semibold tracking-wide uppercase">
               {group.name}
             </span>
-            <span className="text-muted-foreground text-xs">
+            <span className="text-ink-soft text-xs">
               {group.articles.length} article
               {group.articles.length === 1 ? "" : "s"}
             </span>

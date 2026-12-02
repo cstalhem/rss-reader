@@ -74,7 +74,7 @@ export function GroupModal({
           <>
             <Separator />
             <div className="flex flex-col gap-2">
-              <span className="text-muted-foreground text-xs font-medium">
+              <span className="text-ink-soft text-xs font-medium">
                 Or add to an existing group
               </span>
               <ul className="flex flex-col">
@@ -86,7 +86,7 @@ export function GroupModal({
                       onClick={() =>
                         onConfirm({ kind: "existing", id: parent.id })
                       }
-                      className="hover:bg-muted flex w-full items-center rounded-md px-2.5 py-2 text-left text-sm disabled:opacity-50"
+                      className="hover:bg-tint flex w-full items-center rounded-md px-2.5 py-2 text-left text-sm disabled:opacity-50"
                     >
                       {parent.display_name}
                     </button>

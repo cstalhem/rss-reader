@@ -92,8 +92,8 @@ export function RenameModal({
         />
       </Field>
       {collision && (
-        <div className="border-destructive/30 bg-destructive/5 flex flex-col gap-2 rounded-md border p-3 text-sm">
-          <p className="text-foreground">
+        <div className="border-danger/30 bg-danger/5 flex flex-col gap-2 rounded-md border p-3 text-sm">
+          <p className="text-ink">
             &ldquo;{collision.display_name}&rdquo; already exists — merge into
             it instead?
           </p>
@@ -179,13 +179,13 @@ export function MergeModal({
     return (
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-center gap-3 text-sm font-medium">
-          <span className="text-muted-foreground line-through">
+          <span className="text-ink-soft line-through">
             {source?.display_name}
           </span>
-          <ArrowRight className="text-muted-foreground size-4" />
+          <ArrowRight className="text-ink-soft size-4" />
           <span>{target.display_name}</span>
         </div>
-        <div className="bg-muted/40 rounded-md p-3 text-sm">
+        <div className="bg-tint/40 rounded-md p-3 text-sm">
           <p>
             <span className="font-semibold tabular-nums">
               {source?.article_count}
@@ -193,7 +193,7 @@ export function MergeModal({
             article{source?.article_count === 1 ? "" : "s"} move to{" "}
             <span className="font-medium">{target.display_name}</span>.
           </p>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-ink-soft mt-1">
             &ldquo;{source?.display_name}&rdquo; becomes an alias. This
             can&apos;t be undone.
           </p>
@@ -222,10 +222,10 @@ export function MergeModal({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-ink-soft text-sm">
         Merge &ldquo;{source?.display_name}&rdquo; into which category?
       </p>
-      <Command className="border-border rounded-md border">
+      <Command className="border-rule rounded-md border">
         <CommandInput placeholder="Search categories…" />
         <CommandList>
           <CommandEmpty>No matching categories.</CommandEmpty>
@@ -237,7 +237,7 @@ export function MergeModal({
                 onSelect={() => setTarget(c)}
               >
                 <span className="flex-1">{c.display_name}</span>
-                <span className="text-muted-foreground text-xs tabular-nums">
+                <span className="text-ink-soft text-xs tabular-nums">
                   {c.article_count}
                 </span>
               </CommandItem>
