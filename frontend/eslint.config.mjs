@@ -16,6 +16,17 @@ const SHADCN_COLOUR = `(?:${SHADCN_UTILITY}|${SHADCN_VARIABLE})`;
 const shadcnColourMessage =
   "shadcn colour name: use a colour role (paper, raised, tint, ink, ink-soft, rule, accent, accent-strong, note, highlight, success, warning, info, danger, with -wash for the status colours).";
 
+// One corner radius and no shadows (design system, #181 D7/D8): a radius is
+// `corner` or `full` (`none` removes rounding), and a surface is marked by its
+// colour and a `rule` border. Ring and box-shadow transitions stay.
+const SIDE = "(?:-(?:s|e|t|r|b|l|ss|se|ee|es|tl|tr|br|bl))?";
+const RADIUS_STEP = `(?<![\\w-])rounded${SIDE}(?:-(?:xs|sm|md|lg|xl|2xl|3xl|4xl|\\[[^\\]\\s]*\\]))?(?![\\w-])`;
+const SHADOW = "(?<![\\w-])(?:drop-)?shadow(?:-[^\\s\"'`]*)?(?![\\w-])";
+const cornerMessage =
+  "Tailwind radius step: use rounded-corner (4 px) or rounded-full.";
+const shadowMessage =
+  "No shadows: mark a surface with the raised colour and a rule border.";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -34,6 +45,20 @@ const eslintConfig = defineConfig([
           selector: `TemplateElement[value.raw=/${SHADCN_COLOUR}/]`,
           message: shadcnColourMessage,
         },
+        ...[RADIUS_STEP].flatMap((re) => [
+          { selector: `Literal[value=/${re}/]`, message: cornerMessage },
+          {
+            selector: `TemplateElement[value.raw=/${re}/]`,
+            message: cornerMessage,
+          },
+        ]),
+        ...[SHADOW].flatMap((re) => [
+          { selector: `Literal[value=/${re}/]`, message: shadowMessage },
+          {
+            selector: `TemplateElement[value.raw=/${re}/]`,
+            message: shadowMessage,
+          },
+        ]),
       ],
     },
   },

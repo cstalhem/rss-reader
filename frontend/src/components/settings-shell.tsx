@@ -54,7 +54,7 @@ function DesktopRail({
       <nav className="bg-paper border-rule w-56 shrink-0 border-r px-4 py-8">
         <Link
           href="/"
-          className="text-ink-soft hover:bg-tint/50 hover:text-ink mb-4 flex items-center gap-2.5 rounded-md py-2 pr-2.5 pl-4 text-left text-sm transition-colors"
+          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner mb-4 flex items-center gap-2.5 py-2 pr-2.5 pl-4 text-left text-sm transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Back to reading</span>
@@ -71,7 +71,7 @@ function DesktopRail({
                   href={section.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative flex w-full items-center gap-2.5 rounded-md py-2 pr-2.5 pl-4 text-left text-sm transition-colors",
+                    "rounded-corner relative flex w-full items-center gap-2.5 py-2 pr-2.5 pl-4 text-left text-sm transition-colors",
                     isActive
                       ? "bg-tint text-ink font-medium"
                       : "text-ink-soft hover:bg-tint/50 hover:text-ink",
@@ -107,7 +107,7 @@ function PhoneDrillIn({ children }: { children: React.ReactNode }) {
       {isIndex ? (
         <Link
           href="/"
-          className="text-ink-soft hover:bg-tint/50 hover:text-ink mb-4 -ml-2 flex w-fit items-center gap-2.5 rounded-md py-2 pr-2.5 pl-2 text-left text-sm transition-colors"
+          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner mb-4 -ml-2 flex w-fit items-center gap-2.5 py-2 pr-2.5 pl-2 text-left text-sm transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Back to reading</span>

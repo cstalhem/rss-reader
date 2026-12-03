@@ -64,7 +64,7 @@ function BlockedRow({
         variant="ghost"
         size="icon"
         aria-label={`Rescue "${article.title}"`}
-        className="size-11 shrink-0 rounded-full md:h-9 md:w-auto md:gap-1.5 md:rounded-md md:px-3"
+        className="md:rounded-corner size-11 shrink-0 rounded-full md:h-9 md:w-auto md:gap-1.5 md:px-3"
         onClick={(e) => {
           e.stopPropagation();
           onRescue(article.id);

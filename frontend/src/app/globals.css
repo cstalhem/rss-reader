@@ -40,13 +40,9 @@
   --font-sans: var(--font-inter);
   --font-serif: var(--font-lora);
   --font-heading: var(--font-inter);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-*: initial;
+  --radius-corner: var(--corner);
+  --shadow-*: initial;
 }
 
 /*
@@ -74,7 +70,7 @@
   --info-wash: #e0f1ff;
   --danger: #b71532;
   --danger-wash: #fee9e8;
-  --radius: 0.625rem;
+  --corner: 4px;
 }
 
 .dark {
