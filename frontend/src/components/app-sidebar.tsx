@@ -126,7 +126,7 @@ function GlobalUnreadCount({
     );
   }
   if (count === null) {
-    return <Skeleton className="ml-auto h-3 w-5 shrink-0 rounded" />;
+    return <Skeleton className="rounded-corner ml-auto h-3 w-5 shrink-0" />;
   }
   return <UnreadCount count={count} />;
 }

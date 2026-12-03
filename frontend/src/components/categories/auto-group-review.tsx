@@ -53,7 +53,7 @@ export function AutoGroupReview({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="bg-tint text-ink-soft w-fit rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+        <span className="bg-tint text-ink-soft rounded-corner w-fit px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
           Step 2 of 2 · Review
         </span>
         <h3 className="text-base font-semibold">Review proposed groups</h3>
@@ -70,7 +70,7 @@ export function AutoGroupReview({
             <section
               key={group.parent}
               className={cn(
-                "border-rule rounded-lg border transition-opacity",
+                "border-rule rounded-corner border transition-opacity",
                 isRejected && "opacity-45",
               )}
             >

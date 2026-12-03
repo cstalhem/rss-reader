@@ -45,7 +45,7 @@ export function SettingsHome() {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Settings</h1>
-      <ul className="border-rule overflow-hidden rounded-lg border">
+      <ul className="border-rule rounded-corner overflow-hidden border">
         {SETTINGS_SECTIONS.map((section) => (
           <li key={section.id}>
             <Link

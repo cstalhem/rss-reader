@@ -90,7 +90,7 @@ function TriageRow({
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <div className="border-rule rounded-lg border p-3">
+      <div className="border-rule rounded-corner border p-3">
         {/* Mobile: stacked */}
         <div className="flex flex-col gap-2.5 md:hidden">
           <div className="min-w-0">

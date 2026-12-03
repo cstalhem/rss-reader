@@ -92,7 +92,7 @@ export function RenameModal({
         />
       </Field>
       {collision && (
-        <div className="border-danger/30 bg-danger/5 flex flex-col gap-2 rounded-md border p-3 text-sm">
+        <div className="border-danger/30 bg-danger/5 rounded-corner flex flex-col gap-2 border p-3 text-sm">
           <p className="text-ink">
             &ldquo;{collision.display_name}&rdquo; already exists — merge into
             it instead?
@@ -185,7 +185,7 @@ export function MergeModal({
           <ArrowRight className="text-ink-soft size-4" />
           <span>{target.display_name}</span>
         </div>
-        <div className="bg-tint/40 rounded-md p-3 text-sm">
+        <div className="bg-tint/40 rounded-corner p-3 text-sm">
           <p>
             <span className="font-semibold tabular-nums">
               {source?.article_count}
@@ -225,7 +225,7 @@ export function MergeModal({
       <p className="text-ink-soft text-sm">
         Merge &ldquo;{source?.display_name}&rdquo; into which category?
       </p>
-      <Command className="border-rule rounded-md border">
+      <Command className="border-rule rounded-corner border">
         <CommandInput placeholder="Search categories…" />
         <CommandList>
           <CommandEmpty>No matching categories.</CommandEmpty>

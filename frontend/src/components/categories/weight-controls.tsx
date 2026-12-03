@@ -23,7 +23,7 @@ export function WeightIndicator({ weight }: { weight: CategoryWeight }) {
     <Badge
       variant="secondary"
       className={cn(
-        "rounded px-1.5 text-[11px] font-normal",
+        "rounded-corner px-1.5 text-[11px] font-normal",
         WEIGHT_TONE[weight],
       )}
     >
@@ -57,7 +57,7 @@ export function WeightControl({
       role="radiogroup"
       aria-label="Weight"
       className={cn(
-        "border-rule overflow-hidden rounded-md border",
+        "border-rule rounded-corner overflow-hidden border",
         fullWidth ? "flex w-full md:inline-flex md:w-auto" : "inline-flex",
         className,
       )}

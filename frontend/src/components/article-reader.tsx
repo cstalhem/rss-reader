@@ -193,7 +193,7 @@ export function ArticleReader({
       </div>
       <Button
         onClick={onClose}
-        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full shadow-lg md:hidden"
+        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full md:hidden"
       >
         <X />
         Close

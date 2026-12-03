@@ -221,7 +221,7 @@ export function ManageTab() {
         </Button>
       </div>
 
-      <div className="border-rule/60 bg-tint/30 text-ink-soft flex items-start gap-2 rounded-md border px-3 py-2 text-xs">
+      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner flex items-start gap-2 border px-3 py-2 text-xs">
         <Info className="mt-0.5 size-3.5 shrink-0" />
         <span>
           Groups are for display only. They organize this list into shelves and{" "}
@@ -235,7 +235,7 @@ export function ManageTab() {
           to the top of the scroll area at all breakpoints (the category list
           can be long enough to scroll past it on desktop too), with an opaque
           background so rows scroll underneath it. */}
-      <div className="bg-paper border-rule sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 shadow-sm">
+      <div className="bg-paper border-rule rounded-corner sticky top-0 z-10 flex flex-wrap items-center gap-2 border px-3 py-2">
         <span className="text-ink-soft text-sm tabular-nums">
           {selected.size > 0
             ? `${selected.size} selected`
@@ -246,7 +246,7 @@ export function ManageTab() {
           <div
             role="group"
             aria-label="Set weight for selected"
-            className="border-rule flex overflow-hidden rounded-md border"
+            className="border-rule rounded-corner flex overflow-hidden border"
           >
             {CATEGORY_WEIGHTS.map((weight) => (
               <button
@@ -297,7 +297,7 @@ export function ManageTab() {
           {shelves.map((shelf) => (
             <section
               key={shelf.parent.id}
-              className="border-rule overflow-hidden rounded-lg border"
+              className="border-rule rounded-corner overflow-hidden border"
             >
               <header className="bg-tint border-rule/60 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
                 <div className="flex min-w-0 items-center gap-2">
