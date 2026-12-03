@@ -46,6 +46,18 @@
   --radius-*: initial;
   --radius-corner: var(--corner);
   --shadow-*: initial;
+  --spacing-space-2xs: var(--space-2xs);
+  --spacing-space-xs: var(--space-xs);
+  --spacing-space-sm: var(--space-sm);
+  --spacing-space-md: var(--space-md);
+  --spacing-space-lg: var(--space-lg);
+  --spacing-space-xl: var(--space-xl);
+  --spacing-space-2xl: var(--space-2xl);
+  --spacing-space-3xl: var(--space-3xl);
+  --spacing-gutter: var(--gutter);
+  --transition-duration-quick: var(--motion-quick);
+  --transition-duration-settle: var(--motion-settle);
+  --ease-standard: var(--motion-standard);
 }
 
 /*
@@ -137,6 +149,41 @@
   --info-wash: #142a41;
   --danger: #feaaac;
   --danger-wash: #3e1e1f;
+}
+
+/*
+ * Spacing steps and motion. Utilities are `p-space-md`, `gap-gutter`,
+ * `duration-quick`, `ease-standard`. Tailwind's numeric spacing and its
+ * breakpoints (640 px and up) are unchanged; `max-w-md` keeps its container
+ * width because the step names carry the `space-` prefix.
+ */
+:root {
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --gutter: var(--space-md);
+  --motion-quick: 100ms;
+  --motion-settle: 200ms;
+  --motion-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (min-width: 640px) {
+  :root {
+    --gutter: var(--space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /*
