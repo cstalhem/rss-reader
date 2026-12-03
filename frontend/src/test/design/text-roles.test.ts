@@ -69,21 +69,21 @@ const ROLES: Record<
     tracking: "0",
   },
   control: {
-    face: "--font-public-sans",
+    face: "--font-label-face",
     size: [16, 16],
     lh: 1.5,
     weight: 400,
     tracking: "0",
   },
   meta: {
-    face: "--font-public-sans",
+    face: "--font-label-face",
     size: [14, 14],
     lh: 1.4,
     weight: 400,
     tracking: "0",
   },
   kicker: {
-    face: "--font-public-sans",
+    face: "--font-label-face",
     size: [12, 12],
     lh: 1.33,
     weight: 600,
@@ -98,10 +98,10 @@ const ROLES: Record<
   },
 };
 
-/** Raw `--type-*` token values from the stylesheet. */
+/** Default `--type-*` token values: the first definition, before any data-attribute override. */
 const tokens: Record<string, string> = {};
 for (const [, name, value] of css.matchAll(/(--type-[\w-]+)\s*:\s*([^;]+);/g)) {
-  tokens[name] = value.trim().replace(/\s+/g, " ");
+  tokens[name] ??= value.trim().replace(/\s+/g, " ");
 }
 const resolve_ = (v: string) =>
   v.replace(/var\((--type-[\w-]+)\)/g, (_, n) => tokens[n] ?? `MISSING${n}`);

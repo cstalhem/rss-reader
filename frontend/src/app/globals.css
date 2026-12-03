@@ -40,7 +40,7 @@
   --font-*: initial;
   --font-display: var(--font-newsreader);
   --font-text: var(--font-source-serif);
-  --font-label: var(--font-public-sans);
+  --font-label: var(--font-label-face);
   --font-code:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --radius-*: initial;
@@ -222,6 +222,36 @@
   --type-code-tracking: 0;
 }
 
+/*
+ * Dev switch choices (design-switch.tsx) set these data attributes on <html>.
+ * The label face is `--font-label-face`; "serif-caps" is Source Serif 4 with
+ * the meta role in capitals. The weights apply to the display roles (headline
+ * weight) and the reading roles in the dark theme (body weight).
+ */
+:root {
+  --font-label-face: var(--font-public-sans);
+  --label-case: none;
+}
+:root[data-label-face="source-sans"] {
+  --font-label-face: var(--font-source-sans);
+}
+:root[data-label-face="serif-caps"] {
+  --font-label-face: var(--font-source-serif);
+  --label-case: uppercase;
+  --type-meta-tracking: 0.08em;
+}
+.dark[data-body-weight="350"] {
+  --type-body-weight: 350;
+  --type-standfirst-weight: 350;
+  --type-excerpt-weight: 350;
+}
+:root[data-headline-weight="500"] {
+  --type-nameplate-weight: 500;
+  --type-headline-weight: 500;
+  --type-heading-weight: 500;
+  --type-title-weight: 500;
+}
+
 @utility type-nameplate {
   @apply font-display;
   font-size: var(--type-nameplate-size);
@@ -295,6 +325,7 @@
   font-size: var(--type-meta-size);
   line-height: var(--type-meta-line-height);
   font-weight: var(--type-meta-weight);
+  text-transform: var(--label-case);
   letter-spacing: var(--type-meta-tracking);
   font-variant-numeric: tabular-nums;
 }
@@ -406,7 +437,7 @@
   }
   :where(.article-container) :where(figcaption, caption) {
     color: var(--ink-soft);
-    font-family: var(--font-public-sans);
+    font-family: var(--font-label-face);
     font-size: var(--type-meta-size);
     line-height: var(--type-meta-line-height);
   }
