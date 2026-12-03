@@ -64,7 +64,7 @@ paths: ["frontend/**"]
 - Unread-first default view, sorted by composite score descending.
 - Mark-as-read: dwell-based auto-mark, 3s after the reader's content loads (#94 decision) — never auto-mark unread.
 - Full opacity + filled accent circle for unread, 0.6 opacity + check-circle (CircleCheckBig) for read. The `ReadDot` token is the single source (list rows + reader overline).
-- Typefaces are `font-display` (Newsreader: headlines and titles), `font-text` (Source Serif 4: reading text), `font-label` (Public Sans: UI and the base face) and `font-code`, loaded via `next/font` and mapped in `@theme inline`; Tailwind's `font-sans`, `font-serif`, `font-mono` and `font-heading` fail the lint.
+- Typefaces are `font-display` (Newsreader: headlines and titles), `font-text` (Source Serif 4: reading text), `font-label` (Public Sans: UI and the base face) and `font-code`, loaded via `next/font` and mapped in `@theme inline`.
 
 ## Testing
 
