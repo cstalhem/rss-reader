@@ -139,6 +139,184 @@
   --danger-wash: #3e1e1f;
 }
 
+/*
+ * Text roles: tokens here, one `type-<role>` class each below. Sizes that
+ * change scale from 382 px to 900 px of window width and hold outside it.
+ */
+:root {
+  --type-nameplate-size: clamp(
+    2.5rem,
+    calc(2.5rem + 0.046332 * (100vw - 382px)),
+    4rem
+  );
+  --type-nameplate-line-height: 1.05;
+  --type-nameplate-weight: 400;
+  --type-nameplate-tracking: 0;
+  --type-headline-size: clamp(
+    1.9375rem,
+    calc(1.9375rem + 0.030888 * (100vw - 382px)),
+    2.9375rem
+  );
+  --type-headline-line-height: clamp(
+    2.228125rem,
+    calc(2.228125rem + 0.030985 * (100vw - 382px)),
+    3.23125rem
+  );
+  --type-headline-weight: 400;
+  --type-headline-tracking: 0;
+  --type-heading-size: clamp(
+    1.625rem,
+    calc(1.625rem + 0.003861 * (100vw - 382px)),
+    1.75rem
+  );
+  --type-heading-line-height: 1.2;
+  --type-heading-weight: 400;
+  --type-heading-tracking: 0;
+  --type-title-size: clamp(
+    1.375rem,
+    calc(1.375rem + 0.003861 * (100vw - 382px)),
+    1.5rem
+  );
+  --type-title-line-height: 1.25;
+  --type-title-weight: 400;
+  --type-title-tracking: 0;
+  --type-standfirst-size: clamp(
+    1.25rem,
+    calc(1.25rem + 0.003861 * (100vw - 382px)),
+    1.375rem
+  );
+  --type-standfirst-line-height: 1.4;
+  --type-standfirst-weight: 400;
+  --type-standfirst-tracking: 0;
+  --type-body-size: clamp(
+    1.125rem,
+    calc(1.125rem + 0.003861 * (100vw - 382px)),
+    1.25rem
+  );
+  --type-body-line-height: 1.5;
+  --type-body-weight: 400;
+  --type-body-tracking: 0;
+  --type-excerpt-size: clamp(
+    1rem,
+    calc(1rem + 0.003861 * (100vw - 382px)),
+    1.125rem
+  );
+  --type-excerpt-line-height: 1.45;
+  --type-excerpt-weight: 400;
+  --type-excerpt-tracking: 0;
+  --type-control-size: 1rem;
+  --type-control-line-height: 1.5;
+  --type-control-weight: 400;
+  --type-control-tracking: 0;
+  --type-meta-size: 0.875rem;
+  --type-meta-line-height: 1.4;
+  --type-meta-weight: 400;
+  --type-meta-tracking: 0;
+  --type-kicker-size: 0.75rem;
+  --type-kicker-line-height: 1.33;
+  --type-kicker-weight: 600;
+  --type-kicker-tracking: 0.08em;
+  --type-code-size: 0.89em;
+  --type-code-line-height: 1.6;
+  --type-code-weight: 400;
+  --type-code-tracking: 0;
+}
+
+@utility type-nameplate {
+  @apply font-display;
+  font-size: var(--type-nameplate-size);
+  line-height: var(--type-nameplate-line-height);
+  font-weight: var(--type-nameplate-weight);
+  letter-spacing: var(--type-nameplate-tracking);
+  text-wrap: balance;
+}
+
+@utility type-headline {
+  @apply font-display;
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line-height);
+  font-weight: var(--type-headline-weight);
+  letter-spacing: var(--type-headline-tracking);
+  text-wrap: balance;
+}
+
+@utility type-heading {
+  @apply font-display;
+  font-size: var(--type-heading-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-heading-tracking);
+  text-wrap: balance;
+}
+
+@utility type-title {
+  @apply font-display;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line-height);
+  font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-tracking);
+  text-wrap: balance;
+}
+
+@utility type-standfirst {
+  @apply font-text;
+  font-size: var(--type-standfirst-size);
+  line-height: var(--type-standfirst-line-height);
+  font-weight: var(--type-standfirst-weight);
+  letter-spacing: var(--type-standfirst-tracking);
+}
+
+@utility type-body {
+  @apply font-text;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  letter-spacing: var(--type-body-tracking);
+}
+
+@utility type-excerpt {
+  @apply font-text;
+  font-size: var(--type-excerpt-size);
+  line-height: var(--type-excerpt-line-height);
+  font-weight: var(--type-excerpt-weight);
+  letter-spacing: var(--type-excerpt-tracking);
+}
+
+@utility type-control {
+  @apply font-label;
+  font-size: var(--type-control-size);
+  line-height: var(--type-control-line-height);
+  font-weight: var(--type-control-weight);
+  letter-spacing: var(--type-control-tracking);
+}
+
+@utility type-meta {
+  @apply font-label;
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-meta-weight);
+  letter-spacing: var(--type-meta-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-kicker {
+  @apply font-label;
+  font-size: var(--type-kicker-size);
+  line-height: var(--type-kicker-line-height);
+  font-weight: var(--type-kicker-weight);
+  letter-spacing: var(--type-kicker-tracking);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+@utility type-code {
+  @apply font-code;
+  font-size: var(--type-code-size);
+  line-height: var(--type-code-line-height);
+  font-weight: var(--type-code-weight);
+  letter-spacing: var(--type-code-tracking);
+}
+
 @layer base {
   * {
     @apply border-rule outline-accent/50;
@@ -148,5 +326,7 @@
   }
   html {
     @apply font-label;
+    font-optical-sizing: auto;
+    font-synthesis: none;
   }
 }
