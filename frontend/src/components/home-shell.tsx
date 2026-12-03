@@ -83,7 +83,7 @@ export function HomeShell() {
                 "md:static md:ml-auto",
                 // Mobile: hide the floating bar behind the full-screen reader.
                 openArticle !== null && "max-md:hidden",
-                // Floating segmented surface on mobile — the bg-muted track plus
+                // Floating segmented surface on mobile — the bg-tint track plus
                 // border/shadow reads as an elevated bar over the scrolling list.
                 "max-md:fixed max-md:bottom-6 max-md:left-1/2 max-md:z-30 max-md:-translate-x-1/2 max-md:border max-md:shadow-lg",
               )}

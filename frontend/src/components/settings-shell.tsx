@@ -51,15 +51,15 @@ function DesktopRail({
 
   return (
     <div className="flex min-h-screen w-full items-stretch justify-center">
-      <nav className="bg-sidebar border-sidebar-border w-56 shrink-0 border-r px-4 py-8">
+      <nav className="bg-paper border-rule w-56 shrink-0 border-r px-4 py-8">
         <Link
           href="/"
-          className="text-muted-foreground hover:bg-muted/50 hover:text-foreground mb-4 flex items-center gap-2.5 rounded-md py-2 pr-2.5 pl-4 text-left text-sm transition-colors"
+          className="text-ink-soft hover:bg-tint/50 hover:text-ink mb-4 flex items-center gap-2.5 rounded-md py-2 pr-2.5 pl-4 text-left text-sm transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Back to reading</span>
         </Link>
-        <h1 className="text-muted-foreground mb-3 px-2.5 text-xs font-semibold tracking-wider uppercase">
+        <h1 className="text-ink-soft mb-3 px-2.5 text-xs font-semibold tracking-wider uppercase">
           Settings
         </h1>
         <ul className="flex flex-col gap-0.5">
@@ -73,13 +73,13 @@ function DesktopRail({
                   className={cn(
                     "relative flex w-full items-center gap-2.5 rounded-md py-2 pr-2.5 pl-4 text-left text-sm transition-colors",
                     isActive
-                      ? "bg-muted text-foreground font-medium"
-                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+                      ? "bg-tint text-ink font-medium"
+                      : "text-ink-soft hover:bg-tint/50 hover:text-ink",
                   )}
                 >
                   {isActive && (
                     <span
-                      className="bg-primary absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full"
+                      className="bg-accent-strong absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full"
                       aria-hidden
                     />
                   )}
@@ -107,7 +107,7 @@ function PhoneDrillIn({ children }: { children: React.ReactNode }) {
       {isIndex ? (
         <Link
           href="/"
-          className="text-muted-foreground hover:bg-muted/50 hover:text-foreground mb-4 -ml-2 flex w-fit items-center gap-2.5 rounded-md py-2 pr-2.5 pl-2 text-left text-sm transition-colors"
+          className="text-ink-soft hover:bg-tint/50 hover:text-ink mb-4 -ml-2 flex w-fit items-center gap-2.5 rounded-md py-2 pr-2.5 pl-2 text-left text-sm transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Back to reading</span>

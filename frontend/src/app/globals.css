@@ -10,42 +10,36 @@
  * breaks runtime theme switching for var() references. Do NOT put raw values here.
  * next/font CSS variables are also mapped here (they are var() references and
  * are NOT auto-detected by Tailwind — this explicit mapping is required).
+ *
+ * `--color-*: initial` removes every Tailwind default colour, so the 18 colour
+ * roles are the only colours a utility can name. `transparent` and `current`
+ * are keywords, not colours, and stay.
  */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-note: var(--note);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-lora);
   --font-heading: var(--font-inter);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -56,88 +50,102 @@
 }
 
 /*
- * SINGLE SOURCE OF TRUTH for theme colors — a future redesign edits these two
- * blocks and nothing else. `:root` = light theme, `.dark` = dark override;
- * system preference selects between them (next-themes, attribute="class").
- * Values come from the user's shadcn theme builder preset (b3lX6qGiu): taupe
- * neutrals (warm-gray, non-zero chroma) with an orange accent carried on
- * --primary/--ring/--chart-1/--sidebar-primary in both themes.
+ * SINGLE SOURCE OF TRUTH for theme colours — the 18 colour roles. `:root` is
+ * the light theme and `.dark` its override (next-themes, attribute="class").
+ * `data-palette` on <html> picks the palette: none is Midnight & Gold, the
+ * default, and "espresso" is Espresso & Orange.
  */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.3);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.3);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.3);
-  --primary: oklch(0.646 0.222 41.116001);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.96 0.002 17.2);
-  --muted-foreground: oklch(0.547 0.021 43.1);
-  --accent: oklch(0.96 0.002 17.2);
-  --accent-foreground: oklch(0.214 0.009 43.1);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.005 34.3);
-  --input: oklch(0.922 0.005 34.3);
-  --ring: oklch(0.714 0.014 41.2);
-  --chart-1: oklch(0.837 0.128 66.29);
-  --chart-2: oklch(0.705 0.213 47.604);
-  --chart-3: oklch(0.646 0.222 41.116);
-  --chart-4: oklch(0.553 0.195 38.402);
-  --chart-5: oklch(0.47 0.157 37.304);
+  --paper: #fbf9f0;
+  --raised: #fffef9;
+  --tint: #f1efe4;
+  --ink: #0e2043;
+  --ink-soft: #4e5e7a;
+  --rule: #d7d4c9;
+  --accent: #9d4616;
+  --accent-strong: #c0571e;
+  --note: #f0c551;
+  --highlight: #f8e8ab;
+  --success: #0b7643;
+  --success-wash: #e0f5e6;
+  --warning: #7e5e01;
+  --warning-wash: #f8edd8;
+  --info: #026a9d;
+  --info-wash: #e0f1ff;
+  --danger: #b71532;
+  --danger-wash: #fee9e8;
   --radius: 0.625rem;
-  --sidebar: oklch(0.986 0.002 67.8);
-  --sidebar-foreground: oklch(0.147 0.004 49.3);
-  --sidebar-primary: oklch(0.646 0.222 41.116);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.96 0.002 17.2);
-  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
-  --sidebar-border: oklch(0.922 0.005 34.3);
-  --sidebar-ring: oklch(0.714 0.014 41.2);
 }
 
 .dark {
-  --background: oklch(0.147 0.004 49.3);
-  --foreground: oklch(0.986 0.002 67.8);
-  --card: oklch(0.214 0.009 43.1);
-  --card-foreground: oklch(0.986 0.002 67.8);
-  --popover: oklch(0.214 0.009 43.1);
-  --popover-foreground: oklch(0.986 0.002 67.8);
-  --primary: oklch(0.646 0.222 41.116001);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.268 0.011 36.5);
-  --muted-foreground: oklch(0.714 0.014 41.2);
-  --accent: oklch(0.268 0.011 36.5);
-  --accent-foreground: oklch(0.986 0.002 67.8);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.547 0.021 43.1);
-  --chart-1: oklch(0.837 0.128 66.29);
-  --chart-2: oklch(0.705 0.213 47.604);
-  --chart-3: oklch(0.646 0.222 41.116);
-  --chart-4: oklch(0.553 0.195 38.402);
-  --chart-5: oklch(0.47 0.157 37.304);
-  --sidebar: oklch(0.214 0.009 43.1);
-  --sidebar-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-primary: oklch(0.705 0.213 47.604);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.268 0.011 36.5);
-  --sidebar-accent-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.547 0.021 43.1);
+  --paper: #0c1a34;
+  --raised: #162644;
+  --tint: #1f3050;
+  --ink: #efebdd;
+  --ink-soft: #a6b6cb;
+  --rule: #2c3d5d;
+  --accent: #eec55e;
+  --accent-strong: #e9ab2b;
+  --note: #eb8656;
+  --highlight: #533f0d;
+  --success: #71df9c;
+  --success-wash: #143320;
+  --warning: #ebbd57;
+  --warning-wash: #37290a;
+  --info: #86cdff;
+  --info-wash: #112e42;
+  --danger: #feaaa9;
+  --danger-wash: #412121;
+}
+
+:root[data-palette="espresso"] {
+  --paper: #fcf8f3;
+  --raised: #fffefc;
+  --tint: #f3ede6;
+  --ink: #291c14;
+  --ink-soft: #66574e;
+  --rule: #d9d3cc;
+  --accent: #b25200;
+  --accent-strong: #e06d00;
+  --note: #3e6084;
+  --highlight: #ffdec0;
+  --success: #21763c;
+  --success-wash: #e1f5e4;
+  --warning: #736304;
+  --warning-wash: #f3efd9;
+  --info: #0065b0;
+  --info-wash: #e3f0fe;
+  --danger: #b61537;
+  --danger-wash: #fee8e8;
+}
+
+.dark[data-palette="espresso"] {
+  --paper: #1f1610;
+  --raised: #2c221b;
+  --tint: #382b22;
+  --ink: #efeae2;
+  --ink-soft: #bbaea5;
+  --rule: #443830;
+  --accent: #ff9138;
+  --accent-strong: #f37513;
+  --note: #9cc2ea;
+  --highlight: #683b18;
+  --success: #7cdd93;
+  --success-wash: #15301b;
+  --warning: #dac559;
+  --warning-wash: #2f2907;
+  --info: #96c9fe;
+  --info-wash: #142a41;
+  --danger: #feaaac;
+  --danger-wash: #3e1e1f;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-rule outline-accent/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-paper text-ink font-sans;
   }
   html {
     @apply font-sans;

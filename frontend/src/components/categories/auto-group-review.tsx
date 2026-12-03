@@ -53,11 +53,11 @@ export function AutoGroupReview({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="bg-muted text-muted-foreground w-fit rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+        <span className="bg-tint text-ink-soft w-fit rounded px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
           Step 2 of 2 · Review
         </span>
         <h3 className="text-base font-semibold">Review proposed groups</h3>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-ink-soft text-sm">
           Accept or reject each proposed shelf, and drop any child that
           doesn&apos;t fit. Nothing is applied until you confirm.
         </p>
@@ -70,11 +70,11 @@ export function AutoGroupReview({
             <section
               key={group.parent}
               className={cn(
-                "border-border rounded-lg border transition-opacity",
+                "border-rule rounded-lg border transition-opacity",
                 isRejected && "opacity-45",
               )}
             >
-              <header className="border-border/60 flex items-center justify-between gap-2 border-b px-3 py-2">
+              <header className="border-rule/60 flex items-center justify-between gap-2 border-b px-3 py-2">
                 <h4 className="text-sm font-semibold">{group.parent}</h4>
                 <Button
                   size="xs"
@@ -86,7 +86,7 @@ export function AutoGroupReview({
                   {isRejected ? "Rejected — restore" : "Reject"}
                 </Button>
               </header>
-              <ul className="divide-border/60 divide-y px-3">
+              <ul className="divide-rule/60 divide-y px-3">
                 {group.children.map((child) => {
                   const key = childKey(group.parent, child);
                   const dropped = droppedChildren.has(key);
@@ -98,7 +98,7 @@ export function AutoGroupReview({
                       <span
                         className={cn(
                           "min-w-0 flex-1 truncate",
-                          dropped && "text-muted-foreground line-through",
+                          dropped && "text-ink-soft line-through",
                         )}
                       >
                         {child}

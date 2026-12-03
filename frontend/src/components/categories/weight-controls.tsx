@@ -10,11 +10,11 @@ import type { CategoryWeight } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const WEIGHT_TONE: Record<CategoryWeight, string> = {
-  block: "text-destructive",
-  reduce: "text-muted-foreground",
-  normal: "text-muted-foreground",
-  boost: "text-primary",
-  max: "text-primary font-medium",
+  block: "text-danger",
+  reduce: "text-ink-soft",
+  normal: "text-ink-soft",
+  boost: "text-accent",
+  max: "text-accent font-medium",
 };
 
 /** Read-only current-weight pill — used in triage rows. */
@@ -57,7 +57,7 @@ export function WeightControl({
       role="radiogroup"
       aria-label="Weight"
       className={cn(
-        "border-border overflow-hidden rounded-md border",
+        "border-rule overflow-hidden rounded-md border",
         fullWidth ? "flex w-full md:inline-flex md:w-auto" : "inline-flex",
         className,
       )}
@@ -74,13 +74,13 @@ export function WeightControl({
             disabled={disabled}
             onClick={() => onChange(weight)}
             className={cn(
-              "border-border inline-flex min-w-0 items-center justify-center gap-1 border-r px-2 py-1.5 text-xs whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-50",
+              "border-rule inline-flex min-w-0 items-center justify-center gap-1 border-r px-2 py-1.5 text-xs whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-50",
               fullWidth && "flex-1 md:flex-none",
               active
                 ? weight === "block"
-                  ? "bg-destructive text-white"
-                  : "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted",
+                  ? "bg-danger text-paper"
+                  : "bg-accent-strong text-paper"
+                : "text-ink-soft hover:bg-tint",
             )}
           >
             <Icon className="size-3.5 shrink-0" />

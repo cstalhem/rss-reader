@@ -74,12 +74,12 @@ function ArticleRow({
       className={cn(
         "cursor-pointer px-4 py-4",
         read && "opacity-60",
-        !isLast && "border-border/50 border-b",
+        !isLast && "border-rule/50 border-b",
       )}
     >
       {/* Overline meta row — the dot is the read toggle. The meta stays here
           at every density and breakpoint (phone, dense, and desktop rest). */}
-      <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
+      <div className="text-ink-soft flex items-center gap-1.5 text-xs">
         <button
           type="button"
           aria-label={read ? "Mark as unread" : "Mark as read"}
@@ -108,7 +108,7 @@ function ArticleRow({
 
         {/* Excerpt is desktop-only and rest-state-only. */}
         {!dense && excerpt && (
-          <p className="text-muted-foreground mt-1 hidden truncate text-sm md:block">
+          <p className="text-ink-soft mt-1 hidden truncate text-sm md:block">
             {excerpt}
           </p>
         )}
@@ -237,7 +237,7 @@ export function ArticleList({
     >
       {groups.map((group) => (
         <section key={group.label}>
-          <h2 className="bg-background text-muted-foreground sticky top-0 z-[1] px-4 pt-4 pb-1 text-xs font-medium tracking-wide uppercase">
+          <h2 className="bg-paper text-ink-soft sticky top-0 z-[1] px-4 pt-4 pb-1 text-xs font-medium tracking-wide uppercase">
             {group.label}
           </h2>
           {group.items.map((article, i) => (

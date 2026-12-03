@@ -50,7 +50,7 @@ function CategoryRow({
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {category.display_name}
         </span>
-        <span className="text-muted-foreground text-xs tabular-nums">
+        <span className="text-ink-soft text-xs tabular-nums">
           {category.article_count} articles
         </span>
         {onRemoveFromGroup && (
@@ -205,7 +205,7 @@ export function ManageTab() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h3 className="text-base font-semibold">Manage categories</h3>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-ink-soft text-sm">
             Set each category&apos;s weight and organize them into groups.
             Weight is an ordinal scale: Block &lt; Reduce &lt; Normal &lt; Boost
             &lt; Max.
@@ -221,7 +221,7 @@ export function ManageTab() {
         </Button>
       </div>
 
-      <div className="border-border/60 bg-muted/30 text-muted-foreground flex items-start gap-2 rounded-md border px-3 py-2 text-xs">
+      <div className="border-rule/60 bg-tint/30 text-ink-soft flex items-start gap-2 rounded-md border px-3 py-2 text-xs">
         <Info className="mt-0.5 size-3.5 shrink-0" />
         <span>
           Groups are for display only. They organize this list into shelves and{" "}
@@ -235,8 +235,8 @@ export function ManageTab() {
           to the top of the scroll area at all breakpoints (the category list
           can be long enough to scroll past it on desktop too), with an opaque
           background so rows scroll underneath it. */}
-      <div className="bg-background border-border sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 shadow-sm">
-        <span className="text-muted-foreground text-sm tabular-nums">
+      <div className="bg-paper border-rule sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 shadow-sm">
+        <span className="text-ink-soft text-sm tabular-nums">
           {selected.size > 0
             ? `${selected.size} selected`
             : "Select categories to edit"}
@@ -246,7 +246,7 @@ export function ManageTab() {
           <div
             role="group"
             aria-label="Set weight for selected"
-            className="border-border flex overflow-hidden rounded-md border"
+            className="border-rule flex overflow-hidden rounded-md border"
           >
             {CATEGORY_WEIGHTS.map((weight) => (
               <button
@@ -254,7 +254,7 @@ export function ManageTab() {
                 type="button"
                 disabled={bulkUpdate.isPending}
                 onClick={() => applyBatchWeight(weight)}
-                className="border-border text-muted-foreground hover:bg-muted border-r px-2 py-1 text-xs transition-colors last:border-r-0 disabled:opacity-50"
+                className="border-rule text-ink-soft hover:bg-tint border-r px-2 py-1 text-xs transition-colors last:border-r-0 disabled:opacity-50"
               >
                 {CATEGORY_WEIGHT_LABEL[weight]}
               </button>
@@ -291,28 +291,28 @@ export function ManageTab() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground text-sm">Loading…</p>
+        <p className="text-ink-soft text-sm">Loading…</p>
       ) : (
         <div className="flex flex-col gap-5">
           {shelves.map((shelf) => (
             <section
               key={shelf.parent.id}
-              className="border-border overflow-hidden rounded-lg border"
+              className="border-rule overflow-hidden rounded-lg border"
             >
-              <header className="bg-muted border-border/60 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
+              <header className="bg-tint border-rule/60 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
                 <div className="flex min-w-0 items-center gap-2">
-                  <Folder className="text-muted-foreground size-4 shrink-0" />
+                  <Folder className="text-ink-soft size-4 shrink-0" />
                   <h4 className="truncate text-sm font-semibold">
                     {shelf.parent.display_name}
                   </h4>
-                  <span className="text-muted-foreground text-xs tabular-nums">
+                  <span className="text-ink-soft text-xs tabular-nums">
                     {shelf.children.length}
                   </span>
                 </div>
                 <Button
                   size="xs"
                   variant="ghost"
-                  className="text-muted-foreground shrink-0"
+                  className="text-ink-soft shrink-0"
                   disabled={groupCategories.isPending}
                   onClick={() =>
                     ungroupChildren(shelf.children.map((c) => c.id))
@@ -321,7 +321,7 @@ export function ManageTab() {
                   Ungroup all
                 </Button>
               </header>
-              <div className="divide-border/60 divide-y px-3">
+              <div className="divide-rule/60 divide-y px-3">
                 {shelf.children.map((category) => (
                   <CategoryRow
                     key={category.id}
@@ -337,15 +337,15 @@ export function ManageTab() {
           ))}
 
           <section className="flex flex-col gap-1">
-            <h4 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+            <h4 className="text-ink-soft text-xs font-semibold tracking-wider uppercase">
               Ungrouped
             </h4>
             {ungrouped.length === 0 ? (
-              <p className="text-muted-foreground py-2 text-sm">
+              <p className="text-ink-soft py-2 text-sm">
                 Everything is grouped.
               </p>
             ) : (
-              <div className="divide-border/60 divide-y">
+              <div className="divide-rule/60 divide-y">
                 {ungrouped.map((category) => (
                   <CategoryRow
                     key={category.id}

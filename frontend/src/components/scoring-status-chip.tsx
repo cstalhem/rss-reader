@@ -18,7 +18,7 @@ export function ScoringStatusChip() {
     <div
       role="status"
       aria-live="polite"
-      className="text-muted-foreground mb-2 flex items-center gap-2 px-2 text-xs"
+      className="text-ink-soft mb-2 flex items-center gap-2 px-2 text-xs"
     >
       <span aria-hidden>
         Processing <span className="tabular-nums">{pending}</span>{" "}
@@ -26,7 +26,7 @@ export function ScoringStatusChip() {
       </span>
       <span
         aria-hidden
-        className="bg-primary ml-auto size-1.5 shrink-0 animate-pulse rounded-full"
+        className="bg-accent-strong ml-auto size-1.5 shrink-0 animate-pulse rounded-full"
       />
       <span className="sr-only">{pending} articles left to process</span>
     </div>

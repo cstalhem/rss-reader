@@ -3,11 +3,40 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import eslintConfigPrettier from "eslint-config-prettier";
 
+// shadcn's colour names are gone (design system, #181 D4/D16): colours come from
+// the project's 18 colour roles. `accent` is a role name now, so it is not
+// flagged, but its old `accent-foreground` pair is.
+const SHADCN_NAMES =
+  "background|foreground|card(?:-foreground)?|popover(?:-foreground)?|primary(?:-foreground)?|secondary(?:-foreground)?|muted(?:-foreground)?|accent-foreground|destructive|border|input|ring|chart-[1-5]|sidebar(?:-[a-z-]+)?";
+const COLOUR_PREFIXES =
+  "bg|text|border|ring-offset|ring|outline|fill|stroke|from|via|to|divide|decoration|caret|placeholder|shadow";
+const SHADCN_UTILITY = `(?<![\\w-])(?:${COLOUR_PREFIXES})-(?:${SHADCN_NAMES})(?![\\w-])`;
+const SHADCN_VARIABLE = `--(?:(?:background|foreground|card|popover|primary|secondary|muted|destructive|border|input|ring|chart-[1-5])(?:-foreground)?|accent-foreground|sidebar(?:-(?:foreground|primary|accent|border|ring)(?:-foreground)?)?)(?![\\w-])`;
+const SHADCN_COLOUR = `(?:${SHADCN_UTILITY}|${SHADCN_VARIABLE})`;
+const shadcnColourMessage =
+  "shadcn colour name: use a colour role (paper, raised, tint, ink, ink-soft, rule, accent, accent-strong, note, highlight, success, warning, info, danger, with -wash for the status colours).";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // Disable stylistic rules that conflict with Prettier (formatting is Prettier's job).
   eslintConfigPrettier,
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `Literal[value=/${SHADCN_COLOUR}/]`,
+          message: shadcnColourMessage,
+        },
+        {
+          selector: `TemplateElement[value.raw=/${SHADCN_COLOUR}/]`,
+          message: shadcnColourMessage,
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
