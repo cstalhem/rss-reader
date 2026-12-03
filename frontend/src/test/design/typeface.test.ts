@@ -43,6 +43,18 @@ describe("typefaces", () => {
     expect(built).toMatch(/\.font-code\s*\{\s*font-family:\s*ui-monospace/);
   });
 
+  it("defaults the label face to Public Sans, with Source Sans 3 and Source Serif 4 as the switch's other choices", () => {
+    expect(css).toMatch(
+      /:root\s*\{[^}]*--font-label-face:\s*var\(--font-public-sans\)/,
+    );
+    expect(css).toMatch(
+      /\[data-label-face="source-sans"\]\s*\{[^}]*--font-label-face:\s*var\(--font-source-sans\)/,
+    );
+    expect(css).toMatch(
+      /\[data-label-face="serif-caps"\]\s*\{[^}]*--font-label-face:\s*var\(--font-source-serif\)/,
+    );
+  });
+
   it("uses the label face when no typeface class is set", async () => {
     const built = (await compiler()).build([]);
     expect(built).toMatch(
