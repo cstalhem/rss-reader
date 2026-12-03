@@ -10,7 +10,7 @@ const compiler = () =>
   compile(css, { base: process.cwd(), onDependency: () => {} });
 
 describe("typefaces", () => {
-  it("loads Newsreader, Source Serif 4 and Public Sans, and not Inter or Lora", () => {
+  it("loads Newsreader, Source Serif 4, Public Sans and Source Sans 3, and not Inter or Lora", () => {
     const layout = read("src/app/layout.tsx");
     const loaded = [
       ...layout.matchAll(/import\s*\{([^}]*)\}\s*from\s*"next\/font\/google"/g),
@@ -19,7 +19,7 @@ describe("typefaces", () => {
       .map((s) => s.trim())
       .filter(Boolean);
     expect(loaded.sort()).toEqual(
-      ["Newsreader", "Public_Sans", "Source_Serif_4"].sort(),
+      ["Newsreader", "Public_Sans", "Source_Sans_3", "Source_Serif_4"].sort(),
     );
   });
 
@@ -34,7 +34,7 @@ describe("typefaces", () => {
     for (const [name, v] of [
       ["font-display", "--font-newsreader"],
       ["font-text", "--font-source-serif"],
-      ["font-label", "--font-public-sans"],
+      ["font-label", "--font-label-face"],
     ]) {
       expect(built).toMatch(
         new RegExp(`\\.${name}\\s*\\{\\s*font-family:\\s*var\\(${v}\\)`),
@@ -46,10 +46,10 @@ describe("typefaces", () => {
   it("uses the label face when no typeface class is set", async () => {
     const built = (await compiler()).build([]);
     expect(built).toMatch(
-      /body\s*\{[^}]*font-family:\s*var\(--font-public-sans\)/,
+      /body\s*\{[^}]*font-family:\s*var\(--font-label-face\)/,
     );
     expect(built).toMatch(
-      /html\s*\{[^}]*font-family:\s*var\(--font-public-sans\)/,
+      /html\s*\{[^}]*font-family:\s*var\(--font-label-face\)/,
     );
   });
 });
