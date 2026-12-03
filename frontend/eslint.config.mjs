@@ -27,6 +27,12 @@ const cornerMessage =
 const shadowMessage =
   "No shadows: mark a surface with the raised colour and a rule border.";
 
+// Typeface names are the project's (design system, #181 D10/D16): Tailwind's
+// `font-sans`, `font-serif`, `font-mono` and shadcn's `font-heading` are gone.
+const TYPEFACE = "(?<![\\w-])font-(?:sans|serif|mono|heading)(?![\\w-])";
+const typefaceMessage =
+  "Tailwind typeface name: use font-display, font-text, font-label or font-code.";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -50,6 +56,13 @@ const eslintConfig = defineConfig([
           {
             selector: `TemplateElement[value.raw=/${re}/]`,
             message: cornerMessage,
+          },
+        ]),
+        ...[TYPEFACE].flatMap((re) => [
+          { selector: `Literal[value=/${re}/]`, message: typefaceMessage },
+          {
+            selector: `TemplateElement[value.raw=/${re}/]`,
+            message: typefaceMessage,
           },
         ]),
         ...[SHADOW].flatMap((re) => [

@@ -97,7 +97,7 @@ function ArticleRow({
       <div className="min-w-0">
         <h3
           className={cn(
-            "mt-1 font-serif text-xl leading-tight",
+            "font-display mt-1 text-xl leading-tight",
             !read && "font-semibold",
             // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
             dense ? "md:line-clamp-2 md:text-lg" : "md:truncate",

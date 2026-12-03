@@ -47,7 +47,7 @@ function BlockedRow({
       )}
     >
       <div className="min-w-0 flex-1">
-        <h3 className="truncate font-serif text-base leading-snug">
+        <h3 className="font-display truncate text-base leading-snug">
           {article.title}
         </h3>
         <p className="text-ink-soft truncate text-xs">

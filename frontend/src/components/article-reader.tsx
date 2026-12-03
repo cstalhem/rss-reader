@@ -120,7 +120,7 @@ export function ArticleReader({
                 </Button>
               </div>
 
-              <h1 className="font-serif text-3xl leading-tight font-bold">
+              <h1 className="font-display text-3xl leading-tight font-bold">
                 {article.title}
               </h1>
               <p className="text-ink-soft mt-2 text-sm">
@@ -140,7 +140,7 @@ export function ArticleReader({
                   />
                 </div>
                 {article.score_reasoning !== null && (
-                  <blockquote className="text-ink-soft border-l-2 pl-3 font-serif text-sm italic">
+                  <blockquote className="text-ink-soft font-text border-l-2 pl-3 text-sm italic">
                     {article.score_reasoning}
                   </blockquote>
                 )}
@@ -184,7 +184,7 @@ export function ArticleReader({
               </p>
             ) : (
               <div
-                className="[&_blockquote]:text-ink-soft [&_a]:text-accent [&_a]:decoration-accent/40 [&_a:hover]:decoration-accent mt-6 font-serif text-[17px] leading-[1.7] [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:max-w-full [&_li]:mt-1 [&_p]:mt-4 [&_pre]:overflow-x-auto [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
+                className="[&_blockquote]:text-ink-soft [&_a]:text-accent [&_a]:decoration-accent/40 [&_a:hover]:decoration-accent font-text mt-6 text-[17px] leading-[1.7] [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:max-w-full [&_li]:mt-1 [&_p]:mt-4 [&_pre]:overflow-x-auto [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
                 dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
             )}
