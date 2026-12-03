@@ -54,8 +54,8 @@ export function CategoryChip({
 /**
  * Editorial score readout for the reader header. A refined by-line-style stat
  * pair: the relevance figure leads in the theme orange with a tabular numeral,
- * quality sits beside it, each under a small uppercase Inter label. Renders
- * nothing when both scores are absent. Sans (`font-sans`) keeps the UI
+ * quality sits beside it, each under a small uppercase label. Renders
+ * nothing when both scores are absent. The label face (`font-label`) keeps the UI
  * micro-text distinct from the serif reading measure.
  */
 export function ReaderScores({
@@ -67,7 +67,7 @@ export function ReaderScores({
 }) {
   if (relevance === null && quality === null) return null;
   return (
-    <dl className="flex items-stretch gap-5 font-sans">
+    <dl className="font-label flex items-stretch gap-5">
       {relevance !== null && (
         <ScoreStat label="Relevance" value={relevance.toFixed(1)} accent />
       )}

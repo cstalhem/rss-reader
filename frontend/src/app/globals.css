@@ -37,9 +37,12 @@
   --color-info-wash: var(--info-wash);
   --color-danger: var(--danger);
   --color-danger-wash: var(--danger-wash);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-lora);
-  --font-heading: var(--font-inter);
+  --font-*: initial;
+  --font-display: var(--font-newsreader);
+  --font-text: var(--font-source-serif);
+  --font-label: var(--font-public-sans);
+  --font-code:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --radius-*: initial;
   --radius-corner: var(--corner);
   --shadow-*: initial;
@@ -141,9 +144,9 @@
     @apply border-rule outline-accent/50;
   }
   body {
-    @apply bg-paper text-ink font-sans;
+    @apply bg-paper text-ink font-label;
   }
   html {
-    @apply font-sans;
+    @apply font-label;
   }
 }
