@@ -41,7 +41,7 @@
   --font-serif: var(--font-lora);
   --font-heading: var(--font-inter);
   --radius-*: initial;
-  --radius-corner: 4px;
+  --radius-corner: var(--corner);
   --shadow-*: initial;
 }
 
@@ -70,6 +70,7 @@
   --info-wash: #e0f1ff;
   --danger: #b71532;
   --danger-wash: #fee9e8;
+  --corner: 4px;
 }
 
 .dark {

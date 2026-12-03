@@ -20,8 +20,9 @@ describe("corner", () => {
       compiler.build(["rounded-full"]),
     ];
     expect(corner).toMatch(
-      /\.rounded-corner\s*\{\s*border-radius:\s*4px;?\s*\}/,
+      /\.rounded-corner\s*\{\s*border-radius:\s*var\(--corner\);?\s*\}/,
     );
+    expect(css).toMatch(/:root\s*\{[^}]*--corner:\s*4px;/);
     expect(full).toMatch(/\.rounded-full\s*\{/);
   });
 

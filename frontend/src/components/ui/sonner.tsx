@@ -29,9 +29,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--raised)",
           "--normal-text": "var(--ink)",
           "--normal-border": "var(--rule)",
-          "--border-radius": "var(--radius-corner)",
+          "--border-radius": "var(--corner)",
         } as React.CSSProperties
       }
+      // Sonner's own stylesheet casts a shadow; an inline style outranks it.
+      toastOptions={{ style: { boxShadow: "none" } }}
       {...props}
     />
   );
