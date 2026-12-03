@@ -81,6 +81,27 @@ describe("ArticleReader", () => {
     expect(await screen.findByText("Full article content")).toBeInTheDocument();
   });
 
+  it("styles the feed HTML through the article container, with no per-element class", async () => {
+    server.use(
+      http.get("/api/articles/:id", ({ params }) =>
+        HttpResponse.json({
+          ...mockArticleDetail,
+          id: Number(params.id),
+          content: "<h2>Section</h2><p>Body</p><ul><li>One</li></ul>",
+        }),
+      ),
+    );
+
+    renderReader(listItem());
+
+    const body = (await screen.findByText("Body")).parentElement!;
+    expect(body).toHaveClass("article-container");
+    expect(body.className).not.toContain("[&_");
+    for (const el of body.querySelectorAll("*")) {
+      expect(el.hasAttribute("class")).toBe(false);
+    }
+  });
+
   it("strips dangerous markup from the body before rendering", async () => {
     server.use(
       http.get("/api/articles/:id", ({ params }) =>

@@ -184,7 +184,7 @@ export function ArticleReader({
               </p>
             ) : (
               <div
-                className="[&_blockquote]:text-ink-soft [&_a]:text-accent [&_a]:decoration-accent/40 [&_a:hover]:decoration-accent font-text mt-6 text-[17px] leading-[1.7] [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:max-w-full [&_li]:mt-1 [&_p]:mt-4 [&_pre]:overflow-x-auto [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
+                className="article-container mt-6"
                 dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
             )}

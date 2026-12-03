@@ -317,6 +317,110 @@
   letter-spacing: var(--type-code-tracking);
 }
 
+/*
+ * Article container: the one class on the reader's content wrapper. It sets
+ * the body role and applies the text roles to feed HTML by tag. Every selector
+ * is wrapped in :where() so it has zero specificity and a utility can override
+ * it, and none reaches outside the container. Spacing is in em, relative to
+ * the text size.
+ */
+@layer components {
+  :where(.article-container) {
+    font-family: var(--font-source-serif);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line-height);
+    font-weight: var(--type-body-weight);
+    letter-spacing: var(--type-body-tracking);
+    max-width: 66ch;
+    overflow-wrap: break-word;
+  }
+  :where(.article-container) > :where(* + *) {
+    margin-top: 0.75em;
+  }
+  :where(.article-container) :where(h1, h2) {
+    font-family: var(--font-newsreader);
+    font-size: var(--type-heading-size);
+    line-height: var(--type-heading-line-height);
+    font-weight: var(--type-heading-weight);
+    letter-spacing: var(--type-heading-tracking);
+    text-wrap: balance;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+  }
+  :where(.article-container) :where(h3, h4, h5, h6) {
+    font-family: var(--font-newsreader);
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line-height);
+    font-weight: var(--type-title-weight);
+    letter-spacing: var(--type-title-tracking);
+    text-wrap: balance;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+  }
+  :where(.article-container) :where(p) {
+    text-indent: 0;
+  }
+  :where(.article-container) :where(ul, ol) {
+    padding-left: 1.25em;
+  }
+  :where(.article-container) :where(ul) {
+    list-style: disc;
+  }
+  :where(.article-container) :where(ol) {
+    list-style: decimal;
+  }
+  :where(.article-container) :where(li + li) {
+    margin-top: 0.25em;
+  }
+  :where(.article-container) :where(blockquote) {
+    color: var(--ink-soft);
+    border-left: 2px solid var(--rule);
+    padding-left: 1em;
+  }
+  :where(.article-container) :where(pre, code) {
+    font-family: var(--font-code);
+    font-size: var(--type-code-size);
+    line-height: var(--type-code-line-height);
+    font-weight: var(--type-code-weight);
+    letter-spacing: var(--type-code-tracking);
+  }
+  :where(.article-container) :where(pre) {
+    background-color: var(--tint);
+    border-radius: var(--corner);
+    padding: 0.75em 1em;
+    overflow-x: auto;
+  }
+  :where(.article-container) :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.article-container) :where(th, td) {
+    border: 1px solid var(--rule);
+    padding: 0.5em 0.75em;
+    text-align: left;
+  }
+  :where(.article-container) :where(figcaption, caption) {
+    color: var(--ink-soft);
+    font-family: var(--font-public-sans);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-line-height);
+  }
+  :where(.article-container) :where(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  :where(.article-container) :where(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 @layer base {
   * {
     @apply border-rule outline-accent/50;
