@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import {
   Newsreader,
   Public_Sans,
@@ -7,7 +8,6 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { DesignSwitch } from "@/components/dev/design-switch";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -39,6 +39,15 @@ const sourceSans = Source_Sans_3({
   preload: false,
 });
 
+// Dev only: in a production build the condition is folded and the import
+// removed, so the switch ships in no bundle.
+const DesignSwitch =
+  process.env.NODE_ENV === "production"
+    ? null
+    : dynamic(() =>
+        import("@/components/dev/design-switch").then((m) => m.DesignSwitch),
+      );
+
 export const metadata: Metadata = {
   title: "RSS Reader",
   description: "A personal RSS reader with LLM-powered relevance scoring.",
@@ -64,7 +73,7 @@ export default function RootLayout({
         >
           <Providers>{children}</Providers>
           <Toaster />
-          <DesignSwitch />
+          {DesignSwitch && <DesignSwitch />}
         </ThemeProvider>
       </body>
     </html>

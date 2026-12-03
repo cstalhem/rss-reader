@@ -68,9 +68,9 @@ export function DesignSwitch() {
   if (process.env.NODE_ENV === "production") return null;
 
   return (
-    <div className="bg-raised border-rule type-meta gap-x-md gap-y-2xs px-md py-2xs fixed inset-x-0 bottom-0 z-50 flex flex-wrap border-t">
+    <div className="bg-raised border-rule type-meta fixed inset-x-0 bottom-0 z-50 flex flex-wrap gap-x-4 gap-y-1 border-t px-4 py-1">
       {KEYS.map((key) => (
-        <label key={key} className="gap-2xs flex items-center">
+        <label key={key} className="flex items-center gap-1">
           {OPTIONS[key].label}
           <select
             className="bg-paper border-rule rounded-corner border"
