@@ -10,7 +10,7 @@ const compiler = () =>
   compile(css, { base: process.cwd(), onDependency: () => {} });
 
 describe("typefaces", () => {
-  it("loads Newsreader, Source Serif 4, Public Sans and Source Sans 3, and not Inter or Lora", () => {
+  it("loads Newsreader, Source Serif 4 and Public Sans, and not Source Sans 3, Inter or Lora", () => {
     const layout = read("src/app/layout.tsx");
     const loaded = [
       ...layout.matchAll(/import\s*\{([^}]*)\}\s*from\s*"next\/font\/google"/g),
@@ -19,7 +19,7 @@ describe("typefaces", () => {
       .map((s) => s.trim())
       .filter(Boolean);
     expect(loaded.sort()).toEqual(
-      ["Newsreader", "Public_Sans", "Source_Sans_3", "Source_Serif_4"].sort(),
+      ["Newsreader", "Public_Sans", "Source_Serif_4"].sort(),
     );
   });
 
@@ -34,7 +34,7 @@ describe("typefaces", () => {
     for (const [name, v] of [
       ["font-display", "--font-newsreader"],
       ["font-text", "--font-source-serif"],
-      ["font-label", "--font-label-face"],
+      ["font-label", "--font-public-sans"],
     ]) {
       expect(built).toMatch(
         new RegExp(`\\.${name}\\s*\\{\\s*font-family:\\s*var\\(${v}\\)`),
@@ -43,25 +43,13 @@ describe("typefaces", () => {
     expect(built).toMatch(/\.font-code\s*\{\s*font-family:\s*ui-monospace/);
   });
 
-  it("defaults the label face to Public Sans, with Source Sans 3 and Source Serif 4 as the switch's other choices", () => {
-    expect(css).toMatch(
-      /:root\s*\{[^}]*--font-label-face:\s*var\(--font-public-sans\)/,
-    );
-    expect(css).toMatch(
-      /\[data-label-face="source-sans"\]\s*\{[^}]*--font-label-face:\s*var\(--font-source-sans\)/,
-    );
-    expect(css).toMatch(
-      /\[data-label-face="serif-caps"\]\s*\{[^}]*--font-label-face:\s*var\(--font-source-serif\)/,
-    );
-  });
-
-  it("uses the label face when no typeface class is set", async () => {
+  it("uses Public Sans when no typeface class is set", async () => {
     const built = (await compiler()).build([]);
     expect(built).toMatch(
-      /body\s*\{[^}]*font-family:\s*var\(--font-label-face\)/,
+      /body\s*\{[^}]*font-family:\s*var\(--font-public-sans\)/,
     );
     expect(built).toMatch(
-      /html\s*\{[^}]*font-family:\s*var\(--font-label-face\)/,
+      /html\s*\{[^}]*font-family:\s*var\(--font-public-sans\)/,
     );
   });
 });
