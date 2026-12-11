@@ -63,59 +63,15 @@
 /*
  * SINGLE SOURCE OF TRUTH for theme colours — the 18 colour roles. `:root` is
  * the light theme and `.dark` its override (next-themes, attribute="class").
- * `data-palette` on <html> picks the palette: none is Midnight & Gold, the
- * default, and "espresso" is Espresso & Orange.
+ * The palette is Espresso & Orange.
  */
 :root {
-  --paper: #fbf9f0;
-  --raised: #fffef9;
-  --tint: #f1efe4;
-  --ink: #0e2043;
-  --ink-soft: #4e5e7a;
-  --rule: #d7d4c9;
-  --accent: #9d4616;
-  --accent-strong: #c0571e;
-  --note: #f0c551;
-  --highlight: #f8e8ab;
-  --success: #0b7643;
-  --success-wash: #e0f5e6;
-  --warning: #7e5e01;
-  --warning-wash: #f8edd8;
-  --info: #026a9d;
-  --info-wash: #e0f1ff;
-  --danger: #b71532;
-  --danger-wash: #fee9e8;
-  --corner: 4px;
-}
-
-.dark {
-  --paper: #0c1a34;
-  --raised: #162644;
-  --tint: #1f3050;
-  --ink: #efebdd;
-  --ink-soft: #a6b6cb;
-  --rule: #2c3d5d;
-  --accent: #eec55e;
-  --accent-strong: #e9ab2b;
-  --note: #eb8656;
-  --highlight: #533f0d;
-  --success: #71df9c;
-  --success-wash: #143320;
-  --warning: #ebbd57;
-  --warning-wash: #37290a;
-  --info: #86cdff;
-  --info-wash: #112e42;
-  --danger: #feaaa9;
-  --danger-wash: #412121;
-}
-
-:root[data-palette="espresso"] {
-  --paper: #fcf8f3;
-  --raised: #fffefc;
-  --tint: #f3ede6;
+  --paper: #f9f8f7;
+  --raised: #fefefe;
+  --tint: #efeeec;
   --ink: #291c14;
   --ink-soft: #66574e;
-  --rule: #d9d3cc;
+  --rule: #d5d4d2;
   --accent: #b25200;
   --accent-strong: #e06d00;
   --note: #3e6084;
@@ -128,27 +84,28 @@
   --info-wash: #e3f0fe;
   --danger: #b61537;
   --danger-wash: #fee8e8;
+  --corner: 4px;
 }
 
-.dark[data-palette="espresso"] {
-  --paper: #1f1610;
-  --raised: #2c221b;
-  --tint: #382b22;
+.dark {
+  --paper: #1b1715;
+  --raised: #282320;
+  --tint: #332d29;
   --ink: #efeae2;
   --ink-soft: #bbaea5;
-  --rule: #443830;
+  --rule: #3f3a36;
   --accent: #ff9138;
   --accent-strong: #f37513;
-  --note: #9cc2ea;
+  --note: #89c3ff;
   --highlight: #683b18;
   --success: #7cdd93;
-  --success-wash: #15301b;
+  --success-wash: #1a3821;
   --warning: #dac559;
-  --warning-wash: #2f2907;
+  --warning-wash: #37300a;
   --info: #96c9fe;
-  --info-wash: #142a41;
+  --info-wash: #19324c;
   --danger: #feaaac;
-  --danger-wash: #3e1e1f;
+  --danger-wash: #482425;
 }
 
 /*
