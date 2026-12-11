@@ -56,7 +56,7 @@ export default function SpecimenPage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 p-6 pb-24">
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 p-6">
       <section className="flex flex-col gap-4">
         <h2 className="type-kicker text-ink-soft">Colour roles</h2>
 
