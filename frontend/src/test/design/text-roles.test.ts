@@ -16,6 +16,7 @@ const ROLES: Record<
     size: [number, number];
     lh: number | [number, number];
     weight: number;
+    darkWeight?: number;
     tracking: string;
   }
 > = {
@@ -23,28 +24,28 @@ const ROLES: Record<
     face: "--font-newsreader",
     size: [40, 64],
     lh: 1.05,
-    weight: 400,
+    weight: 500,
     tracking: "0",
   },
   headline: {
     face: "--font-newsreader",
     size: [31, 47],
     lh: [1.15, 1.1],
-    weight: 400,
+    weight: 500,
     tracking: "0",
   },
   heading: {
     face: "--font-newsreader",
     size: [26, 28],
     lh: 1.2,
-    weight: 400,
+    weight: 500,
     tracking: "0",
   },
   title: {
     face: "--font-newsreader",
     size: [22, 24],
     lh: 1.25,
-    weight: 400,
+    weight: 500,
     tracking: "0",
   },
   standfirst: {
@@ -52,6 +53,7 @@ const ROLES: Record<
     size: [20, 22],
     lh: 1.4,
     weight: 400,
+    darkWeight: 350,
     tracking: "0",
   },
   body: {
@@ -59,6 +61,7 @@ const ROLES: Record<
     size: [18, 20],
     lh: 1.5,
     weight: 400,
+    darkWeight: 350,
     tracking: "0",
   },
   excerpt: {
@@ -66,6 +69,7 @@ const ROLES: Record<
     size: [16, 18],
     lh: 1.45,
     weight: 400,
+    darkWeight: 350,
     tracking: "0",
   },
   control: {
@@ -98,16 +102,26 @@ const ROLES: Record<
   },
 };
 
-/** Default `--type-*` token values: the first definition, before any data-attribute override. */
-const tokens: Record<string, string> = {};
-for (const [, name, value] of css.matchAll(/(--type-[\w-]+)\s*:\s*([^;]+);/g)) {
-  tokens[name] ??= value.trim().replace(/\s+/g, " ");
+/** Custom properties of every rule whose selector is exactly `selector`. */
+const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+function props(selector: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [, sel, body] of plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (sel.replace(/\s+/g, " ").trim() !== selector) continue;
+    for (const [, k, v] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      out[k] = v.trim().replace(/\s+/g, " ");
+    }
+  }
+  return out;
 }
-const resolve_ = (v: string) =>
-  v.replace(/var\((--type-[\w-]+)\)/g, (_, n) => tokens[n] ?? `MISSING${n}`);
+/** `--type-*` token values in the light theme (`:root`) and the dark one (`.dark` over it). */
+const tokens = props(":root");
+const darkTokens = { ...tokens, ...props(".dark") };
+const resolve_ = (v: string, t: Record<string, string> = tokens) =>
+  v.replace(/var\((--type-[\w-]+)\)/g, (_, n) => t[n] ?? `MISSING${n}`);
 
-/** The declarations of `.type-<role>`, as a property → value map. */
-async function declarations(role: string) {
+/** The declarations of `.type-<role>`, as a property → value map, tokens unresolved. */
+async function rawDeclarations(role: string) {
   const built = (await compiler()).build([`type-${role}`]);
   const rule = built.match(
     new RegExp(`\\.type-${role}\\s*\\{([^{}]*)\\}`, "m"),
@@ -115,9 +129,18 @@ async function declarations(role: string) {
   if (!rule) return null;
   const out: Record<string, string> = {};
   for (const [, prop, value] of rule[1].matchAll(/([\w-]+)\s*:\s*([^;]+);?/g)) {
-    out[prop] = resolve_(value.trim().replace(/\s+/g, " "));
+    out[prop] = value.trim().replace(/\s+/g, " ");
   }
   return out;
+}
+
+/** The declarations of `.type-<role>`, with tokens resolved in the light theme. */
+async function declarations(role: string) {
+  const raw = await rawDeclarations(role);
+  if (!raw) return null;
+  return Object.fromEntries(
+    Object.entries(raw).map(([k, v]) => [k, resolve_(v)]),
+  );
 }
 
 /** Evaluate a length (px, rem, or clamp/calc of them) at a window width. */
@@ -198,6 +221,28 @@ describe("text roles", () => {
       expect(d?.["font-variant-numeric"]).toBe("tabular-nums");
     },
   );
+
+  it.each(Object.keys(ROLES))(
+    "type-%s has its weight in the dark theme",
+    async (role) => {
+      const want = ROLES[role];
+      const raw = await rawDeclarations(role);
+      expect(raw, `.type-${role} is not generated`).not.toBeNull();
+      if (!raw) return;
+      expect(Number(resolve_(raw["font-weight"], darkTokens))).toBe(
+        want.darkWeight ?? want.weight,
+      );
+    },
+  );
+
+  it("sets body text in the article container at 400 in the light theme and 350 in the dark theme", () => {
+    const rule = plain.match(
+      /:where\(\.article-container\)\s*\{([^{}]*)\}/,
+    )![1];
+    const value = rule.match(/font-weight:\s*([^;]+);/)![1].trim();
+    expect(Number(resolve_(value))).toBe(400);
+    expect(Number(resolve_(value, darkTokens))).toBe(350);
+  });
 
   it("sets kicker in uppercase", async () => {
     const d = await declarations("kicker");

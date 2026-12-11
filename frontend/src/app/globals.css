@@ -154,7 +154,7 @@
     4rem
   );
   --type-nameplate-line-height: 1.05;
-  --type-nameplate-weight: 400;
+  --type-nameplate-weight: 500;
   --type-nameplate-tracking: 0;
   --type-headline-size: clamp(
     1.9375rem,
@@ -166,7 +166,7 @@
     calc(2.228125rem + 0.030985 * (100vw - 382px)),
     3.23125rem
   );
-  --type-headline-weight: 400;
+  --type-headline-weight: 500;
   --type-headline-tracking: 0;
   --type-heading-size: clamp(
     1.625rem,
@@ -174,7 +174,7 @@
     1.75rem
   );
   --type-heading-line-height: 1.2;
-  --type-heading-weight: 400;
+  --type-heading-weight: 500;
   --type-heading-tracking: 0;
   --type-title-size: clamp(
     1.375rem,
@@ -182,7 +182,7 @@
     1.5rem
   );
   --type-title-line-height: 1.25;
-  --type-title-weight: 400;
+  --type-title-weight: 500;
   --type-title-tracking: 0;
   --type-standfirst-size: clamp(
     1.25rem,
@@ -224,6 +224,12 @@
   --type-code-line-height: 1.6;
   --type-code-weight: 400;
   --type-code-tracking: 0;
+}
+
+.dark {
+  --type-standfirst-weight: 350;
+  --type-body-weight: 350;
+  --type-excerpt-weight: 350;
 }
 
 @utility type-nameplate {
