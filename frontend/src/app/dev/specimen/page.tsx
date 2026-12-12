@@ -56,14 +56,14 @@ export default function SpecimenPage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 p-6">
-      <section className="flex flex-col gap-4">
+    <main className="gap-space-2xl p-gutter mx-auto flex w-full max-w-3xl flex-col">
+      <section className="gap-space-md flex flex-col">
         <h2 className="type-kicker text-ink-soft">Colour roles</h2>
 
-        <div className="flex flex-col gap-2">
+        <div className="gap-space-xs flex flex-col">
           <p className="type-meta text-ink-soft">Open menu</p>
           <DropdownMenu open modal={false}>
-            <DropdownMenuTrigger className="type-control rounded-corner self-start border px-3 py-1.5">
+            <DropdownMenuTrigger className="type-control rounded-corner px-space-sm py-space-xs self-start border">
               Menu
             </DropdownMenuTrigger>
             <DropdownMenuContent forceMount>
@@ -76,12 +76,12 @@ export default function SpecimenPage() {
           <div className="h-28" />
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="gap-space-xs flex flex-col">
           {STATUSES.map((s) => (
             <p
               key={s.tone}
               data-status={s.tone}
-              className={`type-control rounded-corner px-3 py-2 ${s.classes}`}
+              className={`type-control rounded-corner px-space-sm py-space-xs ${s.classes}`}
             >
               <span>{s.text}</span>
             </p>
@@ -97,8 +97,11 @@ export default function SpecimenPage() {
           .
         </p>
         <p className="type-kicker text-note">Editorial label</p>
-        <p className="type-control rounded-corner border-accent ring-accent/50 self-start border px-3 py-1.5 ring-3">
+        <p className="type-control rounded-corner border-accent ring-accent/50 px-space-sm py-space-xs self-start border ring-3">
           Focus ring
+        </p>
+        <p className="type-control bg-accent-strong rounded-corner text-paper px-space-sm py-space-xs self-start">
+          Primary fill
         </p>
         <p className="type-meta text-ink-soft">
           Ink, soft ink, rules and the paper and raised surfaces appear
@@ -106,11 +109,14 @@ export default function SpecimenPage() {
         </p>
       </section>
 
-      <section data-section="text-roles" className="flex flex-col gap-4">
+      <section data-section="text-roles" className="gap-space-md flex flex-col">
         <h2 className="type-kicker text-ink-soft">Text roles</h2>
         {TEXT_ROLES.map(([role, cls, sample]) => (
-          <div key={role} className="flex flex-col gap-1 border-t pt-3">
-            <span className="text-ink-soft text-xs">{role}</span>
+          <div
+            key={role}
+            className="gap-space-2xs pt-space-sm flex flex-col border-t"
+          >
+            <span className="type-meta text-ink-soft">{role}</span>
             <p className={cls}>{sample}</p>
           </div>
         ))}
