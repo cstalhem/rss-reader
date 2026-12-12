@@ -37,7 +37,12 @@ Everything else is ink, soft ink and rules. shadcn's names (`background`, `card`
 
 ## Typefaces
 
-The four typeface names are in `.claude/rules/frontend.md`. Tailwind's `font-sans`/`serif`/`mono` do not exist.
+- `font-display`: Newsreader, for nameplate, headlines, headings and titles.
+- `font-text`: Source Serif 4, for reading text.
+- `font-label`: Public Sans, for the interface and the app's base face.
+- `font-code`: the system monospace, for code.
+
+Tailwind's `font-sans`, `font-serif` and `font-mono` do not exist.
 
 ## Text roles
 
@@ -72,7 +77,7 @@ Put `article-container` on the reader's content wrapper. It applies the roles to
 1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `accent-strong`; `destructive` → `danger`.
 2. Replace `rounded-*` steps with `rounded-corner` (or `rounded-full`) and delete `shadow-*`.
 3. Replace `font-sans`/`serif`/`mono` with a typeface name.
-4. Run `cd frontend && bun run lint`; it catches only the removed names (shadcn's other colour names, Tailwind's radius steps and typeface names), not raw colours such as `text-zinc-500` or `bg-[#...]`.
+4. Run `cd frontend && bun run lint`. It fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. It does not fail on raw colours such as `text-zinc-500` or `bg-[#...]`.
 5. Search the component for `accent`: lint lets it through because it is a project colour role, but in shadcn it meant a hover background and here it means the orange accent. Hover and selected backgrounds are `tint`.
 
 ## Anti-patterns
