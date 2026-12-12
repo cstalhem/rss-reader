@@ -7,85 +7,50 @@ import { describe, expect, it } from "vitest";
 const CSS_PATH = resolve(process.cwd(), "src/app/globals.css");
 const css = readFileSync(CSS_PATH, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
-/** Role → [light, dark] for each palette (issue #184, Design table). */
-const PALETTES = {
-  midnight: {
-    paper: ["#fbf9f0", "#0c1a34"],
-    raised: ["#fffef9", "#162644"],
-    tint: ["#f1efe4", "#1f3050"],
-    ink: ["#0e2043", "#efebdd"],
-    "ink-soft": ["#4e5e7a", "#a6b6cb"],
-    rule: ["#d7d4c9", "#2c3d5d"],
-    accent: ["#9d4616", "#eec55e"],
-    "accent-strong": ["#c0571e", "#e9ab2b"],
-    note: ["#f0c551", "#eb8656"],
-    highlight: ["#f8e8ab", "#533f0d"],
-    success: ["#0b7643", "#71df9c"],
-    "success-wash": ["#e0f5e6", "#143320"],
-    warning: ["#7e5e01", "#ebbd57"],
-    "warning-wash": ["#f8edd8", "#37290a"],
-    info: ["#026a9d", "#86cdff"],
-    "info-wash": ["#e0f1ff", "#112e42"],
-    danger: ["#b71532", "#feaaa9"],
-    "danger-wash": ["#fee9e8", "#412121"],
-  },
-  espresso: {
-    paper: ["#fcf8f3", "#1f1610"],
-    raised: ["#fffefc", "#2c221b"],
-    tint: ["#f3ede6", "#382b22"],
-    ink: ["#291c14", "#efeae2"],
-    "ink-soft": ["#66574e", "#bbaea5"],
-    rule: ["#d9d3cc", "#443830"],
-    accent: ["#b25200", "#ff9138"],
-    "accent-strong": ["#e06d00", "#f37513"],
-    note: ["#3e6084", "#9cc2ea"],
-    highlight: ["#ffdec0", "#683b18"],
-    success: ["#21763c", "#7cdd93"],
-    "success-wash": ["#e1f5e4", "#15301b"],
-    warning: ["#736304", "#dac559"],
-    "warning-wash": ["#f3efd9", "#2f2907"],
-    info: ["#0065b0", "#96c9fe"],
-    "info-wash": ["#e3f0fe", "#142a41"],
-    danger: ["#b61537", "#feaaac"],
-    "danger-wash": ["#fee8e8", "#3e1e1f"],
-  },
+/** Role → [light, dark], Espresso & Orange (issue #181, Design table). */
+const PALETTE = {
+  paper: ["#f9f8f7", "#1b1715"],
+  raised: ["#fefefe", "#282320"],
+  tint: ["#efeeec", "#332d29"],
+  ink: ["#291c14", "#efeae2"],
+  "ink-soft": ["#66574e", "#bbaea5"],
+  rule: ["#d5d4d2", "#3f3a36"],
+  accent: ["#b25200", "#ff9138"],
+  "accent-strong": ["#e06d00", "#f37513"],
+  note: ["#3e6084", "#89c3ff"],
+  highlight: ["#ffdec0", "#683b18"],
+  success: ["#21763c", "#7cdd93"],
+  "success-wash": ["#e1f5e4", "#1a3821"],
+  warning: ["#736304", "#dac559"],
+  "warning-wash": ["#f3efd9", "#37300a"],
+  info: ["#0065b0", "#96c9fe"],
+  "info-wash": ["#e3f0fe", "#19324c"],
+  danger: ["#b61537", "#feaaac"],
+  "danger-wash": ["#fee8e8", "#482425"],
 } as const;
 
-const ROLES = Object.keys(PALETTES.midnight);
+const ROLES = Object.keys(PALETTE);
 
-/** Declarations of the first rule whose selector (whitespace-collapsed) equals `selector`. */
+/** Declarations of every rule whose selector (whitespace-collapsed) equals `selector`. */
 function declarations(selector: string): Record<string, string> {
+  const out: Record<string, string> = {};
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (sel.replace(/\s+/g, " ").trim() !== selector) continue;
-    return Object.fromEntries(
-      [...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [
-        k,
-        v.trim().toLowerCase(),
-      ]),
-    );
+    for (const [, k, v] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      out[k] = v.trim().toLowerCase();
+    }
   }
-  throw new Error(`no rule for ${selector}`);
+  return out;
 }
 
-const SELECTORS = {
-  midnight: { light: ":root", dark: ".dark" },
-  espresso: {
-    light: ':root[data-palette="espresso"]',
-    dark: '.dark[data-palette="espresso"]',
-  },
-};
-
 describe("colour roles", () => {
-  it("defines the 18 roles for both themes of both palettes, Midnight & Gold at :root", () => {
+  it("defines the 18 roles at :root and .dark with the Espresso & Orange values", () => {
     expect(ROLES).toHaveLength(18);
-    for (const [palette, roles] of Object.entries(PALETTES)) {
-      const sel = SELECTORS[palette as keyof typeof SELECTORS];
-      const light = declarations(sel.light);
-      const dark = declarations(sel.dark);
-      for (const [role, [l, d]] of Object.entries(roles)) {
-        expect(light[`--${role}`], `${palette} light ${role}`).toBe(l);
-        expect(dark[`--${role}`], `${palette} dark ${role}`).toBe(d);
-      }
+    const light = declarations(":root");
+    const dark = declarations(".dark");
+    for (const [role, [l, d]] of Object.entries(PALETTE)) {
+      expect(light[`--${role}`], `light ${role}`).toBe(l);
+      expect(dark[`--${role}`], `dark ${role}`).toBe(d);
     }
   });
 
