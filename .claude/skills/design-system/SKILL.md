@@ -37,7 +37,7 @@ Everything else is ink, soft ink and rules. shadcn's names (`background`, `card`
 
 ## Typefaces
 
-`font-display` (Newsreader), `font-text` (Source Serif 4), `font-label` (Public Sans, the base face), `font-code` (system monospace). Tailwind's `font-sans`/`serif`/`mono` do not exist.
+The four typeface names are in `.claude/rules/frontend.md`. Tailwind's `font-sans`/`serif`/`mono` do not exist.
 
 ## Text roles
 

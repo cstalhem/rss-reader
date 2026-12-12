@@ -48,8 +48,6 @@ The theme is **system-decided** via next-themes (`defaultTheme="system"`, `enabl
 
 Tokens are mapped to Tailwind utilities with **`@theme inline`** — the `inline` keyword is required. Plain `@theme` inlines the token value at parse time, which breaks `var()` references (the `.dark` override would never apply). Fonts are mapped the same way (`--font-label: var(--font-public-sans)`); the names are in the `design-system` skill.
 
-**Re-theming:** edit the tokens in `globals.css` by hand; a shadcn preset would overwrite the project's names (see `docs/adr/0015-design-system-owned-vocabulary.md`).
-
 ## Anti-Patterns
 
 ### Reading `localStorage` in `useState` Initializer
