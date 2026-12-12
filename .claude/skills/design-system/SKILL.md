@@ -6,7 +6,7 @@ when_to_use: When writing or changing any frontend styling, adding a component w
 
 # Design system
 
-Tokens are hand-written in `frontend/src/app/globals.css` (raw values in `:root` and `.dark`, utilities mapped in `@theme inline`). Pick from these names; never state a raw value outside `components/ui/`. A new kind of value gets its names here before it is used. The palette is Espresso & Orange, one design, no switch. `/dev/specimen` (dev server only) shows every role in use.
+Tokens are hand-written in `frontend/src/app/globals.css` (raw values in `:root` and `.dark`, utilities mapped in `@theme inline`). The palette is Espresso & Orange, one design, no switch. `/dev/specimen` (dev server only) shows every role in use.
 
 ## Colour roles (utilities: `bg-paper`, `text-ink`, `border-rule`, …)
 
