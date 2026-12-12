@@ -6,7 +6,7 @@ when_to_use: When writing or changing any frontend styling, adding a component w
 
 # Design system
 
-Tokens are hand-written in `frontend/src/app/globals.css` (raw values in `:root` and `.dark`, utilities mapped in `@theme inline`). The palette is Espresso & Orange, one design, no switch. `/dev/specimen` (dev server only) shows every role in use.
+The tokens are in `frontend/src/app/globals.css`, and `/dev/specimen` (dev server only) shows every role in use. The palette is Espresso & Orange, one design, no switch.
 
 ## Colour roles (utilities: `bg-paper`, `text-ink`, `border-rule`, …)
 
@@ -72,7 +72,8 @@ Put `article-container` on the reader's content wrapper. It applies the roles to
 1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `accent-strong`; `destructive` → `danger`.
 2. Replace `rounded-*` steps with `rounded-corner` (or `rounded-full`) and delete `shadow-*`.
 3. Replace `font-sans`/`serif`/`mono` with a typeface name.
-4. Run `cd frontend && bun run lint`; the guard fails on any leftover.
+4. Run `cd frontend && bun run lint`; it catches only the removed names (shadcn's other colour names, Tailwind's radius steps and typeface names), not raw colours such as `text-zinc-500` or `bg-[#...]`.
+5. Search the component for `accent`: lint lets it through because it is a project colour role, but in shadcn it meant a hover background and here it means the orange accent. Hover and selected backgrounds are `tint`.
 
 ## Anti-patterns
 

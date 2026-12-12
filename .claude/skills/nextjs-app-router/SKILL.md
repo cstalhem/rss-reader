@@ -46,7 +46,7 @@ Fonts are loaded via `next/font` (Google Fonts: Newsreader, Source Serif 4 and P
 
 The theme is **system-decided** via next-themes (`defaultTheme="system"`, `enableSystem`, `attribute="class"`), not dark-default. Color tokens live in `:root` (light) and `.dark` (dark override) blocks in `src/app/globals.css`.
 
-Tokens are mapped to Tailwind utilities with **`@theme inline`** — the `inline` keyword is required. Plain `@theme` inlines the token value at parse time, which breaks `var()` references (the `.dark` override would never apply). Fonts are mapped the same way (`--font-label: var(--font-public-sans)`); the names are in the `design-system` skill.
+Fonts are mapped in `@theme inline` too (`--font-label: var(--font-public-sans)`); the names are in the `design-system` skill.
 
 ## Anti-Patterns
 
