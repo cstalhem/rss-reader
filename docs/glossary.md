@@ -50,3 +50,6 @@ _Avoid_: linker feed, link feed
 
 **Fetch-through**: Resolving an aggregator feed entry to its linked article's extracted content, so categorization and scoring see the real substance instead of bare RSS metadata.
 _Avoid_: reach-through, link resolution, linked-content fetching
+
+**Design system**: The repo's own visual rules in three layers: foundations (colour, type, spacing and motion tokens in `globals.css`), primitives (the components in `components/ui/`) and composition patterns (how pages arrange primitives). It is code and rules in this repo, never an external design file.
+_Avoid_: theme, style guide, UI kit
