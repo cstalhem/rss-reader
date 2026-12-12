@@ -88,14 +88,14 @@ export function ArticleReader({
   }, [articleId, wasUnreadAtOpen, contentLoaded, resolvedDwellMs, markMutate]);
 
   return (
-    <div className="bg-background animate-in fade-in md:slide-in-from-right fixed inset-0 z-40 flex flex-col duration-200 md:static md:z-auto md:min-w-0 md:flex-1">
+    <div className="bg-paper animate-in fade-in md:slide-in-from-right fixed inset-0 z-40 flex flex-col duration-200 md:static md:z-auto md:min-w-0 md:flex-1">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="px-5 pt-10 pb-24">
           <div className="mx-auto max-w-[68ch]">
             <div>
               {/* Overline: live read status + category chips, above the headline */}
               <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                <span className="text-muted-foreground mr-1 flex items-center gap-1.5 text-xs">
+                <span className="text-ink-soft mr-1 flex items-center gap-1.5 text-xs">
                   <ReadDot read={isRead} />
                   {isRead ? "Read" : "Unread"}
                 </span>
@@ -120,10 +120,10 @@ export function ArticleReader({
                 </Button>
               </div>
 
-              <h1 className="font-serif text-3xl leading-tight font-bold">
+              <h1 className="font-display text-3xl leading-tight font-bold">
                 {article.title}
               </h1>
-              <p className="text-muted-foreground mt-2 text-sm">
+              <p className="text-ink-soft mt-2 text-sm">
                 {article.feed_title} · {formatAge(article.published_at)}
               </p>
 
@@ -140,7 +140,7 @@ export function ArticleReader({
                   />
                 </div>
                 {article.score_reasoning !== null && (
-                  <blockquote className="text-muted-foreground border-l-2 pl-3 font-serif text-sm italic">
+                  <blockquote className="text-ink-soft font-text border-l-2 pl-3 text-sm italic">
                     {article.score_reasoning}
                   </blockquote>
                 )}
@@ -148,7 +148,7 @@ export function ArticleReader({
             </div>
 
             {detailQuery.isError ? (
-              <p className="text-muted-foreground mt-8 text-sm">
+              <p className="text-ink-soft mt-8 text-sm">
                 Couldn&apos;t load this article.{" "}
                 <a
                   href={article.url}
@@ -171,7 +171,7 @@ export function ArticleReader({
                 <Skeleton className="h-4 w-[60%]" />
               </div>
             ) : bodyHtml === null ? (
-              <p className="text-muted-foreground mt-8 text-sm">
+              <p className="text-ink-soft mt-8 text-sm">
                 This article has no content.{" "}
                 <a
                   href={article.url}
@@ -184,7 +184,7 @@ export function ArticleReader({
               </p>
             ) : (
               <div
-                className="[&_blockquote]:text-muted-foreground [&_a]:text-primary [&_a]:decoration-primary/40 [&_a:hover]:decoration-primary mt-6 font-serif text-[17px] leading-[1.7] [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-8 [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_img]:max-w-full [&_li]:mt-1 [&_p]:mt-4 [&_pre]:overflow-x-auto [&_ul]:mt-4 [&_ul]:list-disc [&_ul]:pl-5"
+                className="article-container mt-6"
                 dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
             )}
@@ -193,7 +193,7 @@ export function ArticleReader({
       </div>
       <Button
         onClick={onClose}
-        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full shadow-lg md:hidden"
+        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full md:hidden"
       >
         <X />
         Close

@@ -10,136 +10,437 @@
  * breaks runtime theme switching for var() references. Do NOT put raw values here.
  * next/font CSS variables are also mapped here (they are var() references and
  * are NOT auto-detected by Tailwind — this explicit mapping is required).
+ *
+ * `--color-*: initial` removes every Tailwind default colour, so the 18 colour
+ * roles are the only colours a utility can name. `transparent` and `current`
+ * are keywords, not colours, and stay.
  */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-lora);
-  --font-heading: var(--font-inter);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
   --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-accent-strong: var(--accent-strong);
+  --color-note: var(--note);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --color-success-wash: var(--success-wash);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
+  --font-*: initial;
+  --font-display: var(--font-newsreader);
+  --font-text: var(--font-source-serif);
+  --font-label: var(--font-public-sans);
+  --font-code:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --radius-*: initial;
+  --radius-corner: var(--corner);
+  --shadow-*: initial;
+  --spacing-space-2xs: var(--space-2xs);
+  --spacing-space-xs: var(--space-xs);
+  --spacing-space-sm: var(--space-sm);
+  --spacing-space-md: var(--space-md);
+  --spacing-space-lg: var(--space-lg);
+  --spacing-space-xl: var(--space-xl);
+  --spacing-space-2xl: var(--space-2xl);
+  --spacing-space-3xl: var(--space-3xl);
+  --spacing-gutter: var(--gutter);
+  --transition-duration-quick: var(--motion-quick);
+  --transition-duration-settle: var(--motion-settle);
+  --ease-standard: var(--motion-standard);
 }
 
 /*
- * SINGLE SOURCE OF TRUTH for theme colors — a future redesign edits these two
- * blocks and nothing else. `:root` = light theme, `.dark` = dark override;
- * system preference selects between them (next-themes, attribute="class").
- * Values come from the user's shadcn theme builder preset (b3lX6qGiu): taupe
- * neutrals (warm-gray, non-zero chroma) with an orange accent carried on
- * --primary/--ring/--chart-1/--sidebar-primary in both themes.
+ * SINGLE SOURCE OF TRUTH for theme colours — the 18 colour roles. `:root` is
+ * the light theme and `.dark` its override (next-themes, attribute="class").
+ * The palette is Espresso & Orange.
  */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.3);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.3);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.3);
-  --primary: oklch(0.646 0.222 41.116001);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.96 0.002 17.2);
-  --muted-foreground: oklch(0.547 0.021 43.1);
-  --accent: oklch(0.96 0.002 17.2);
-  --accent-foreground: oklch(0.214 0.009 43.1);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.005 34.3);
-  --input: oklch(0.922 0.005 34.3);
-  --ring: oklch(0.714 0.014 41.2);
-  --chart-1: oklch(0.837 0.128 66.29);
-  --chart-2: oklch(0.705 0.213 47.604);
-  --chart-3: oklch(0.646 0.222 41.116);
-  --chart-4: oklch(0.553 0.195 38.402);
-  --chart-5: oklch(0.47 0.157 37.304);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.986 0.002 67.8);
-  --sidebar-foreground: oklch(0.147 0.004 49.3);
-  --sidebar-primary: oklch(0.646 0.222 41.116);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.96 0.002 17.2);
-  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
-  --sidebar-border: oklch(0.922 0.005 34.3);
-  --sidebar-ring: oklch(0.714 0.014 41.2);
+  --paper: #f9f8f7;
+  --raised: #fefefe;
+  --tint: #efeeec;
+  --ink: #291c14;
+  --ink-soft: #66574e;
+  --rule: #d5d4d2;
+  --accent: #b25200;
+  --accent-strong: #e06d00;
+  --note: #3e6084;
+  --highlight: #ffdec0;
+  --success: #21763c;
+  --success-wash: #e1f5e4;
+  --warning: #736304;
+  --warning-wash: #f3efd9;
+  --info: #0065b0;
+  --info-wash: #e3f0fe;
+  --danger: #b61537;
+  --danger-wash: #fee8e8;
+  --corner: 4px;
 }
 
 .dark {
-  --background: oklch(0.147 0.004 49.3);
-  --foreground: oklch(0.986 0.002 67.8);
-  --card: oklch(0.214 0.009 43.1);
-  --card-foreground: oklch(0.986 0.002 67.8);
-  --popover: oklch(0.214 0.009 43.1);
-  --popover-foreground: oklch(0.986 0.002 67.8);
-  --primary: oklch(0.646 0.222 41.116001);
-  --primary-foreground: oklch(0.98 0.016 73.684);
-  --secondary: oklch(0.274 0.006 286.033);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.268 0.011 36.5);
-  --muted-foreground: oklch(0.714 0.014 41.2);
-  --accent: oklch(0.268 0.011 36.5);
-  --accent-foreground: oklch(0.986 0.002 67.8);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.547 0.021 43.1);
-  --chart-1: oklch(0.837 0.128 66.29);
-  --chart-2: oklch(0.705 0.213 47.604);
-  --chart-3: oklch(0.646 0.222 41.116);
-  --chart-4: oklch(0.553 0.195 38.402);
-  --chart-5: oklch(0.47 0.157 37.304);
-  --sidebar: oklch(0.214 0.009 43.1);
-  --sidebar-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-primary: oklch(0.705 0.213 47.604);
-  --sidebar-primary-foreground: oklch(0.98 0.016 73.684);
-  --sidebar-accent: oklch(0.268 0.011 36.5);
-  --sidebar-accent-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.547 0.021 43.1);
+  --paper: #1b1715;
+  --raised: #282320;
+  --tint: #332d29;
+  --ink: #efeae2;
+  --ink-soft: #bbaea5;
+  --rule: #3f3a36;
+  --accent: #ff9138;
+  --accent-strong: #f37513;
+  --note: #89c3ff;
+  --highlight: #683b18;
+  --success: #7cdd93;
+  --success-wash: #1a3821;
+  --warning: #dac559;
+  --warning-wash: #37300a;
+  --info: #96c9fe;
+  --info-wash: #19324c;
+  --danger: #feaaac;
+  --danger-wash: #482425;
+}
+
+/*
+ * Spacing steps and motion. Utilities are `p-space-md`, `gap-gutter`,
+ * `duration-quick`, `ease-standard`. Tailwind's numeric spacing and its
+ * breakpoints (640 px and up) are unchanged; `max-w-md` keeps its container
+ * width because the step names carry the `space-` prefix.
+ */
+:root {
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --gutter: var(--space-md);
+  --motion-quick: 100ms;
+  --motion-settle: 200ms;
+  --motion-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+@media (min-width: 640px) {
+  :root {
+    --gutter: var(--space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/*
+ * Text roles: tokens here, one `type-<role>` class each below. Sizes that
+ * change scale from 382 px to 900 px of window width and hold outside it.
+ */
+:root {
+  --type-nameplate-size: clamp(
+    2.5rem,
+    calc(2.5rem + 0.046332 * (100vw - 382px)),
+    4rem
+  );
+  --type-nameplate-line-height: 1.05;
+  --type-nameplate-weight: 500;
+  --type-nameplate-tracking: 0;
+  --type-headline-size: clamp(
+    1.9375rem,
+    calc(1.9375rem + 0.030888 * (100vw - 382px)),
+    2.9375rem
+  );
+  --type-headline-line-height: clamp(
+    2.228125rem,
+    calc(2.228125rem + 0.030985 * (100vw - 382px)),
+    3.23125rem
+  );
+  --type-headline-weight: 500;
+  --type-headline-tracking: 0;
+  --type-heading-size: clamp(
+    1.625rem,
+    calc(1.625rem + 0.003861 * (100vw - 382px)),
+    1.75rem
+  );
+  --type-heading-line-height: 1.2;
+  --type-heading-weight: 500;
+  --type-heading-tracking: 0;
+  --type-title-size: clamp(
+    1.375rem,
+    calc(1.375rem + 0.003861 * (100vw - 382px)),
+    1.5rem
+  );
+  --type-title-line-height: 1.25;
+  --type-title-weight: 500;
+  --type-title-tracking: 0;
+  --type-standfirst-size: clamp(
+    1.25rem,
+    calc(1.25rem + 0.003861 * (100vw - 382px)),
+    1.375rem
+  );
+  --type-standfirst-line-height: 1.4;
+  --type-standfirst-weight: 400;
+  --type-standfirst-tracking: 0;
+  --type-body-size: clamp(
+    1.125rem,
+    calc(1.125rem + 0.003861 * (100vw - 382px)),
+    1.25rem
+  );
+  --type-body-line-height: 1.5;
+  --type-body-weight: 400;
+  --type-body-tracking: 0;
+  --type-excerpt-size: clamp(
+    1rem,
+    calc(1rem + 0.003861 * (100vw - 382px)),
+    1.125rem
+  );
+  --type-excerpt-line-height: 1.45;
+  --type-excerpt-weight: 400;
+  --type-excerpt-tracking: 0;
+  --type-control-size: 1rem;
+  --type-control-line-height: 1.5;
+  --type-control-weight: 400;
+  --type-control-tracking: 0;
+  --type-meta-size: 0.875rem;
+  --type-meta-line-height: 1.4;
+  --type-meta-weight: 400;
+  --type-meta-tracking: 0;
+  --type-kicker-size: 0.75rem;
+  --type-kicker-line-height: 1.33;
+  --type-kicker-weight: 600;
+  --type-kicker-tracking: 0.08em;
+  --type-code-size: 0.89em;
+  --type-code-line-height: 1.6;
+  --type-code-weight: 400;
+  --type-code-tracking: 0;
+}
+
+.dark {
+  --type-standfirst-weight: 350;
+  --type-body-weight: 350;
+  --type-excerpt-weight: 350;
+}
+
+@utility type-nameplate {
+  @apply font-display;
+  font-size: var(--type-nameplate-size);
+  line-height: var(--type-nameplate-line-height);
+  font-weight: var(--type-nameplate-weight);
+  letter-spacing: var(--type-nameplate-tracking);
+  text-wrap: balance;
+}
+
+@utility type-headline {
+  @apply font-display;
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-line-height);
+  font-weight: var(--type-headline-weight);
+  letter-spacing: var(--type-headline-tracking);
+  text-wrap: balance;
+}
+
+@utility type-heading {
+  @apply font-display;
+  font-size: var(--type-heading-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: var(--type-heading-weight);
+  letter-spacing: var(--type-heading-tracking);
+  text-wrap: balance;
+}
+
+@utility type-title {
+  @apply font-display;
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line-height);
+  font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-tracking);
+  text-wrap: balance;
+}
+
+@utility type-standfirst {
+  @apply font-text;
+  font-size: var(--type-standfirst-size);
+  line-height: var(--type-standfirst-line-height);
+  font-weight: var(--type-standfirst-weight);
+  letter-spacing: var(--type-standfirst-tracking);
+}
+
+@utility type-body {
+  @apply font-text;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  letter-spacing: var(--type-body-tracking);
+}
+
+@utility type-excerpt {
+  @apply font-text;
+  font-size: var(--type-excerpt-size);
+  line-height: var(--type-excerpt-line-height);
+  font-weight: var(--type-excerpt-weight);
+  letter-spacing: var(--type-excerpt-tracking);
+}
+
+@utility type-control {
+  @apply font-label;
+  font-size: var(--type-control-size);
+  line-height: var(--type-control-line-height);
+  font-weight: var(--type-control-weight);
+  letter-spacing: var(--type-control-tracking);
+}
+
+@utility type-meta {
+  @apply font-label;
+  font-size: var(--type-meta-size);
+  line-height: var(--type-meta-line-height);
+  font-weight: var(--type-meta-weight);
+  letter-spacing: var(--type-meta-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-kicker {
+  @apply font-label;
+  font-size: var(--type-kicker-size);
+  line-height: var(--type-kicker-line-height);
+  font-weight: var(--type-kicker-weight);
+  letter-spacing: var(--type-kicker-tracking);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+@utility type-code {
+  @apply font-code;
+  font-size: var(--type-code-size);
+  line-height: var(--type-code-line-height);
+  font-weight: var(--type-code-weight);
+  letter-spacing: var(--type-code-tracking);
+}
+
+/*
+ * Article container: the one class on the reader's content wrapper. It sets
+ * the body role and applies the text roles to feed HTML by tag. Every selector
+ * is wrapped in :where() so it has zero specificity and a utility can override
+ * it, and none reaches outside the container. Spacing is in em, relative to
+ * the text size.
+ */
+@layer components {
+  :where(.article-container) {
+    font-family: var(--font-source-serif);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line-height);
+    font-weight: var(--type-body-weight);
+    letter-spacing: var(--type-body-tracking);
+    max-width: 66ch;
+    overflow-wrap: break-word;
+  }
+  :where(.article-container) > :where(* + *) {
+    margin-top: 0.75em;
+  }
+  :where(.article-container) :where(h1, h2) {
+    font-family: var(--font-newsreader);
+    font-size: var(--type-heading-size);
+    line-height: var(--type-heading-line-height);
+    font-weight: var(--type-heading-weight);
+    letter-spacing: var(--type-heading-tracking);
+    text-wrap: balance;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+  }
+  :where(.article-container) :where(h3, h4, h5, h6) {
+    font-family: var(--font-newsreader);
+    font-size: var(--type-title-size);
+    line-height: var(--type-title-line-height);
+    font-weight: var(--type-title-weight);
+    letter-spacing: var(--type-title-tracking);
+    text-wrap: balance;
+    margin-top: 1.5em;
+    margin-bottom: 0.75em;
+  }
+  :where(.article-container) :where(p) {
+    text-indent: 0;
+  }
+  :where(.article-container) :where(ul, ol) {
+    padding-left: 1.25em;
+  }
+  :where(.article-container) :where(ul) {
+    list-style: disc;
+  }
+  :where(.article-container) :where(ol) {
+    list-style: decimal;
+  }
+  :where(.article-container) :where(li + li) {
+    margin-top: 0.25em;
+  }
+  :where(.article-container) :where(blockquote) {
+    color: var(--ink-soft);
+    border-left: 2px solid var(--rule);
+    padding-left: 1em;
+  }
+  :where(.article-container) :where(pre, code) {
+    font-family: var(--font-code);
+    font-size: var(--type-code-size);
+    line-height: var(--type-code-line-height);
+    font-weight: var(--type-code-weight);
+    letter-spacing: var(--type-code-tracking);
+  }
+  :where(.article-container) :where(pre) {
+    background-color: var(--tint);
+    border-radius: var(--corner);
+    padding: 0.75em 1em;
+    overflow-x: auto;
+  }
+  :where(.article-container) :where(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-line-height);
+    font-variant-numeric: tabular-nums;
+  }
+  :where(.article-container) :where(th, td) {
+    border: 1px solid var(--rule);
+    padding: 0.5em 0.75em;
+    text-align: left;
+  }
+  :where(.article-container) :where(figcaption, caption) {
+    color: var(--ink-soft);
+    font-family: var(--font-public-sans);
+    font-size: var(--type-meta-size);
+    line-height: var(--type-meta-line-height);
+  }
+  :where(.article-container) :where(a) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  :where(.article-container) :where(img, video) {
+    max-width: 100%;
+    height: auto;
+  }
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-rule outline-accent/50;
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-paper text-ink font-label;
   }
   html {
-    @apply font-sans;
+    @apply font-label;
+    font-optical-sizing: auto;
+    font-synthesis: none;
   }
 }

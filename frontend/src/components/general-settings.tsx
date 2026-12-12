@@ -77,7 +77,7 @@ export function GeneralSettings() {
       {isPending ? (
         <Skeleton className="h-20 w-full" />
       ) : isError ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-ink-soft text-sm">
           Couldn&apos;t load your settings. Retrying…
         </p>
       ) : (

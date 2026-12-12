@@ -85,7 +85,7 @@ export function InterestsSettings() {
           <Skeleton className="h-32 w-full" />
         </div>
       ) : isError ? (
-        <p className="text-muted-foreground text-sm">
+        <p className="text-ink-soft text-sm">
           Couldn&apos;t load your interests. Retrying…
         </p>
       ) : (

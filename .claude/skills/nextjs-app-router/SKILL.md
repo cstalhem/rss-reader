@@ -40,21 +40,13 @@ export default function config(phase: string): NextConfig {
 
 ### `next/font` Requires Network Access
 
-Fonts are loaded via `next/font` (Google Fonts: Inter for UI, Lora for reader content). Both `next build` and the dev server **fetch these fonts at build/start time** — sandboxed or air-gapped runs fail. Run unsandboxed. The offline fix would be `next/font/local` with vendored font files, but the project currently uses the remote loader.
+Fonts are loaded via `next/font` (Google Fonts: Newsreader, Source Serif 4 and Public Sans). Both `next build` and the dev server **fetch these fonts at build/start time** — sandboxed or air-gapped runs fail. Run unsandboxed. The offline fix would be `next/font/local` with vendored font files, but the project currently uses the remote loader.
 
 ### Theming Architecture
 
 The theme is **system-decided** via next-themes (`defaultTheme="system"`, `enableSystem`, `attribute="class"`), not dark-default. Color tokens live in `:root` (light) and `.dark` (dark override) blocks in `src/app/globals.css`.
 
-Tokens are mapped to Tailwind utilities with **`@theme inline`** — the `inline` keyword is required. Plain `@theme` inlines the token value at parse time, which breaks `var()` references (the `.dark` override would never apply). Fonts are mapped the same way (`--font-sans: var(--font-inter)`).
-
-**Re-theming flow:** build a preset at ui.shadcn.com/create, then from `frontend/` run:
-
-```bash
-bunx --bun shadcn@latest apply --preset <id> --only theme -y
-```
-
-Use `--only theme`, never a full preset apply: user presets may target the shadcn Base UI variant, but this app is on the Radix base, and fonts are project-owned. `apply` overwrites the token blocks (including their comments).
+Fonts are mapped in `@theme inline` too (`--font-label: var(--font-public-sans)`); the names are in the `design-system` skill.
 
 ## Anti-Patterns
 

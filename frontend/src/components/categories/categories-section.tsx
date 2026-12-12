@@ -30,7 +30,7 @@ export function CategoriesSection() {
       <div
         role="tablist"
         aria-label="Categories views"
-        className="border-border flex gap-1 border-b"
+        className="border-rule flex gap-1 border-b"
       >
         {TABS.map((t) => {
           const active = tab === t.key;
@@ -44,8 +44,8 @@ export function CategoriesSection() {
               className={cn(
                 "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm transition-colors",
                 active
-                  ? "border-primary text-foreground font-medium"
-                  : "text-muted-foreground hover:text-foreground border-transparent",
+                  ? "border-accent text-ink font-medium"
+                  : "text-ink-soft hover:text-ink border-transparent",
               )}
             >
               {t.label}

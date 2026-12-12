@@ -1,9 +1,24 @@
+import { hostname, networkInterfaces } from "node:os";
+
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const baseConfig: NextConfig = {
   output: "standalone",
 };
+
+/**
+ * This machine's own name and LAN/Tailscale addresses. A phone opens the dev
+ * server by one of them, and Next refuses to hydrate a page opened from an
+ * origin that is not allowed, so a hardcoded list breaks on the next machine.
+ */
+function localDevOrigins(): string[] {
+  const addresses = Object.values(networkInterfaces())
+    .flat()
+    .filter((net) => net?.family === "IPv4" && !net.internal)
+    .map((net) => net!.address);
+  return [hostname(), ...addresses];
+}
 
 export default function config(phase: string): NextConfig {
   if (phase === PHASE_DEVELOPMENT_SERVER) {
@@ -21,11 +36,7 @@ export default function config(phase: string): NextConfig {
           },
         ];
       },
-      allowedDevOrigins: [
-        "192.168.0.62",
-        "m1-mbp.spitz-sailfin.ts.net",
-        "m1-mbp",
-      ],
+      allowedDevOrigins: [...localDevOrigins(), "m1-mbp.spitz-sailfin.ts.net"],
     };
   }
   return baseConfig;

@@ -12,6 +12,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
+    // ESLint-based design tests start a linter (several seconds under load).
+    testTimeout: 30_000,
     setupFiles: ["./src/test/setup.ts"],
   },
 });

@@ -13,7 +13,7 @@
 export function SettingsNavBadge({ count }: { count?: number }) {
   if (!count) return null;
   return (
-    <span className="bg-primary text-primary-foreground inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs leading-none tabular-nums">
+    <span className="bg-accent-strong text-paper inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs leading-none tabular-nums">
       {count}
     </span>
   );
