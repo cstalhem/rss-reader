@@ -10,7 +10,7 @@ A personal RSS reader with LLM-powered content curation. Surfaces interesting ar
 - **Filter & Sort** — Unread, All, Scoring, and Blocked views with score or date sorting
 - **Feed Management** — Add, remove, rename, and reorder RSS feed subscriptions
 - **Feed Folders** — Organize subscriptions into collapsible folder groups
-- **Reading Experience** — Clean reader view with auto-mark-as-read, keyboard navigation, and Lora serif typography
+- **Reading Experience** — Clean reader view with auto-mark-as-read, keyboard navigation, and Newsreader and Source Serif 4 serif typography
 - **Dark & Light Theme** — Toggle between dark and light modes
 - **Self-Hosted** — No telemetry. SQLite database and app run on your hardware; LLM scoring calls Azure AI Foundry
 
