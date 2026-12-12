@@ -71,9 +71,20 @@ describe("specimen page", () => {
       /^(?:-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y))-(.+)$/;
     const sizes = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/;
     const ok = /^(?:space-(?:2xs|xs|sm|md|lg|xl|2xl|3xl)|gutter|px|auto|0)$/;
+    // Widths and heights: only keywords and the spacing names. The page has
+    // no maximum width (#208 D1).
+    const extent = /^(?:w|h|size|min-w|min-h|max-w|max-h)-(.+)$/;
+    const extentOk =
+      /^(?:space-(?:2xs|xs|sm|md|lg|xl|2xl|3xl)|gutter|full|auto|fit|min|max|screen|px)$/;
+    // Ring widths: `ring-3` on the focus-ring sample is the one recorded
+    // exception (#208 D2).
+    const ringWidth = /^ring-(?:\d+|\[.+\])$/;
     const raw = classes.filter(
       (c) =>
-        sizes.test(c) || (spacing.test(c) && !ok.test(c.match(spacing)![1])),
+        sizes.test(c) ||
+        (spacing.test(c) && !ok.test(c.match(spacing)![1])) ||
+        (extent.test(c) && !extentOk.test(c.match(extent)![1])) ||
+        (ringWidth.test(c) && c !== "ring-3"),
     );
     expect(raw).toEqual([]);
   });

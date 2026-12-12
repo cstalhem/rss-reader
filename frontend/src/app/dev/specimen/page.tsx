@@ -56,7 +56,7 @@ export default function SpecimenPage() {
   if (process.env.NODE_ENV === "production") notFound();
 
   return (
-    <main className="gap-space-2xl p-gutter mx-auto flex w-full max-w-3xl flex-col">
+    <main className="gap-space-2xl p-gutter mx-auto flex w-full flex-col">
       <section className="gap-space-md flex flex-col">
         <h2 className="type-kicker text-ink-soft">Colour roles</h2>
 
@@ -73,7 +73,7 @@ export default function SpecimenPage() {
               <DropdownMenuItem>Plain row</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <div className="h-28" />
+          <div className="h-space-3xl" />
         </div>
 
         <div className="gap-space-xs flex flex-col">
@@ -97,6 +97,7 @@ export default function SpecimenPage() {
           .
         </p>
         <p className="type-kicker text-note">Editorial label</p>
+        {/* ring-3: the one raw size left, recorded in #208 D2 */}
         <p className="type-control rounded-corner border-accent ring-accent/50 px-space-sm py-space-xs self-start border ring-3">
           Focus ring
         </p>
