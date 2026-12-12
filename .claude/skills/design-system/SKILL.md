@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: The project's design system vocabulary: the 18 colour roles and their jobs, corner, spacing steps and gutter, typeface names, the 11 type-<role> text roles, the article container, and motion names. Use to pick a token name or rework a shadcn component.
+description: Design system vocabulary: colour roles and their jobs, corner, spacing steps, typefaces, text roles, article container, motion. Use to pick a token name or rework a shadcn component.
 when_to_use: When writing or changing any frontend styling, adding a component with `shadcn add`, or choosing a colour, radius, typeface, text size, spacing or transition.
 ---
 
