@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import SpecimenPage from "@/app/dev/specimen/page";
@@ -50,6 +52,30 @@ describe("specimen page", () => {
       "text-accent",
     );
     expect(screen.getByText("Focus ring")).toHaveClass("ring-accent/50");
+
+    // The accent-strong fill with paper text on it.
+    expect(screen.getByText("Primary fill")).toHaveClass(
+      "bg-accent-strong",
+      "text-paper",
+    );
+  });
+
+  it("uses only the project's spacing and text names", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/app/dev/specimen/page.tsx"),
+      "utf8",
+    );
+    const classes =
+      source.match(/(?<=["'`\s])[\w.:/[\]-]*[\w\]-]+(?=[\s"'`])/g) ?? [];
+    const spacing =
+      /^(?:-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y))-(.+)$/;
+    const sizes = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/;
+    const ok = /^(?:space-(?:2xs|xs|sm|md|lg|xl|2xl|3xl)|gutter|px|auto|0)$/;
+    const raw = classes.filter(
+      (c) =>
+        sizes.test(c) || (spacing.test(c) && !ok.test(c.match(spacing)![1])),
+    );
+    expect(raw).toEqual([]);
   });
 
   it("shows one sample of each of the 11 text roles", () => {
