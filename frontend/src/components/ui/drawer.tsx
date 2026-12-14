@@ -102,7 +102,7 @@ function DrawerTitle({
   return (
     <DrawerPrimitive.Title
       data-slot="drawer-title"
-      className={cn("text-ink font-semibold", className)}
+      className={cn("text-ink type-title font-semibold", className)}
       {...props}
     />
   );
@@ -115,7 +115,7 @@ function DrawerDescription({
   return (
     <DrawerPrimitive.Description
       data-slot="drawer-description"
-      className={cn("text-ink-soft text-sm", className)}
+      className={cn("text-ink-soft type-meta", className)}
       {...props}
     />
   );
