@@ -44,7 +44,7 @@ export function SettingsHome() {
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Settings</h1>
+      <h1 className="type-title mb-4">Settings</h1>
       <ul className="border-rule rounded-corner overflow-hidden border">
         {SETTINGS_SECTIONS.map((section) => (
           <li key={section.id}>
@@ -53,9 +53,7 @@ export function SettingsHome() {
               className="hover:bg-tint border-rule/60 flex w-full items-center gap-3 border-b px-4 py-3.5 text-left last:border-b-0"
             >
               <section.icon className="text-ink-soft size-4 shrink-0" />
-              <span className="flex-1 text-sm font-medium">
-                {section.label}
-              </span>
+              <span className="type-meta flex-1">{section.label}</span>
               <SettingsNavBadge
                 count={
                   section.id === "categories"

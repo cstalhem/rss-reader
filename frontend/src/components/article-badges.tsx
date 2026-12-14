@@ -19,10 +19,7 @@ export function ReadDot({ read }: { read: boolean }) {
 
 export function ScoreChip({ score }: { score: number }) {
   return (
-    <Badge
-      variant="secondary"
-      className="rounded-corner px-1.5 text-[11px] font-normal"
-    >
+    <Badge variant="secondary" className="rounded-corner type-meta px-1.5">
       {score.toFixed(1)}
     </Badge>
   );
@@ -38,7 +35,7 @@ export function CategoryChip({
   return (
     <Badge
       variant="outline"
-      className="text-ink-soft rounded-corner max-w-full items-center gap-1 truncate px-1.5 text-[11px] font-normal"
+      className="text-ink-soft rounded-corner type-meta max-w-full items-center gap-1 truncate px-1.5"
     >
       {needsTriage && (
         <span
@@ -94,20 +91,16 @@ function ScoreStat({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <dt className="text-ink-soft text-[10px] font-medium tracking-[0.14em] uppercase">
-        {label}
-      </dt>
+      <dt className="text-ink-soft type-kicker">{label}</dt>
       <dd
         className={cn(
-          "text-2xl leading-none font-semibold tabular-nums",
+          "type-title leading-none tabular-nums",
           accent && "text-accent",
         )}
       >
         {value}
         {suffix && (
-          <span className="text-ink-soft ml-0.5 text-sm font-normal">
-            {suffix}
-          </span>
+          <span className="text-ink-soft type-meta ml-0.5">{suffix}</span>
         )}
       </dd>
     </div>

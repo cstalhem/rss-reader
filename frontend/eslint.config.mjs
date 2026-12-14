@@ -33,6 +33,26 @@ const TYPEFACE = "(?<![\\w-])font-(?:sans|serif|mono|heading)(?![\\w-])";
 const typefaceMessage =
   "Tailwind typeface name: use font-display, font-text, font-label or font-code.";
 
+// Text sizes come from the text roles (design system, #177 D13/D14): `type-control`,
+// `type-meta` and `type-kicker` for the interface, the display roles for headings.
+// Raw sizes stay allowed in `components/ui/`, where primitives are built.
+const RAW_TEXT_SIZE = `(?<![\\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![\\w-])`;
+const BRACKET_TEXT_SIZE = `(?<![\\w-])text-\\[(?:length:[^\\]\\s]*|\\d*\\.?\\d+(?:px|rem|em|pt|%|vw|vh|ch)|(?:calc|clamp|min|max)\\([^\\]\\s]*)\\]`;
+const textSizeMessage =
+  "Raw text size: use a text role (type-control 16 px, type-meta 14 px, type-kicker for labels, or a display role).";
+
+const literalAndTemplate = (re, message) => [
+  { selector: `Literal[value=/${re}/]`, message },
+  { selector: `TemplateElement[value.raw=/${re}/]`, message },
+];
+
+const designSelectors = [
+  ...literalAndTemplate(SHADCN_COLOUR, shadcnColourMessage),
+  ...literalAndTemplate(RADIUS_STEP, cornerMessage),
+  ...literalAndTemplate(TYPEFACE, typefaceMessage),
+  ...literalAndTemplate(SHADOW, shadowMessage),
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -41,37 +61,19 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
+      "no-restricted-syntax": ["error", ...designSelectors],
+    },
+  },
+  // A later block replaces the rule's options, so it repeats the shared list.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/components/ui/**"],
+    rules: {
       "no-restricted-syntax": [
         "error",
-        {
-          selector: `Literal[value=/${SHADCN_COLOUR}/]`,
-          message: shadcnColourMessage,
-        },
-        {
-          selector: `TemplateElement[value.raw=/${SHADCN_COLOUR}/]`,
-          message: shadcnColourMessage,
-        },
-        ...[RADIUS_STEP].flatMap((re) => [
-          { selector: `Literal[value=/${re}/]`, message: cornerMessage },
-          {
-            selector: `TemplateElement[value.raw=/${re}/]`,
-            message: cornerMessage,
-          },
-        ]),
-        ...[TYPEFACE].flatMap((re) => [
-          { selector: `Literal[value=/${re}/]`, message: typefaceMessage },
-          {
-            selector: `TemplateElement[value.raw=/${re}/]`,
-            message: typefaceMessage,
-          },
-        ]),
-        ...[SHADOW].flatMap((re) => [
-          { selector: `Literal[value=/${re}/]`, message: shadowMessage },
-          {
-            selector: `TemplateElement[value.raw=/${re}/]`,
-            message: shadowMessage,
-          },
-        ]),
+        ...designSelectors,
+        ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
+        ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
       ],
     },
   },

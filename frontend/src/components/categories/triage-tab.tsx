@@ -94,10 +94,10 @@ function TriageRow({
         {/* Mobile: stacked */}
         <div className="flex flex-col gap-2.5 md:hidden">
           <div className="min-w-0">
-            <h4 className="text-base leading-snug font-semibold">
+            <h4 className="type-control leading-snug">
               {category.display_name}
             </h4>
-            <div className="text-ink-soft mt-1 flex items-center gap-2 text-xs">
+            <div className="text-ink-soft type-meta mt-1 flex items-center gap-2">
               <span className="tabular-nums">
                 {category.article_count} articles
               </span>
@@ -131,7 +131,7 @@ function TriageRow({
             <span className="truncate font-medium">
               {category.display_name}
             </span>
-            <span className="text-ink-soft text-xs tabular-nums">
+            <span className="text-ink-soft type-meta tabular-nums">
               {category.article_count} articles
             </span>
             <WeightIndicator weight={category.weight} />
@@ -156,7 +156,7 @@ function TriageRow({
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="text-ink-soft hover:text-ink mt-2 flex items-center gap-1 text-xs"
+                className="text-ink-soft hover:text-ink type-meta mt-2 flex items-center gap-1"
               >
                 <ChevronRight
                   className={cn(
@@ -170,9 +170,9 @@ function TriageRow({
             <CollapsibleContent>
               <ul className="mt-2 flex flex-col gap-1.5 pl-4">
                 {category.sample_articles.map((sample) => (
-                  <li key={sample.id} className="text-sm">
+                  <li key={sample.id} className="type-meta">
                     <span className="line-clamp-1">{sample.title}</span>
-                    <span className="text-ink-soft text-xs">
+                    <span className="text-ink-soft type-meta">
                       {sample.feed_title}
                     </span>
                   </li>
@@ -277,14 +277,14 @@ export function TriageTab() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <h3 className="text-base font-semibold">New categories</h3>
+        <h3 className="type-control">New categories</h3>
         {visible.length > 0 && (
           <Badge variant="count">{visible.length} new</Badge>
         )}
       </div>
 
       {isLoading ? (
-        <p className="text-ink-soft text-sm">Loading…</p>
+        <p className="text-ink-soft type-meta">Loading…</p>
       ) : visible.length === 0 ? (
         <Empty>
           <EmptyHeader>
@@ -299,7 +299,7 @@ export function TriageTab() {
         </Empty>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-ink-soft text-sm">
+          <p className="text-ink-soft type-meta">
             These categories were auto-created and are already live at{" "}
             <span className="font-medium">Normal</span> weight. Confirm or
             adjust them.

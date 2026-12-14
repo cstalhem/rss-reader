@@ -53,11 +53,11 @@ export function AutoGroupReview({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <span className="bg-tint text-ink-soft rounded-corner w-fit px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+        <span className="bg-tint text-ink-soft rounded-corner type-kicker w-fit px-1.5 py-0.5">
           Step 2 of 2 · Review
         </span>
-        <h3 className="text-base font-semibold">Review proposed groups</h3>
-        <p className="text-ink-soft text-sm">
+        <h3 className="type-control">Review proposed groups</h3>
+        <p className="text-ink-soft type-meta">
           Accept or reject each proposed shelf, and drop any child that
           doesn&apos;t fit. Nothing is applied until you confirm.
         </p>
@@ -75,7 +75,7 @@ export function AutoGroupReview({
               )}
             >
               <header className="border-rule/60 flex items-center justify-between gap-2 border-b px-3 py-2">
-                <h4 className="text-sm font-semibold">{group.parent}</h4>
+                <h4 className="type-meta">{group.parent}</h4>
                 <Button
                   size="sm"
                   variant={isRejected ? "secondary" : "ghost"}
@@ -93,7 +93,7 @@ export function AutoGroupReview({
                   return (
                     <li
                       key={child}
-                      className="flex items-center gap-2 py-2 text-sm"
+                      className="type-meta flex items-center gap-2 py-2"
                     >
                       <span
                         className={cn(

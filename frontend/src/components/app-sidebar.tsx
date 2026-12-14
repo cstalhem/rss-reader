@@ -97,7 +97,7 @@ function ActiveIndicator() {
 function UnreadCount({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="ml-auto shrink-0 text-xs font-medium tabular-nums opacity-70">
+    <span className="type-meta ml-auto shrink-0 tabular-nums opacity-70">
       {count}
     </span>
   );
@@ -118,7 +118,7 @@ function GlobalUnreadCount({
   if (isError) {
     return (
       <span
-        className="ml-auto shrink-0 text-xs opacity-50"
+        className="type-meta ml-auto shrink-0 opacity-50"
         title="Couldn't load unread count"
       >
         –
@@ -272,9 +272,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
           icon and semibold mark set it apart from the muted nav rows below. */}
       <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
         <Rss className="text-accent size-5" />
-        <span className="text-base font-semibold tracking-tight">
-          RSS Reader
-        </span>
+        <span className="type-control tracking-tight">RSS Reader</span>
       </div>
       <SidebarHeader>
         <div className="flex items-center gap-2">
@@ -333,7 +331,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
       <SidebarContent>
         {isError ? (
           <SidebarGroup>
-            <p className="text-ink-soft px-2 text-sm">
+            <p className="text-ink-soft type-meta px-2">
               Couldn&apos;t load feeds. Retrying…
             </p>
           </SidebarGroup>
