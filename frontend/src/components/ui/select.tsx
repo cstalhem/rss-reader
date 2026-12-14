@@ -26,18 +26,14 @@ function SelectValue({
 
 function SelectTrigger({
   className,
-  size = "default",
   children,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
-  size?: "sm" | "default";
-}) {
+}: React.ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
-      data-size={size}
       className={cn(
-        "border-rule aria-invalid:border-danger data-[placeholder]:text-ink-soft dark:bg-rule/30 dark:hover:bg-rule/50 [&_svg:not([class*='text-'])]:text-ink-soft rounded-corner type-control flex w-fit items-center justify-between gap-2 border bg-transparent px-3 py-2 whitespace-nowrap transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "data-[placeholder]:text-ink-soft aria-invalid:border-danger [&_svg:not([class*='text-'])]:text-ink-soft type-control gap-space-xs border-ink-soft bg-tint/50 px-space-sm py-space-xs duration-quick *:data-[slot=select-value]:gap-space-xs flex min-h-11 w-fit items-center justify-between rounded-none border-0 border-b whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

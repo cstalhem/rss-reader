@@ -266,17 +266,15 @@ export default function SpecimenPage() {
       </Specimen>
 
       <Specimen name="select" title="Select">
-        {(["default", "sm"] as const).map((size) => (
-          <Select key={size} defaultValue="a">
-            <SelectTrigger size={size}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="a">{size} option A</SelectItem>
-              <SelectItem value="b">Option B</SelectItem>
-            </SelectContent>
-          </Select>
-        ))}
+        <Select defaultValue="a">
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>
         <Select disabled>
           <SelectTrigger>
             <SelectValue placeholder="Disabled" />
