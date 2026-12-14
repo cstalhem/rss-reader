@@ -167,22 +167,6 @@ export default function SpecimenPage() {
         <h2 className="type-kicker text-ink-soft">Colour roles</h2>
 
         <div className="gap-space-xs flex flex-col">
-          <p className="type-meta text-ink-soft">Open menu</p>
-          <DropdownMenu open modal={false}>
-            <DropdownMenuTrigger className="type-control rounded-corner px-space-sm py-space-xs self-start border">
-              Menu
-            </DropdownMenuTrigger>
-            <DropdownMenuContent forceMount>
-              <DropdownMenuItem className="bg-tint">
-                Hovered row
-              </DropdownMenuItem>
-              <DropdownMenuItem>Plain row</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <div className="h-space-3xl" />
-        </div>
-
-        <div className="gap-space-xs flex flex-col">
           {STATUSES.map((s) => (
             <p
               key={s.tone}
@@ -350,12 +334,24 @@ export default function SpecimenPage() {
           <ToggleGroup
             key={variant}
             type="single"
+            size="default"
             variant={variant}
             defaultValue="unread"
           >
             <ToggleGroupItem value="all">All</ToggleGroupItem>
             <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
             <ToggleGroupItem value="read">Read</ToggleGroupItem>
+          </ToggleGroup>
+        ))}
+        {(["sm", "lg"] as const).map((size) => (
+          <ToggleGroup
+            key={size}
+            type="single"
+            size={size}
+            defaultValue="unread"
+          >
+            <ToggleGroupItem value="all">All {size}</ToggleGroupItem>
+            <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
           </ToggleGroup>
         ))}
         <ToggleGroup type="single" defaultValue="all" disabled>
@@ -365,9 +361,21 @@ export default function SpecimenPage() {
       </Specimen>
 
       <Specimen name="dropdown-menu" title="Dropdown menu">
-        <p className="type-meta text-ink-soft">
-          The open menu is under Colour roles.
-        </p>
+        <DropdownMenu open modal={false}>
+          <DropdownMenuTrigger className="type-control rounded-corner px-space-sm py-space-xs self-start border">
+            Menu
+          </DropdownMenuTrigger>
+          <DropdownMenuContent forceMount>
+            <DropdownMenuItem className="bg-tint">Hovered row</DropdownMenuItem>
+            <DropdownMenuItem>Plain row</DropdownMenuItem>
+            <DropdownMenuItem inset>Inset row</DropdownMenuItem>
+            <DropdownMenuItem disabled>Disabled row</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive">
+              Destructive row
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <div className="h-space-3xl" />
       </Specimen>
 
       <Specimen name="command" title="Command">

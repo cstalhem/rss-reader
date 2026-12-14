@@ -66,7 +66,8 @@ describe("specimen page", () => {
   it("shows every colour role in use on the dev server", () => {
     render(<SpecimenPage />);
 
-    // An open menu: the raised surface with a hovered row on the tint.
+    // An open menu (in the dropdown menu section): the raised surface with a
+    // hovered row on the tint.
     const menu = screen.getByRole("menu");
     expect(menu).toBeVisible();
     expect(
@@ -222,7 +223,22 @@ describe("specimen page", () => {
     for (const v of ["default", "outline"]) {
       expect(attrs(group, "data-variant"), v).toContain(v);
     }
+    for (const s of ["default", "sm", "lg"]) {
+      expect(attrs(group, "data-size"), s).toContain(s);
+    }
     expect(group.querySelector("[data-state=on]")).not.toBeNull();
+
+    const menu = section("dropdown-menu");
+    expect(menu.ownerDocument.querySelector("[role=menu]")).not.toBeNull();
+    for (const row of ["Inset row", "Disabled row", "Destructive row"]) {
+      expect(
+        screen.getByText(row).closest("[role=menuitem]"),
+        row,
+      ).not.toBeNull();
+    }
+    expect(
+      screen.getByText("Destructive row").closest("[role=menuitem]"),
+    ).toHaveAttribute("data-variant", "destructive");
     expect(group.querySelector(":disabled")).not.toBeNull();
 
     expect(attrs(section("separator"), "data-orientation")).toEqual(
