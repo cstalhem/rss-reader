@@ -27,17 +27,19 @@ describe("focus outline", () => {
   });
 
   it("keeps the tint highlight and no outline on menu, search and select rows", () => {
-    const rows: Record<string, RegExp> = {
-      "dropdown-menu.tsx": /outline-hidden[^"]*|focus:bg-tint/,
-      "select.tsx": /outline-hidden/,
-      "command.tsx": /outline-hidden/,
-    };
-    for (const [file, re] of Object.entries(rows)) {
-      expect(read(file), file).toMatch(re);
-    }
-    expect(read("dropdown-menu.tsx")).toContain("focus:bg-tint");
-    expect(read("select.tsx")).toContain("focus:bg-tint");
-    expect(read("command.tsx")).toContain("data-[selected=true]:bg-tint");
+    // Every class string that highlights a row on focus must also hide the
+    // outline, so the global rule never draws on a row.
+    const HIGHLIGHT = /(?:focus|data-\[selected=true\]):bg-tint/;
+    const rowFiles = ["dropdown-menu.tsx", "select.tsx", "command.tsx"];
+    const rows = rowFiles.flatMap((f) =>
+      [...read(f).matchAll(/"([^"]*)"/g)]
+        .map((m) => m[1])
+        .filter((c) => HIGHLIGHT.test(c))
+        .map((c) => ({ f, c })),
+    );
+    expect(rows.length).toBeGreaterThanOrEqual(6);
+    const missing = rows.filter((r) => !r.c.includes("outline-hidden"));
+    expect(missing.map((r) => r.f)).toEqual([]);
   });
 
   it("hides the outline on the panel of a dialog, a drawer and a sheet", () => {
