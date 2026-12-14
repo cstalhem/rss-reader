@@ -11,7 +11,7 @@
  * next/font CSS variables are also mapped here (they are var() references and
  * are NOT auto-detected by Tailwind — this explicit mapping is required).
  *
- * `--color-*: initial` removes every Tailwind default colour, so the 18 colour
+ * `--color-*: initial` removes every Tailwind default colour, so the 19 colour
  * roles are the only colours a utility can name. `transparent` and `current`
  * are keywords, not colours, and stay.
  */
@@ -27,6 +27,7 @@
   --color-rule: var(--rule);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-checked: var(--checked);
   --color-note: var(--note);
   --color-highlight: var(--highlight);
   --color-success: var(--success);
@@ -61,7 +62,7 @@
 }
 
 /*
- * SINGLE SOURCE OF TRUTH for theme colours — the 18 colour roles. `:root` is
+ * SINGLE SOURCE OF TRUTH for theme colours — the 19 colour roles. `:root` is
  * the light theme and `.dark` its override (next-themes, attribute="class").
  * The palette is Espresso & Orange.
  */
@@ -72,8 +73,9 @@
   --ink: #291c14;
   --ink-soft: #66574e;
   --rule: #d5d4d2;
-  --accent: #b25200;
+  --accent: #ae5000;
   --accent-strong: #e06d00;
+  --checked: var(--accent-strong);
   --note: #3e6084;
   --highlight: #ffdec0;
   --success: #21763c;
@@ -84,7 +86,7 @@
   --info-wash: #e3f0fe;
   --danger: #b61537;
   --danger-wash: #fee8e8;
-  --corner: 4px;
+  --corner: 1px;
 }
 
 .dark {
@@ -96,6 +98,7 @@
   --rule: #3f3a36;
   --accent: #ff9138;
   --accent-strong: #f37513;
+  --checked: var(--ink);
   --note: #89c3ff;
   --highlight: #683b18;
   --success: #7cdd93;

@@ -10,7 +10,7 @@ const css = readFileSync(
 ).replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("corner", () => {
-  it("resolves rounded-corner to 4px", async () => {
+  it("resolves rounded-corner to 1px", async () => {
     const compiler = await compile(css, {
       base: process.cwd(),
       onDependency: () => {},
@@ -22,7 +22,7 @@ describe("corner", () => {
     expect(corner).toMatch(
       /\.rounded-corner\s*\{\s*border-radius:\s*var\(--corner\);?\s*\}/,
     );
-    expect(css).toMatch(/:root\s*\{[^}]*--corner:\s*4px;/);
+    expect(css).toMatch(/:root\s*\{[^}]*--corner:\s*1px;/);
     expect(full).toMatch(/\.rounded-full\s*\{/);
   });
 
