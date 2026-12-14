@@ -9,6 +9,10 @@ import {
 
 import type { CategoryWeight } from "./types";
 
+/** Classes that give a small control a centred 44 px hit area from a pseudo-element. */
+export const HIT_AREA =
+  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
+
 /** Polling interval for feed and folder unread counts. */
 export const FEED_STATE_POLL_INTERVAL = 10_000;
 

@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
+import { renderWithProviders } from "@/test/utils";
 
 function classes(el: HTMLElement) {
   return el.className.split(/\s+/);
@@ -16,7 +17,7 @@ function expectHitArea(c: string[]) {
 
 describe("Switch", () => {
   it("renders a square slot with an ink-soft edge and a square block, hit in a 44 px area", () => {
-    render(<Switch aria-label="Mute" />);
+    renderWithProviders(<Switch aria-label="Mute" />);
     const root = screen.getByRole("switch", { name: "Mute" });
     const c = classes(root);
     expect(c).toContain("border-ink-soft");
@@ -27,7 +28,7 @@ describe("Switch", () => {
   });
 
   it("on: block slides over settle, shows a tick, fill is the checked colour", () => {
-    render(<Switch aria-label="Mute" defaultChecked />);
+    renderWithProviders(<Switch aria-label="Mute" defaultChecked />);
     const root = screen.getByRole("switch", { name: "Mute" });
     const thumb = root.querySelector("[data-slot=switch-thumb]")!;
     expect(classes(root)).toContain("data-[state=checked]:bg-checked");
@@ -48,7 +49,7 @@ describe("Switch", () => {
 
 describe("Checkbox", () => {
   it("checked: fill is the checked colour and it shows a tick", () => {
-    render(<Checkbox aria-label="Pick" defaultChecked />);
+    renderWithProviders(<Checkbox aria-label="Pick" defaultChecked />);
     const root = screen.getByRole("checkbox", { name: "Pick" });
     const c = classes(root);
     expect(c).toContain("data-[state=checked]:bg-checked");
@@ -57,7 +58,7 @@ describe("Checkbox", () => {
   });
 
   it("renders hit in a 44 px area", () => {
-    render(<Checkbox aria-label="Pick" />);
+    renderWithProviders(<Checkbox aria-label="Pick" />);
     expectHitArea(classes(screen.getByRole("checkbox", { name: "Pick" })));
   });
 });

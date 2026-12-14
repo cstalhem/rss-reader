@@ -4,10 +4,8 @@ import * as React from "react";
 import { CheckIcon } from "lucide-react";
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 
+import { HIT_AREA } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-
-const HIT_AREA =
-  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
 
 function Checkbox({
   className,
