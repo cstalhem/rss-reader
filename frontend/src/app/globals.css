@@ -436,7 +436,11 @@
 
 @layer base {
   * {
-    @apply border-rule outline-accent/50;
+    @apply border-rule;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   body {
     @apply bg-paper text-ink font-label;

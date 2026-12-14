@@ -5,14 +5,14 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 type-control font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-accent/50 aria-invalid:border-danger aria-invalid:ring-danger/20 dark:aria-invalid:ring-danger/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 type-control font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-danger [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
         default: "bg-accent-strong text-paper [a&]:hover:bg-accent-strong/90",
         secondary: "bg-tint text-ink [a&]:hover:bg-tint/90",
         destructive:
-          "bg-danger text-paper focus-visible:ring-danger/20 dark:bg-danger/60 dark:focus-visible:ring-danger/40 [a&]:hover:bg-danger/90",
+          "bg-danger text-paper dark:bg-danger/60 [a&]:hover:bg-danger/90",
         outline: "border-rule text-ink [a&]:hover:bg-tint [a&]:hover:text-ink",
         ghost: "[a&]:hover:bg-tint [a&]:hover:text-ink",
         link: "text-accent underline-offset-4 [a&]:hover:underline",

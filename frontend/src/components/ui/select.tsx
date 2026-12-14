@@ -37,7 +37,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "border-rule focus-visible:border-accent focus-visible:ring-accent/50 aria-invalid:border-danger aria-invalid:ring-danger/20 data-[placeholder]:text-ink-soft dark:bg-rule/30 dark:hover:bg-rule/50 dark:aria-invalid:ring-danger/40 [&_svg:not([class*='text-'])]:text-ink-soft rounded-corner type-control flex w-fit items-center justify-between gap-2 border bg-transparent px-3 py-2 whitespace-nowrap transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "border-rule aria-invalid:border-danger data-[placeholder]:text-ink-soft dark:bg-rule/30 dark:hover:bg-rule/50 [&_svg:not([class*='text-'])]:text-ink-soft rounded-corner type-control flex w-fit items-center justify-between gap-2 border bg-transparent px-3 py-2 whitespace-nowrap transition-[color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
