@@ -5,17 +5,17 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 type-control font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-danger [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-danger [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
-        default: "bg-accent-strong text-paper [a&]:hover:bg-accent-strong/90",
-        secondary: "bg-tint text-ink [a&]:hover:bg-tint/90",
-        destructive:
-          "bg-danger text-paper dark:bg-danger/60 [a&]:hover:bg-danger/90",
-        outline: "border-rule text-ink [a&]:hover:bg-tint [a&]:hover:text-ink",
-        ghost: "[a&]:hover:bg-tint [a&]:hover:text-ink",
-        link: "text-accent underline-offset-4 [a&]:hover:underline",
+        default: "type-kicker text-ink-soft",
+        secondary:
+          "type-control bg-tint px-2 py-0.5 font-medium text-ink [a&]:hover:bg-tint/90",
+        outline:
+          "type-control border-ink-soft px-2 py-0.5 font-medium text-ink [a&]:hover:bg-tint",
+        count:
+          "type-kicker h-5 min-w-5 bg-ink px-1 leading-none tabular-nums text-paper",
       },
     },
     defaultVariants: {

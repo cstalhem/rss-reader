@@ -101,14 +101,7 @@ const BUTTON_VARIANTS = [
 ] as const;
 const BUTTON_SIZES = ["default", "sm"] as const;
 const ICON_SIZES = ["icon", "icon-sm"] as const;
-const BADGE_VARIANTS = [
-  "default",
-  "secondary",
-  "destructive",
-  "outline",
-  "ghost",
-  "link",
-] as const;
+const BADGE_VARIANTS = ["default", "secondary", "outline", "count"] as const;
 
 function Specimen({
   name,
@@ -245,10 +238,9 @@ export default function SpecimenPage() {
         <Row>
           {BADGE_VARIANTS.map((variant) => (
             <Badge key={variant} variant={variant}>
-              {variant}
+              {variant === "count" ? "12" : variant}
             </Badge>
           ))}
-          <Badge>12</Badge>
         </Row>
       </Specimen>
 
