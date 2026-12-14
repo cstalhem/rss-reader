@@ -1,4 +1,68 @@
 import { notFound } from "next/navigation";
+import { InboxIcon, PlusIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@/components/ui/command";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ToastButtons } from "./toast-buttons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +89,48 @@ const STATUSES = [
     classes: "bg-danger-wash text-danger",
   },
 ];
+
+const BUTTON_VARIANTS = [
+  "default",
+  "outline",
+  "secondary",
+  "ghost",
+  "destructive",
+  "link",
+] as const;
+const BUTTON_SIZES = ["default", "xs", "sm", "lg"] as const;
+const ICON_SIZES = ["icon", "icon-xs", "icon-sm", "icon-lg"] as const;
+const BADGE_VARIANTS = [
+  "default",
+  "secondary",
+  "destructive",
+  "outline",
+  "ghost",
+  "link",
+] as const;
+
+function Specimen({
+  name,
+  title,
+  children,
+}: {
+  name: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section data-section={name} className="gap-space-md flex flex-col">
+      <h2 className="type-kicker text-ink-soft">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Row({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="gap-space-xs flex flex-wrap items-center">{children}</div>
+  );
+}
 
 const TEXT_ROLES = [
   ["nameplate", "type-nameplate", "RSS Reader"],
@@ -122,6 +228,258 @@ export default function SpecimenPage() {
           </div>
         ))}
       </section>
+
+      <Specimen name="button" title="Button">
+        {BUTTON_VARIANTS.map((variant) => (
+          <Row key={variant}>
+            {BUTTON_SIZES.map((size) => (
+              <Button key={size} variant={variant} size={size}>
+                {variant} {size}
+              </Button>
+            ))}
+            {ICON_SIZES.map((size) => (
+              <Button
+                key={size}
+                variant={variant}
+                size={size}
+                aria-label={`${variant} ${size}`}
+              >
+                <PlusIcon />
+              </Button>
+            ))}
+            <Button variant={variant} disabled>
+              {variant} disabled
+            </Button>
+          </Row>
+        ))}
+      </Specimen>
+
+      <Specimen name="badge" title="Badge">
+        <Row>
+          {BADGE_VARIANTS.map((variant) => (
+            <Badge key={variant} variant={variant}>
+              {variant}
+            </Badge>
+          ))}
+          <Badge>12</Badge>
+        </Row>
+      </Specimen>
+
+      <Specimen name="input" title="Input">
+        <Input placeholder="Default" />
+        <Input defaultValue="With a value" />
+        <Input placeholder="Disabled" disabled />
+        <Input defaultValue="Invalid" aria-invalid />
+      </Specimen>
+
+      <Specimen name="textarea" title="Textarea">
+        <Textarea placeholder="Default" />
+        <Textarea placeholder="Disabled" disabled />
+        <Textarea defaultValue="Invalid" aria-invalid />
+      </Specimen>
+
+      <Specimen name="select" title="Select">
+        {(["default", "sm"] as const).map((size) => (
+          <Select key={size} defaultValue="a">
+            <SelectTrigger size={size}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="a">{size} option A</SelectItem>
+              <SelectItem value="b">Option B</SelectItem>
+            </SelectContent>
+          </Select>
+        ))}
+        <Select disabled>
+          <SelectTrigger>
+            <SelectValue placeholder="Disabled" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select>
+          <SelectTrigger aria-invalid>
+            <SelectValue placeholder="Invalid" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+          </SelectContent>
+        </Select>
+      </Specimen>
+
+      <Specimen name="field" title="Field with label">
+        <Field>
+          <FieldLabel htmlFor="specimen-feed">Feed address</FieldLabel>
+          <Input id="specimen-feed" placeholder="https://example.com/feed" />
+          <FieldDescription>Help text sits under the field.</FieldDescription>
+        </Field>
+        <Field data-invalid>
+          <FieldLabel htmlFor="specimen-bad">Invalid field</FieldLabel>
+          <Input id="specimen-bad" defaultValue="not a feed" aria-invalid />
+          <FieldError>That is not a feed address.</FieldError>
+        </Field>
+        <Field data-disabled>
+          <FieldLabel htmlFor="specimen-off">Disabled field</FieldLabel>
+          <Input id="specimen-off" disabled />
+        </Field>
+      </Specimen>
+
+      <Specimen name="switch" title="Switch">
+        <Row>
+          <Switch aria-label="Off" />
+          <Switch aria-label="On" defaultChecked />
+          <Switch aria-label="Small" size="sm" />
+          <Switch aria-label="Disabled" disabled />
+          <Switch aria-label="Disabled on" disabled defaultChecked />
+        </Row>
+      </Specimen>
+
+      <Specimen name="checkbox" title="Checkbox">
+        <Row>
+          <Checkbox aria-label="Unchecked" />
+          <Checkbox aria-label="Checked" defaultChecked />
+          <Checkbox aria-label="Invalid" aria-invalid />
+          <Checkbox aria-label="Disabled" disabled />
+          <Checkbox aria-label="Disabled checked" disabled defaultChecked />
+        </Row>
+      </Specimen>
+
+      <Specimen name="toggle-group" title="Toggle group">
+        {(["default", "outline"] as const).map((variant) => (
+          <ToggleGroup
+            key={variant}
+            type="single"
+            variant={variant}
+            defaultValue="unread"
+          >
+            <ToggleGroupItem value="all">All</ToggleGroupItem>
+            <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+            <ToggleGroupItem value="read">Read</ToggleGroupItem>
+          </ToggleGroup>
+        ))}
+        <ToggleGroup type="single" defaultValue="all" disabled>
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+        </ToggleGroup>
+      </Specimen>
+
+      <Specimen name="dropdown-menu" title="Dropdown menu">
+        <p className="type-meta text-ink-soft">
+          The open menu is under Colour roles.
+        </p>
+      </Specimen>
+
+      <Specimen name="command" title="Command">
+        <Command className="border">
+          <CommandInput placeholder="Search feeds" />
+          <CommandList>
+            <CommandEmpty>No results.</CommandEmpty>
+            <CommandGroup heading="Feeds">
+              <CommandItem>
+                Example Feed <CommandShortcut>⌘1</CommandShortcut>
+              </CommandItem>
+              <CommandItem>Another Feed</CommandItem>
+              <CommandItem disabled>Disabled feed</CommandItem>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </Specimen>
+
+      <Specimen name="dialog" title="Dialog">
+        <Row>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary">Open dialog</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Delete this feed?</DialogTitle>
+                <DialogDescription>
+                  Its articles stay until you clear them.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="ghost">Cancel</Button>
+                <Button variant="destructive">Delete</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </Row>
+      </Specimen>
+
+      <Specimen name="drawer" title="Drawer">
+        <Row>
+          <Drawer>
+            <DrawerTrigger asChild>
+              <Button variant="secondary">Open drawer</Button>
+            </DrawerTrigger>
+            <DrawerContent>
+              <DrawerHeader>
+                <DrawerTitle>Filter articles</DrawerTitle>
+                <DrawerDescription>Pick what to show.</DrawerDescription>
+              </DrawerHeader>
+              <DrawerFooter>
+                <Button>Apply</Button>
+              </DrawerFooter>
+            </DrawerContent>
+          </Drawer>
+        </Row>
+      </Specimen>
+
+      <Specimen name="toast" title="Toast">
+        <ToastButtons />
+      </Specimen>
+
+      <Specimen name="empty" title="Empty state">
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <InboxIcon />
+            </EmptyMedia>
+            <EmptyTitle>Nothing to read</EmptyTitle>
+            <EmptyDescription>New articles show up here.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button>Add a feed</Button>
+          </EmptyContent>
+        </Empty>
+      </Specimen>
+
+      <Specimen name="skeleton" title="Skeleton">
+        <div className="gap-space-xs flex flex-col">
+          <Skeleton className="h-space-md w-full" />
+          <Skeleton className="h-space-md w-full" />
+        </div>
+      </Specimen>
+
+      <Specimen name="separator" title="Separator">
+        <Separator />
+        <div className="gap-space-sm h-space-xl flex items-center">
+          <span className="type-meta">Left</span>
+          <Separator orientation="vertical" />
+          <span className="type-meta">Right</span>
+        </div>
+      </Specimen>
+
+      <Specimen name="collapsible" title="Collapsible">
+        <Collapsible>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost">Show more</Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="type-body">
+            The hidden part.
+          </CollapsibleContent>
+        </Collapsible>
+        <Collapsible defaultOpen>
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost">Open by default</Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent className="type-body">
+            Already showing.
+          </CollapsibleContent>
+        </Collapsible>
+      </Specimen>
     </main>
   );
 }
