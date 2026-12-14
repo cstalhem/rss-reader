@@ -4,7 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import SpecimenPage from "@/app/dev/specimen/page";
 
-// cmdk measures its list with these; jsdom has neither.
+// cmdk measures its list with a ResizeObserver, which jsdom lacks.
 beforeAll(() => {
   vi.stubGlobal(
     "ResizeObserver",
@@ -14,7 +14,6 @@ beforeAll(() => {
       disconnect() {}
     },
   );
-  Element.prototype.scrollIntoView = () => {};
 });
 
 afterEach(() => {
@@ -244,7 +243,24 @@ describe("specimen page", () => {
     expect(attrs(section("separator"), "data-orientation")).toEqual(
       expect.arrayContaining(["horizontal", "vertical"]),
     );
-    expect(attrs(section("empty"), "data-variant")).toContain("icon");
+    expect(attrs(section("field"), "data-orientation")).toEqual(
+      expect.arrayContaining(["vertical", "horizontal", "responsive"]),
+    );
+    expect(attrs(section("empty"), "data-variant")).toEqual(
+      expect.arrayContaining(["default", "icon"]),
+    );
+    for (const kind of [
+      "Plain",
+      "Success",
+      "Warning",
+      "Info",
+      "Error",
+      "Loading",
+    ]) {
+      expect(
+        within(section("toast")).getByRole("button", { name: kind }),
+      ).toBeInTheDocument();
+    }
   });
 
   it("returns not found in a production build", () => {

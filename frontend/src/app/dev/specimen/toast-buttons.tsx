@@ -30,6 +30,12 @@ export function ToastButtons() {
       >
         Error
       </Button>
+      <Button
+        variant="secondary"
+        onClick={() => toast.loading("Fetching feeds")}
+      >
+        Loading
+      </Button>
     </div>
   );
 }

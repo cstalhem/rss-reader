@@ -47,6 +47,7 @@ import {
   Field,
   FieldDescription,
   FieldError,
+  FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -307,6 +308,16 @@ export default function SpecimenPage() {
           <FieldLabel htmlFor="specimen-off">Disabled field</FieldLabel>
           <Input id="specimen-off" disabled />
         </Field>
+        <Field orientation="horizontal">
+          <FieldLabel htmlFor="specimen-wide">Horizontal field</FieldLabel>
+          <Input id="specimen-wide" />
+        </Field>
+        <FieldGroup>
+          <Field orientation="responsive">
+            <FieldLabel htmlFor="specimen-resp">Responsive field</FieldLabel>
+            <Input id="specimen-resp" />
+          </Field>
+        </FieldGroup>
       </Specimen>
 
       <Specimen name="switch" title="Switch">
@@ -440,6 +451,14 @@ export default function SpecimenPage() {
       </Specimen>
 
       <Specimen name="empty" title="Empty state">
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia>
+              <InboxIcon />
+            </EmptyMedia>
+            <EmptyTitle>Plain media</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
         <Empty className="border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
