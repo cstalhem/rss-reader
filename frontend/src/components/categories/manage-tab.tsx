@@ -40,7 +40,7 @@ function CategoryRow({
   onRemoveFromGroup?: () => void;
 }) {
   return (
-    <div className="gap-space-xs py-space-xs md:gap-space-sm flex flex-col md:flex-row md:items-center">
+    <div className="gap-space-sm py-space-xs flex flex-col md:flex-row md:items-center">
       <div className="gap-space-xs flex min-w-0 flex-1 items-center">
         <Checkbox
           checked={selected}

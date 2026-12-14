@@ -156,7 +156,7 @@ function TriageRow({
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="text-ink-soft hover:text-ink type-meta mt-space-xs gap-space-2xs flex items-center"
+                className="text-ink-soft hover:text-ink type-meta mt-space-sm gap-space-2xs flex items-center"
               >
                 <ChevronRight
                   className={cn(

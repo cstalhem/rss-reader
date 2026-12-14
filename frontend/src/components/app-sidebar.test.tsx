@@ -137,6 +137,18 @@ describe("AppSidebar", () => {
     );
   });
 
+  it("keeps the footer's Settings and Theme buttons 12 px apart so their 44 px hit areas do not overlap", async () => {
+    renderSidebar();
+
+    const settings = await screen.findByRole("link", { name: "Settings" });
+    const theme = screen.getByRole("button", { name: "Theme" });
+    const footer = settings.closest('[data-slot="sidebar-footer"]');
+    expect(footer).not.toBeNull();
+    expect(footer).toContainElement(theme);
+    // gap-space-sm is 0.75rem = 12 px; 2 × 6 px of hit area overhang fits exactly.
+    expect(footer).toHaveClass("gap-space-sm");
+  });
+
   it("defaults to All articles selected", async () => {
     renderSidebar();
 

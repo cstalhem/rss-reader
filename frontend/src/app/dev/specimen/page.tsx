@@ -123,7 +123,7 @@ function Specimen({
 
 function Row({ children }: { children: React.ReactNode }) {
   return (
-    <div className="gap-space-xs flex flex-wrap items-center">{children}</div>
+    <div className="gap-space-sm flex flex-wrap items-center">{children}</div>
   );
 }
 
