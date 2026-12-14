@@ -35,7 +35,14 @@ describe("Switch", () => {
       "data-[state=checked]:bg-accent-strong",
     );
     expect(classes(thumb as HTMLElement)).toContain("duration-settle");
-    expect(thumb.querySelector("svg")).not.toBeNull();
+    const tick = thumb.querySelector("svg")!;
+    expect((tick.getAttribute("class") ?? "").split(/\s+/)).toContain("hidden");
+    expect((tick.getAttribute("class") ?? "").split(/\s+/)).toContain(
+      "group-data-[state=checked]/switch:block",
+    );
+    expect(classes(thumb as HTMLElement)).toContain(
+      "group-data-[size=default]/switch:data-[state=checked]:translate-x-[18px]",
+    );
   });
 });
 
