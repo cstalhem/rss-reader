@@ -19,7 +19,7 @@ The tokens are in `frontend/src/app/globals.css`, and `/dev/specimen` (dev serve
 | `ink-soft` | Secondary text |
 | `rule` | Borders and dividers (the default border colour) |
 | `accent` | What can be pressed (links, text buttons) and where focus is |
-| `accent-strong` | Brand orange, a fill only (the light theme's `checked`, a tinted selected field). No text sits on it |
+| `accent-strong` | Brand orange, used as a fill (the light theme's `checked`, a tinted selected field), not as a text colour |
 | `checked` | Fill of a switch or checkbox that is on: `accent-strong` in the light theme, `ink` in the dark |
 | `note` | Editorial labels |
 | `highlight` | Selected text |
@@ -57,7 +57,7 @@ Labels are sentence case in `type-control` at weight 500. A red Cancel is wrong:
 
 **Fields**: input, textarea and select trigger are a strip of `tint` at half strength with an `ink-soft` line under it, at least 44 px tall, with `type-control` text at every width. An invalid field turns the line `danger`; there is no ring.
 
-**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or ring classes. Rows of menus, search lists and open selects keep `outline-hidden` and show the `tint` highlight instead.
+**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or focus-ring classes. Rows of menus, search lists and open selects keep `outline-hidden` and show the `tint` highlight instead.
 
 ## Typefaces
 
@@ -111,7 +111,7 @@ Put `article-container` on the reader's content wrapper. It applies the roles to
 1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `ink` (the default button) or `checked` (a switch or checkbox); `destructive` → `danger`.
 2. Replace `rounded-*` steps with `rounded-corner` (or `rounded-full`) and delete `shadow-*`.
 3. Replace `font-sans`/`serif`/`mono` with a typeface name.
-4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin or gap (`p-4`, `gap-1.5`; `0`, `px` and `auto` pass), and on a size in brackets. It does not fail on raw colours such as `text-zinc-500` or `bg-[#...]`, and not on widths and heights, which wait for the Composition layer.
+4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin, gap or space (`p-4`, `gap-1.5`, `space-y-2`; `0`, `px` and `auto` pass), and on a size in brackets. It does not fail on raw colours such as `text-zinc-500` or `bg-[#...]`, and not on widths and heights, which wait for the Composition layer.
 5. Search the component for `accent`: lint lets it through because it is a project colour role, but in shadcn it meant a hover background and here it means the orange accent. Hover and selected backgrounds are `tint`.
 
 ## Anti-patterns
