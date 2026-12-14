@@ -6,6 +6,9 @@ import { Checkbox as CheckboxPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+const HIT_AREA =
+  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
+
 function Checkbox({
   className,
   ...props
@@ -14,7 +17,8 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer border-rule aria-invalid:border-danger data-[state=checked]:border-accent data-[state=checked]:bg-accent-strong data-[state=checked]:text-paper dark:bg-rule/30 dark:data-[state=checked]:bg-accent-strong rounded-corner size-4 shrink-0 border transition-shadow disabled:cursor-not-allowed disabled:opacity-50",
+        HIT_AREA,
+        "peer border-ink-soft aria-invalid:border-danger data-[state=checked]:border-checked data-[state=checked]:bg-checked data-[state=checked]:text-paper rounded-corner duration-quick size-4 shrink-0 border transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}

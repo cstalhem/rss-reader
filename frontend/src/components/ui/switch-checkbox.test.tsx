@@ -1,0 +1,56 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
+
+function classes(el: HTMLElement) {
+  return el.className.split(/\s+/);
+}
+
+function expectHitArea(c: string[]) {
+  expect(c).toContain("relative");
+  expect(c).toContain("after:absolute");
+  expect(c).toContain("after:min-h-11");
+  expect(c).toContain("after:min-w-11");
+}
+
+describe("Switch", () => {
+  it("renders a square slot with an ink-soft edge and a square block, hit in a 44 px area", () => {
+    render(<Switch aria-label="Mute" />);
+    const root = screen.getByRole("switch", { name: "Mute" });
+    const c = classes(root);
+    expect(c).toContain("border-ink-soft");
+    expect(c).not.toContain("rounded-full");
+    expectHitArea(c);
+    const thumb = root.querySelector("[data-slot=switch-thumb]")!;
+    expect(classes(thumb as HTMLElement)).not.toContain("rounded-full");
+  });
+
+  it("on: block slides over settle, shows a tick, fill is the checked colour", () => {
+    render(<Switch aria-label="Mute" defaultChecked />);
+    const root = screen.getByRole("switch", { name: "Mute" });
+    const thumb = root.querySelector("[data-slot=switch-thumb]")!;
+    expect(classes(root)).toContain("data-[state=checked]:bg-checked");
+    expect(classes(root)).not.toContain(
+      "data-[state=checked]:bg-accent-strong",
+    );
+    expect(classes(thumb as HTMLElement)).toContain("duration-settle");
+    expect(thumb.querySelector("svg")).not.toBeNull();
+  });
+});
+
+describe("Checkbox", () => {
+  it("checked: fill is the checked colour and it shows a tick", () => {
+    render(<Checkbox aria-label="Pick" defaultChecked />);
+    const root = screen.getByRole("checkbox", { name: "Pick" });
+    const c = classes(root);
+    expect(c).toContain("data-[state=checked]:bg-checked");
+    expect(c).not.toContain("data-[state=checked]:bg-accent-strong");
+    expect(root.querySelector("svg")).not.toBeNull();
+  });
+
+  it("renders hit in a 44 px area", () => {
+    render(<Checkbox aria-label="Pick" />);
+    expectHitArea(classes(screen.getByRole("checkbox", { name: "Pick" })));
+  });
+});

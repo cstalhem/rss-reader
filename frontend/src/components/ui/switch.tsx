@@ -1,9 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { CheckIcon } from "lucide-react";
 import { Switch as SwitchPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+
+const HIT_AREA =
+  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
 
 function Switch({
   className,
@@ -17,7 +21,8 @@ function Switch({
       data-slot="switch"
       data-size={size}
       className={cn(
-        "peer group/switch data-[state=checked]:bg-accent-strong data-[state=unchecked]:bg-rule dark:data-[state=unchecked]:bg-rule/80 inline-flex shrink-0 items-center rounded-full border border-transparent transition-all disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[1.15rem] data-[size=default]:w-8 data-[size=sm]:h-3.5 data-[size=sm]:w-6",
+        HIT_AREA,
+        "peer group/switch rounded-corner border-ink-soft duration-quick data-[state=checked]:border-checked data-[state=checked]:bg-checked inline-flex shrink-0 items-center border bg-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-6 data-[size=default]:w-10 data-[size=sm]:h-4 data-[size=sm]:w-7",
         className,
       )}
       {...props}
@@ -25,9 +30,11 @@ function Switch({
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          "bg-paper dark:data-[state=checked]:bg-paper dark:data-[state=unchecked]:bg-ink pointer-events-none block rounded-full ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-[state=checked]:translate-x-[calc(100%-2px)] data-[state=unchecked]:translate-x-0",
+          "rounded-corner bg-ink-soft text-checked duration-settle ease-standard data-[state=checked]:bg-paper pointer-events-none grid place-content-center transition-transform group-data-[size=default]/switch:size-5 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-[state=checked]:translate-x-[18px] group-data-[size=sm]/switch:data-[state=checked]:translate-x-3.5 data-[state=unchecked]:translate-x-0",
         )}
-      />
+      >
+        <CheckIcon className="hidden size-3 group-data-[size=sm]/switch:size-2.5 group-data-[state=checked]/switch:block" />
+      </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
   );
 }
