@@ -109,8 +109,8 @@ export function ArticleReader({
                 {/* Desktop close affordance — sits in the overline; mobile uses
                     the fixed bottom button below. */}
                 <Button
-                  variant="outline"
-                  size="icon-lg"
+                  variant="secondary"
+                  size="icon"
                   className="ml-auto hidden rounded-full md:flex"
                   type="button"
                   onClick={onClose}

@@ -4,34 +4,27 @@ import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+const HIT_AREA =
+  "relative after:absolute after:top-1/2 after:left-1/2 after:size-full after:min-h-11 after:min-w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']";
+
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-corner border border-transparent bg-clip-padding type-control font-medium whitespace-nowrap transition-all select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger dark:aria-invalid:border-danger/50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-corner border border-transparent bg-clip-padding type-control font-medium whitespace-nowrap transition-colors duration-quick select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-accent-strong text-paper hover:bg-accent-strong/80",
-        outline:
-          "border-rule bg-paper hover:bg-tint hover:text-ink aria-expanded:bg-tint aria-expanded:text-ink dark:border-rule dark:bg-rule/30 dark:hover:bg-rule/50",
+        default: "bg-ink text-paper hover:bg-ink/85",
         secondary:
-          "bg-tint text-ink hover:bg-[color-mix(in_oklch,var(--tint),var(--ink)_5%)] aria-expanded:bg-tint aria-expanded:text-ink",
-        ghost:
-          "hover:bg-tint hover:text-ink aria-expanded:bg-tint aria-expanded:text-ink dark:hover:bg-tint/50",
+          "border-ink bg-transparent text-ink hover:bg-tint aria-expanded:bg-tint dark:border-ink-soft dark:bg-raised dark:hover:bg-tint",
+        ghost: "text-ink hover:bg-tint aria-expanded:bg-tint",
         destructive:
-          "bg-danger/10 text-danger hover:bg-danger/20 dark:bg-danger/20 dark:hover:bg-danger/30",
-        link: "text-accent underline-offset-4 hover:underline",
+          "border-danger bg-transparent text-danger hover:bg-danger-wash",
       },
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-corner px-2 type-meta in-data-[slot=button-group]:rounded-corner has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-corner px-2.5 type-control in-data-[slot=button-group]:rounded-corner has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-corner in-data-[slot=button-group]:rounded-corner [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-corner in-data-[slot=button-group]:rounded-corner",
-        "icon-lg": "size-9",
+          "h-11 gap-space-xs px-space-md has-data-[icon=inline-end]:pr-space-sm has-data-[icon=inline-start]:pl-space-sm",
+        sm: `${HIT_AREA} h-8 gap-space-2xs px-space-sm has-data-[icon=inline-end]:pr-space-xs has-data-[icon=inline-start]:pl-space-xs [&_svg:not([class*='size-'])]:size-3.5`,
+        icon: "size-11",
+        "icon-sm": `${HIT_AREA} h-8 w-8`,
       },
     },
     defaultVariants: {

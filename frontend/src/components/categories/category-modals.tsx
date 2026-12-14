@@ -111,15 +111,13 @@ export function RenameModal({
       <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
         <Button
           type="button"
-          variant="outline"
-          className="h-11 sm:h-9"
+          variant="secondary"
           onClick={() => onOpenChange(false)}
         >
           Cancel
         </Button>
         <Button
           type="submit"
-          className="h-11 sm:h-9"
           disabled={
             updateCategory.isPending ||
             collision !== null ||
@@ -201,15 +199,13 @@ export function MergeModal({
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button
             type="button"
-            variant="outline"
-            className="h-11 sm:h-9"
+            variant="secondary"
             onClick={() => setTarget(null)}
           >
             Back
           </Button>
           <Button
             type="button"
-            className="h-11 sm:h-9"
             disabled={mergeCategories.isPending}
             onClick={handleConfirm}
           >

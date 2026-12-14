@@ -60,18 +60,12 @@ function FormFooter({
 }) {
   return (
     <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-      <Button
-        type="button"
-        variant="outline"
-        className="h-11 sm:h-9"
-        onClick={onCancel}
-      >
+      <Button type="button" variant="secondary" onClick={onCancel}>
         Cancel
       </Button>
       <Button
         type="submit"
         variant={destructive ? "destructive" : "default"}
-        className="h-11 sm:h-9"
         disabled={isPending}
       >
         {submitLabel}
@@ -185,9 +179,9 @@ function EditFeedForm({
         <Input
           id="edit-feed-title"
           required
-          className="h-11 sm:h-9"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
+          className="h-11 sm:h-9"
         />
       </Field>
       <Field>
@@ -279,9 +273,9 @@ function FolderNameForm({
         <Input
           id="folder-name"
           required
-          className="h-11 sm:h-9"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          className="h-11 sm:h-9"
           autoFocus
         />
       </Field>
@@ -359,7 +353,7 @@ function DeleteFolderConfirm({
           <>
             <Button
               type="button"
-              className="h-11 justify-start sm:h-9"
+              className="justify-start"
               disabled={deleteFolder.isPending}
               onClick={() => confirm(false)}
             >
@@ -368,7 +362,7 @@ function DeleteFolderConfirm({
             <Button
               type="button"
               variant="destructive"
-              className="h-11 justify-start sm:h-9"
+              className="justify-start"
               disabled={deleteFolder.isPending}
               onClick={() => confirm(true)}
             >
@@ -379,19 +373,13 @@ function DeleteFolderConfirm({
           <Button
             type="button"
             variant="destructive"
-            className="h-11 sm:h-9"
             disabled={deleteFolder.isPending}
             onClick={() => confirm(false)}
           >
             Delete folder
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 sm:h-9"
-          onClick={onClose}
-        >
+        <Button type="button" variant="secondary" onClick={onClose}>
           Cancel
         </Button>
       </div>

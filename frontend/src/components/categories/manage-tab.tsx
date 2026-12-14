@@ -55,7 +55,7 @@ function CategoryRow({
         </span>
         {onRemoveFromGroup && (
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="ghost"
             aria-label={`Remove ${category.display_name} from group`}
             onClick={onRemoveFromGroup}
@@ -213,7 +213,7 @@ export function ManageTab() {
         </div>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={autoGroupSuggest.isPending}
           onClick={startAutoGroup}
         >
@@ -263,7 +263,7 @@ export function ManageTab() {
         )}
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={
             selected.size === 0 ||
             !selectionAllUngrouped ||
@@ -310,7 +310,7 @@ export function ManageTab() {
                   </span>
                 </div>
                 <Button
-                  size="xs"
+                  size="sm"
                   variant="ghost"
                   className="text-ink-soft shrink-0"
                   disabled={groupCategories.isPending}

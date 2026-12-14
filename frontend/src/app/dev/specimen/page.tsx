@@ -95,14 +95,12 @@ const STATUSES = [
 
 const BUTTON_VARIANTS = [
   "default",
-  "outline",
   "secondary",
   "ghost",
   "destructive",
-  "link",
 ] as const;
-const BUTTON_SIZES = ["default", "xs", "sm", "lg"] as const;
-const ICON_SIZES = ["icon", "icon-xs", "icon-sm", "icon-lg"] as const;
+const BUTTON_SIZES = ["default", "sm"] as const;
+const ICON_SIZES = ["icon", "icon-sm"] as const;
 const BADGE_VARIANTS = [
   "default",
   "secondary",
