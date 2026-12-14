@@ -235,7 +235,7 @@ export function ManageTab() {
           to the top of the scroll area at all breakpoints (the category list
           can be long enough to scroll past it on desktop too), with an opaque
           background so rows scroll underneath it. */}
-      <div className="bg-paper border-rule rounded-corner gap-space-xs px-space-sm py-space-xs sticky top-0 z-10 flex flex-wrap items-center border">
+      <div className="bg-paper border-rule rounded-corner gap-space-sm px-space-sm py-space-xs sticky top-0 z-10 flex flex-wrap items-center border">
         <span className="text-ink-soft type-meta tabular-nums">
           {selected.size > 0
             ? `${selected.size} selected`

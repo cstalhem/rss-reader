@@ -188,9 +188,13 @@ export default function SpecimenPage() {
         >
           Focus ring
         </p>
-        <p className="type-control bg-accent-strong rounded-corner text-paper px-space-sm py-space-xs self-start">
-          Primary fill
-        </p>
+        <div className="gap-space-xs flex items-center self-start">
+          <span
+            aria-hidden
+            className="bg-accent-strong rounded-corner size-space-xl"
+          />
+          <p className="type-control">Primary fill</p>
+        </div>
         <p className="type-meta text-ink-soft">
           Ink, soft ink, rules and the paper and raised surfaces appear
           throughout the page.
