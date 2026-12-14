@@ -125,7 +125,7 @@ export function ArticleReader({
                 {article.feed_title} · {formatAge(article.published_at)}
               </p>
 
-              <div className="mt-space-md space-y-4">
+              <div className="mt-space-md space-y-space-md">
                 <div className="gap-space-sm flex items-center">
                   <ReaderScores
                     relevance={article.composite_score}
@@ -158,7 +158,7 @@ export function ArticleReader({
                 </a>
               </p>
             ) : detailQuery.isPending ? (
-              <div className="mt-space-xl space-y-3">
+              <div className="mt-space-xl space-y-space-sm">
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-[92%]" />
                 <Skeleton className="h-4 w-full" />

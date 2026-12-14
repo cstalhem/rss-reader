@@ -95,9 +95,9 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
   if (isPending) {
     return (
       <div className="h-full overflow-y-auto">
-        <div className="p-space-md space-y-6">
+        <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
-            <div key={i} className="space-y-2">
+            <div key={i} className="space-y-space-xs">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-5 w-[85%]" />
             </div>

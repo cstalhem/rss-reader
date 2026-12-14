@@ -170,6 +170,8 @@ describe("raw spacing lint", () => {
     "Zgap-[0.5rem]",
     "md:Zp-6",
     "Zps-4",
+    "Zspace-y-2",
+    "Zspace-x-[10px]",
   ])("flags %s outside components/ui", async (c) => {
     expect(await lint(withClass(c))).toHaveLength(1);
   });
@@ -196,7 +198,6 @@ describe("raw spacing lint", () => {
     "Zw-[10px]",
     "Zh-[calc(100%-2rem)]",
     "Ztop-2",
-    "Zspace-y-2",
     "Zp-px",
   ])("passes %s", async (c) => {
     expect(await lint(withClass(c))).toHaveLength(0);
