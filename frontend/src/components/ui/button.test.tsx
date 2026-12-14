@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithProviders } from "@/test/utils";
 import { describe, expect, it } from "vitest";
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +19,7 @@ function sourceFiles(dir: string): string[] {
 
 describe("Button", () => {
   it("default: ink fill, paper label in the control role at weight 500, 44 px tall", () => {
-    render(<Button>Save</Button>);
+    renderWithProviders(<Button>Save</Button>);
     const c = classes("Save");
     expect(c).toContain("bg-ink");
     expect(c).toContain("text-paper");
@@ -29,7 +30,7 @@ describe("Button", () => {
   });
 
   it("secondary: no fill and an ink outline in light; raised fill and ink-soft outline in dark", () => {
-    render(<Button variant="secondary">Edit</Button>);
+    renderWithProviders(<Button variant="secondary">Edit</Button>);
     const c = classes("Edit");
     expect(c).toContain("bg-transparent");
     expect(c).toContain("border-ink");
@@ -38,7 +39,7 @@ describe("Button", () => {
   });
 
   it("ghost: hover background is tint", () => {
-    render(<Button variant="ghost">Cancel</Button>);
+    renderWithProviders(<Button variant="ghost">Cancel</Button>);
     const c = classes("Cancel");
     expect(c).toContain("hover:bg-tint");
     // no theme-specific hover background that would replace tint
@@ -46,7 +47,7 @@ describe("Button", () => {
   });
 
   it("destructive: label and outline are danger", () => {
-    render(<Button variant="destructive">Delete</Button>);
+    renderWithProviders(<Button variant="destructive">Delete</Button>);
     const c = classes("Delete");
     expect(c).toContain("text-danger");
     expect(c).toContain("border-danger");
@@ -58,7 +59,7 @@ describe("Button", () => {
   ] as const)(
     "%s: 32 px tall with a 44 px hit area centred on it",
     (size, name) => {
-      render(
+      renderWithProviders(
         <Button size={size} aria-label={name}>
           {size === "sm" ? name : "+"}
         </Button>,
@@ -73,7 +74,7 @@ describe("Button", () => {
   );
 
   it("icon is 44 px square", () => {
-    render(<Button size="icon" aria-label="Add" />);
+    renderWithProviders(<Button size="icon" aria-label="Add" />);
     expect(classes("Add")).toContain("size-11");
   });
 

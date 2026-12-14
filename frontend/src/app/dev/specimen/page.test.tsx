@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import { renderWithProviders } from "@/test/utils";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import SpecimenPage from "@/app/dev/specimen/page";
 
@@ -63,7 +64,7 @@ function section(name: string) {
 
 describe("specimen page", () => {
   it("shows every colour role in use on the dev server", () => {
-    render(<SpecimenPage />);
+    renderWithProviders(<SpecimenPage />);
 
     // An open menu (in the dropdown menu section): the raised surface with a
     // hovered row on the tint.
@@ -131,7 +132,7 @@ describe("specimen page", () => {
   });
 
   it("shows one sample of each of the 11 text roles", () => {
-    render(<SpecimenPage />);
+    renderWithProviders(<SpecimenPage />);
     const section = document.querySelector("[data-section=text-roles]")!;
     for (const role of TEXT_ROLES) {
       const samples = section.querySelectorAll(`p.type-${role}`);
@@ -140,14 +141,14 @@ describe("specimen page", () => {
   });
 
   it("shows a section for each primitive", () => {
-    render(<SpecimenPage />);
+    renderWithProviders(<SpecimenPage />);
     for (const name of PRIMITIVES) {
       expect(section(name), name).toBeInTheDocument();
     }
   });
 
   it("shows each variant, size and state of a primitive", () => {
-    render(<SpecimenPage />);
+    renderWithProviders(<SpecimenPage />);
     const attrs = (el: HTMLElement, attr: string) =>
       [...el.querySelectorAll(`[${attr}]`)].map((n) => n.getAttribute(attr));
 
@@ -237,7 +238,7 @@ describe("specimen page", () => {
 
   it("returns not found in a production build", () => {
     vi.stubEnv("NODE_ENV", "production");
-    expect(() => render(<SpecimenPage />)).toThrow(
+    expect(() => renderWithProviders(<SpecimenPage />)).toThrow(
       /NEXT_HTTP_ERROR_FALLBACK;404/,
     );
   });
