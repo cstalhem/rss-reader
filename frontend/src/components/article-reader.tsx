@@ -88,14 +88,14 @@ export function ArticleReader({
   }, [articleId, wasUnreadAtOpen, contentLoaded, resolvedDwellMs, markMutate]);
 
   return (
-    <div className="bg-paper animate-in fade-in md:slide-in-from-right fixed inset-0 z-40 flex flex-col duration-200 md:static md:z-auto md:min-w-0 md:flex-1">
+    <div className="bg-paper animate-in fade-in md:slide-in-from-right duration-settle fixed inset-0 z-40 flex flex-col md:static md:z-auto md:min-w-0 md:flex-1">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="px-5 pt-10 pb-24">
+        <div className="px-space-md pt-space-xl pb-space-3xl">
           <div className="mx-auto max-w-[68ch]">
             <div>
               {/* Overline: live read status + category chips, above the headline */}
-              <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                <span className="text-ink-soft mr-1 flex items-center gap-1.5 text-xs">
+              <div className="mb-space-sm gap-space-2xs flex flex-wrap items-center">
+                <span className="text-ink-soft type-meta mr-space-2xs gap-space-2xs flex items-center">
                   <ReadDot read={isRead} />
                   {isRead ? "Read" : "Unread"}
                 </span>
@@ -109,8 +109,8 @@ export function ArticleReader({
                 {/* Desktop close affordance — sits in the overline; mobile uses
                     the fixed bottom button below. */}
                 <Button
-                  variant="outline"
-                  size="icon-lg"
+                  variant="secondary"
+                  size="icon"
                   className="ml-auto hidden rounded-full md:flex"
                   type="button"
                   onClick={onClose}
@@ -120,15 +120,13 @@ export function ArticleReader({
                 </Button>
               </div>
 
-              <h1 className="font-display text-3xl leading-tight font-bold">
-                {article.title}
-              </h1>
-              <p className="text-ink-soft mt-2 text-sm">
+              <h1 className="type-heading leading-tight">{article.title}</h1>
+              <p className="text-ink-soft type-meta mt-space-xs">
                 {article.feed_title} · {formatAge(article.published_at)}
               </p>
 
-              <div className="mt-5 space-y-4">
-                <div className="flex items-center gap-3">
+              <div className="mt-space-md space-y-space-md">
+                <div className="gap-space-sm flex items-center">
                   <ReaderScores
                     relevance={article.composite_score}
                     quality={article.quality_score}
@@ -140,7 +138,7 @@ export function ArticleReader({
                   />
                 </div>
                 {article.score_reasoning !== null && (
-                  <blockquote className="text-ink-soft font-text border-l-2 pl-3 text-sm italic">
+                  <blockquote className="text-ink-soft type-meta pl-space-sm border-l-2 italic">
                     {article.score_reasoning}
                   </blockquote>
                 )}
@@ -148,7 +146,7 @@ export function ArticleReader({
             </div>
 
             {detailQuery.isError ? (
-              <p className="text-ink-soft mt-8 text-sm">
+              <p className="text-ink-soft type-meta mt-space-xl">
                 Couldn&apos;t load this article.{" "}
                 <a
                   href={article.url}
@@ -160,18 +158,18 @@ export function ArticleReader({
                 </a>
               </p>
             ) : detailQuery.isPending ? (
-              <div className="mt-8 space-y-3">
+              <div className="mt-space-xl space-y-space-sm">
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-[92%]" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-[85%]" />
                 <Skeleton className="h-4 w-[70%]" />
-                <Skeleton className="mt-6 h-4 w-full" />
+                <Skeleton className="mt-space-lg h-4 w-full" />
                 <Skeleton className="h-4 w-[88%]" />
                 <Skeleton className="h-4 w-[60%]" />
               </div>
             ) : bodyHtml === null ? (
-              <p className="text-ink-soft mt-8 text-sm">
+              <p className="text-ink-soft type-meta mt-space-xl">
                 This article has no content.{" "}
                 <a
                   href={article.url}
@@ -184,7 +182,7 @@ export function ArticleReader({
               </p>
             ) : (
               <div
-                className="article-container mt-6"
+                className="article-container mt-space-lg"
                 dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
             )}

@@ -23,7 +23,7 @@ export function WeightIndicator({ weight }: { weight: CategoryWeight }) {
     <Badge
       variant="secondary"
       className={cn(
-        "rounded-corner px-1.5 text-[11px] font-normal",
+        "rounded-corner type-meta px-space-2xs",
         WEIGHT_TONE[weight],
       )}
     >
@@ -74,13 +74,9 @@ export function WeightControl({
             disabled={disabled}
             onClick={() => onChange(weight)}
             className={cn(
-              "border-rule inline-flex min-w-0 items-center justify-center gap-1 border-r px-2 py-1.5 text-xs whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-50",
+              "border-rule type-meta gap-space-2xs px-space-xs py-space-2xs inline-flex min-w-0 items-center justify-center border-r whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-50",
               fullWidth && "flex-1 md:flex-none",
-              active
-                ? weight === "block"
-                  ? "bg-danger text-paper"
-                  : "bg-accent-strong text-paper"
-                : "text-ink-soft hover:bg-tint",
+              active ? "bg-ink text-paper" : "text-ink-soft hover:bg-tint",
             )}
           >
             <Icon className="size-3.5 shrink-0" />

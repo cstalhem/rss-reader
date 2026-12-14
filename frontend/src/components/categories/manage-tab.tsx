@@ -40,22 +40,22 @@ function CategoryRow({
   onRemoveFromGroup?: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-2 py-2.5 md:flex-row md:items-center md:gap-3">
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+    <div className="gap-space-sm py-space-xs flex flex-col md:flex-row md:items-center">
+      <div className="gap-space-xs flex min-w-0 flex-1 items-center">
         <Checkbox
           checked={selected}
           onCheckedChange={onToggle}
           aria-label={`Select ${category.display_name}`}
         />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+        <span className="type-meta min-w-0 flex-1 truncate">
           {category.display_name}
         </span>
-        <span className="text-ink-soft text-xs tabular-nums">
+        <span className="text-ink-soft type-meta tabular-nums">
           {category.article_count} articles
         </span>
         {onRemoveFromGroup && (
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="ghost"
             aria-label={`Remove ${category.display_name} from group`}
             onClick={onRemoveFromGroup}
@@ -201,11 +201,11 @@ export function ManageTab() {
   const parents = shelves.map((shelf) => shelf.parent);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-base font-semibold">Manage categories</h3>
-          <p className="text-ink-soft text-sm">
+    <div className="gap-space-md flex flex-col">
+      <div className="gap-space-sm flex flex-wrap items-start justify-between">
+        <div className="gap-space-2xs flex flex-col">
+          <h3 className="type-control">Manage categories</h3>
+          <p className="text-ink-soft type-meta">
             Set each category&apos;s weight and organize them into groups.
             Weight is an ordinal scale: Block &lt; Reduce &lt; Normal &lt; Boost
             &lt; Max.
@@ -213,7 +213,7 @@ export function ManageTab() {
         </div>
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={autoGroupSuggest.isPending}
           onClick={startAutoGroup}
         >
@@ -221,8 +221,8 @@ export function ManageTab() {
         </Button>
       </div>
 
-      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner flex items-start gap-2 border px-3 py-2 text-xs">
-        <Info className="mt-0.5 size-3.5 shrink-0" />
+      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner type-meta gap-space-xs px-space-sm py-space-xs flex items-start border">
+        <Info className="mt-space-2xs size-3.5 shrink-0" />
         <span>
           Groups are for display only. They organize this list into shelves and{" "}
           <span className="font-medium">never affect weights or filtering</span>
@@ -235,8 +235,8 @@ export function ManageTab() {
           to the top of the scroll area at all breakpoints (the category list
           can be long enough to scroll past it on desktop too), with an opaque
           background so rows scroll underneath it. */}
-      <div className="bg-paper border-rule rounded-corner sticky top-0 z-10 flex flex-wrap items-center gap-2 border px-3 py-2">
-        <span className="text-ink-soft text-sm tabular-nums">
+      <div className="bg-paper border-rule rounded-corner gap-space-sm px-space-sm py-space-xs sticky top-0 z-10 flex flex-wrap items-center border">
+        <span className="text-ink-soft type-meta tabular-nums">
           {selected.size > 0
             ? `${selected.size} selected`
             : "Select categories to edit"}
@@ -254,7 +254,7 @@ export function ManageTab() {
                 type="button"
                 disabled={bulkUpdate.isPending}
                 onClick={() => applyBatchWeight(weight)}
-                className="border-rule text-ink-soft hover:bg-tint border-r px-2 py-1 text-xs transition-colors last:border-r-0 disabled:opacity-50"
+                className="border-rule text-ink-soft hover:bg-tint type-meta px-space-xs py-space-2xs border-r transition-colors last:border-r-0 disabled:opacity-50"
               >
                 {CATEGORY_WEIGHT_LABEL[weight]}
               </button>
@@ -263,7 +263,7 @@ export function ManageTab() {
         )}
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           disabled={
             selected.size === 0 ||
             !selectionAllUngrouped ||
@@ -291,26 +291,26 @@ export function ManageTab() {
       </div>
 
       {isLoading ? (
-        <p className="text-ink-soft text-sm">Loading…</p>
+        <p className="text-ink-soft type-meta">Loading…</p>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="gap-space-md flex flex-col">
           {shelves.map((shelf) => (
             <section
               key={shelf.parent.id}
               className="border-rule rounded-corner overflow-hidden border"
             >
-              <header className="bg-tint border-rule/60 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
-                <div className="flex min-w-0 items-center gap-2">
+              <header className="bg-tint border-rule/60 gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
+                <div className="gap-space-xs flex min-w-0 items-center">
                   <Folder className="text-ink-soft size-4 shrink-0" />
-                  <h4 className="truncate text-sm font-semibold">
+                  <h4 className="type-meta truncate">
                     {shelf.parent.display_name}
                   </h4>
-                  <span className="text-ink-soft text-xs tabular-nums">
+                  <span className="text-ink-soft type-meta tabular-nums">
                     {shelf.children.length}
                   </span>
                 </div>
                 <Button
-                  size="xs"
+                  size="sm"
                   variant="ghost"
                   className="text-ink-soft shrink-0"
                   disabled={groupCategories.isPending}
@@ -321,7 +321,7 @@ export function ManageTab() {
                   Ungroup all
                 </Button>
               </header>
-              <div className="divide-rule/60 divide-y px-3">
+              <div className="divide-rule/60 px-space-sm divide-y">
                 {shelf.children.map((category) => (
                   <CategoryRow
                     key={category.id}
@@ -336,12 +336,10 @@ export function ManageTab() {
             </section>
           ))}
 
-          <section className="flex flex-col gap-1">
-            <h4 className="text-ink-soft text-xs font-semibold tracking-wider uppercase">
-              Ungrouped
-            </h4>
+          <section className="gap-space-2xs flex flex-col">
+            <h4 className="text-ink-soft type-kicker">Ungrouped</h4>
             {ungrouped.length === 0 ? (
-              <p className="text-ink-soft py-2 text-sm">
+              <p className="text-ink-soft type-meta py-space-xs">
                 Everything is grouped.
               </p>
             ) : (

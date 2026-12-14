@@ -72,18 +72,18 @@ function ArticleRow({
     <article
       onClick={() => onOpen(article)}
       className={cn(
-        "cursor-pointer px-4 py-4",
+        "px-space-md py-space-md cursor-pointer",
         read && "opacity-60",
         !isLast && "border-rule/50 border-b",
       )}
     >
       {/* Overline meta row — the dot is the read toggle. The meta stays here
           at every density and breakpoint (phone, dense, and desktop rest). */}
-      <div className="text-ink-soft flex items-center gap-1.5 text-xs">
+      <div className="text-ink-soft type-meta gap-space-2xs flex items-center">
         <button
           type="button"
           aria-label={read ? "Mark as unread" : "Mark as read"}
-          className="-m-3 flex size-10 shrink-0 items-center justify-center"
+          className="-m-space-sm flex size-10 shrink-0 items-center justify-center"
           onClick={(e) => {
             e.stopPropagation();
             onToggleRead(article);
@@ -97,10 +97,10 @@ function ArticleRow({
       <div className="min-w-0">
         <h3
           className={cn(
-            "font-display mt-1 text-xl leading-tight",
+            "type-title mt-space-2xs leading-tight",
             !read && "font-semibold",
             // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
-            dense ? "md:line-clamp-2 md:text-lg" : "md:truncate",
+            dense ? "md:type-title md:line-clamp-2" : "md:truncate",
           )}
         >
           {article.title}
@@ -108,13 +108,13 @@ function ArticleRow({
 
         {/* Excerpt is desktop-only and rest-state-only. */}
         {!dense && excerpt && (
-          <p className="text-ink-soft mt-1 hidden truncate text-sm md:block">
+          <p className="text-ink-soft type-meta mt-space-2xs hidden truncate md:block">
             {excerpt}
           </p>
         )}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+      <div className="mt-space-xs gap-space-2xs flex flex-wrap items-center">
         {article.composite_score !== null && (
           <ScoreChip score={article.composite_score} />
         )}
@@ -189,9 +189,9 @@ export function ArticleList({
   if (isPending) {
     return (
       <div className="h-full overflow-y-auto">
-        <div className="space-y-6 p-4">
+        <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
-            <div key={i} className="space-y-2">
+            <div key={i} className="space-y-space-xs">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-6 w-[85%]" />
               <Skeleton className="h-4 w-24" />
@@ -208,7 +208,7 @@ export function ArticleList({
 
   if (articles.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-8">
+      <div className="p-space-xl flex h-full items-center justify-center">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -229,15 +229,15 @@ export function ArticleList({
   }
 
   return (
-    // pb-20 on mobile clears the floating ReadFilterToggle bar (home-shell.tsx,
+    // pb-space-3xl on mobile clears the floating ReadFilterToggle bar (home-shell.tsx,
     // max-md:fixed bottom-6) so the last row / Load-more isn't hidden behind it.
     <div
-      className="h-full overflow-y-auto pb-20 md:pb-0"
+      className="pb-space-3xl h-full overflow-y-auto md:pb-0"
       data-density={readerOpen ? "dense" : "rest"}
     >
       {groups.map((group) => (
         <section key={group.label}>
-          <h2 className="bg-paper text-ink-soft sticky top-0 z-[1] px-4 pt-4 pb-1 text-xs font-medium tracking-wide uppercase">
+          <h2 className="bg-paper text-ink-soft type-kicker px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1]">
             {group.label}
           </h2>
           {group.items.map((article, i) => (

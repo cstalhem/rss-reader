@@ -26,7 +26,7 @@ function GeneralForm({ initial }: { initial: Preferences }) {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         updatePreferences.mutate(
@@ -57,7 +57,7 @@ function GeneralForm({ initial }: { initial: Preferences }) {
       </Field>
       <Button
         type="submit"
-        className="h-11 self-end sm:h-9"
+        className="self-end"
         disabled={!isDirty || updatePreferences.isPending}
       >
         {updatePreferences.isPending ? "Saving…" : "Save"}
@@ -71,13 +71,13 @@ export function GeneralSettings() {
   const { data, isPending, isError } = usePreferences();
 
   return (
-    <div className="flex flex-col gap-5">
-      <h2 className="text-lg font-semibold">General</h2>
+    <div className="gap-space-md flex flex-col">
+      <h2 className="type-title">General</h2>
 
       {isPending ? (
         <Skeleton className="h-20 w-full" />
       ) : isError ? (
-        <p className="text-ink-soft text-sm">
+        <p className="text-ink-soft type-meta">
           Couldn&apos;t load your settings. Retrying…
         </p>
       ) : (

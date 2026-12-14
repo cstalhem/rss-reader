@@ -2,36 +2,27 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
+import { HIT_AREA } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-corner border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/20 dark:aria-invalid:border-danger/50 dark:aria-invalid:ring-danger/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-corner border border-transparent bg-clip-padding type-control font-medium whitespace-nowrap transition-colors duration-quick select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-accent-strong text-paper hover:bg-accent-strong/80",
-        outline:
-          "border-rule bg-paper hover:bg-tint hover:text-ink aria-expanded:bg-tint aria-expanded:text-ink dark:border-rule dark:bg-rule/30 dark:hover:bg-rule/50",
+        default: "bg-ink text-paper hover:bg-ink/85",
         secondary:
-          "bg-tint text-ink hover:bg-[color-mix(in_oklch,var(--tint),var(--ink)_5%)] aria-expanded:bg-tint aria-expanded:text-ink",
-        ghost:
-          "hover:bg-tint hover:text-ink aria-expanded:bg-tint aria-expanded:text-ink dark:hover:bg-tint/50",
+          "border-ink bg-transparent text-ink hover:bg-tint aria-expanded:bg-tint dark:border-ink-soft dark:bg-raised dark:hover:bg-tint",
+        ghost: "text-ink hover:bg-tint aria-expanded:bg-tint",
         destructive:
-          "bg-danger/10 text-danger hover:bg-danger/20 focus-visible:border-danger/40 focus-visible:ring-danger/20 dark:bg-danger/20 dark:hover:bg-danger/30 dark:focus-visible:ring-danger/40",
-        link: "text-accent underline-offset-4 hover:underline",
+          "border-danger bg-transparent text-danger hover:bg-danger-wash",
       },
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-corner px-2 text-xs in-data-[slot=button-group]:rounded-corner has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-corner px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-corner has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-corner in-data-[slot=button-group]:rounded-corner [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-corner in-data-[slot=button-group]:rounded-corner",
-        "icon-lg": "size-9",
+          "h-11 gap-space-xs px-space-md has-data-[icon=inline-end]:pr-space-sm has-data-[icon=inline-start]:pl-space-sm",
+        sm: `${HIT_AREA} h-8 gap-space-2xs px-space-sm has-data-[icon=inline-end]:pr-space-xs has-data-[icon=inline-start]:pl-space-xs [&_svg:not([class*='size-'])]:size-3.5`,
+        icon: "size-11",
+        "icon-sm": `${HIT_AREA} h-8 w-8`,
       },
     },
     defaultVariants: {

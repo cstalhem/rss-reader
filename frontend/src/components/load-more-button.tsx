@@ -10,7 +10,7 @@ export function LoadMoreButton({
   onClick,
 }: LoadMoreButtonProps) {
   return (
-    <div className="p-4">
+    <div className="p-space-md">
       <Button
         variant="ghost"
         className="w-full"

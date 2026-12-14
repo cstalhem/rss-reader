@@ -52,10 +52,8 @@ paths: ["frontend/**"]
 
 ## Theming
 
-- Theme is system-decided (next-themes `defaultTheme="system"`, `enableSystem`) — not dark-default. Tokens live in the `:root`/`.dark` blocks in `src/app/globals.css`.
 - Token → utility mapping uses `@theme inline` (not plain `@theme`) — plain `@theme` inlines values at parse time and breaks `var()` references.
-- Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, and a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
-- Colour, corner and typeface use the project's names everywhere, `components/ui/` included; raw Tailwind sizes and spacing are allowed inside `components/ui/` only.
+- Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, except raw widths and heights, which are allowed until the Composition layer (#179); a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
 - A component added with `shadcn add` is reworked to the project's names before it is committed. (see skill: design-system)
 - Tokens are hand-written in `globals.css`; never re-theme with a shadcn preset, which would overwrite the project's names (see `docs/adr/0015-design-system-owned-vocabulary.md`).
 
@@ -67,7 +65,6 @@ paths: ["frontend/**"]
 - Unread-first default view, sorted by composite score descending.
 - Mark-as-read: dwell-based auto-mark, 3s after the reader's content loads (#94 decision) — never auto-mark unread.
 - Full opacity + filled accent circle for unread, 0.6 opacity + check-circle (CircleCheckBig) for read. The `ReadDot` token is the single source (list rows + reader overline).
-- Typefaces are `font-display` (Newsreader: headlines and titles), `font-text` (Source Serif 4: reading text), `font-label` (Public Sans: UI and the base face), all three loaded via `next/font`, and `font-code` (the system monospace, no download); all four are mapped in `@theme inline`.
 
 ## Testing
 

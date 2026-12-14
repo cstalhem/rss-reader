@@ -17,7 +17,7 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="w-full justify-start">
+        <Button variant="secondary" size="sm" className="w-full justify-start">
           <Sun className="size-4 scale-100 dark:scale-0" />
           <Moon className="absolute size-4 scale-0 dark:scale-100" />
           <span>Theme</span>

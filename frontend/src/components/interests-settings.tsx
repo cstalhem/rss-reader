@@ -23,7 +23,7 @@ function InterestsForm({ initial }: { initial: Preferences }) {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         updatePreferences.mutate(
@@ -62,7 +62,7 @@ function InterestsForm({ initial }: { initial: Preferences }) {
       </Field>
       <Button
         type="submit"
-        className="h-11 self-end sm:h-9"
+        className="self-end"
         disabled={!isDirty || updatePreferences.isPending}
       >
         {updatePreferences.isPending ? "Saving…" : "Save"}
@@ -76,16 +76,16 @@ export function InterestsSettings() {
   const { data, isPending, isError } = usePreferences();
 
   return (
-    <div className="flex flex-col gap-5">
-      <h2 className="text-lg font-semibold">Interests</h2>
+    <div className="gap-space-md flex flex-col">
+      <h2 className="type-title">Interests</h2>
 
       {isPending ? (
-        <div className="flex flex-col gap-5">
+        <div className="gap-space-md flex flex-col">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-32 w-full" />
         </div>
       ) : isError ? (
-        <p className="text-ink-soft text-sm">
+        <p className="text-ink-soft type-meta">
           Couldn&apos;t load your interests. Retrying…
         </p>
       ) : (

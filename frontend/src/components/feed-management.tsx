@@ -59,19 +59,13 @@ function FormFooter({
   destructive?: boolean;
 }) {
   return (
-    <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-      <Button
-        type="button"
-        variant="outline"
-        className="h-11 sm:h-9"
-        onClick={onCancel}
-      >
+    <div className="gap-space-xs pt-space-xs flex flex-col-reverse sm:flex-row sm:justify-end">
+      <Button type="button" variant="secondary" onClick={onCancel}>
         Cancel
       </Button>
       <Button
         type="submit"
         variant={destructive ? "destructive" : "default"}
-        className="h-11 sm:h-9"
         disabled={isPending}
       >
         {submitLabel}
@@ -109,7 +103,7 @@ function AddFeedForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         addFeed.mutate(
@@ -126,7 +120,6 @@ function AddFeedForm({ onClose }: { onClose: () => void }) {
           required
           inputMode="url"
           placeholder="https://example.com/feed.xml"
-          className="h-11 sm:h-9"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           autoFocus
@@ -163,7 +156,7 @@ function EditFeedForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         updateFeed.mutate(
@@ -185,7 +178,6 @@ function EditFeedForm({
         <Input
           id="edit-feed-title"
           required
-          className="h-11 sm:h-9"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
@@ -230,13 +222,13 @@ function DeleteFeedConfirm({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         deleteFeed.mutate(feed.id, { onSuccess: onClose });
       }}
     >
-      <p className="text-sm">
+      <p className="type-meta">
         Delete <span className="font-medium">{feed.title}</span> and its
         articles? This can&apos;t be undone.
       </p>
@@ -268,7 +260,7 @@ function FolderNameForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit(name.trim());
@@ -279,7 +271,6 @@ function FolderNameForm({
         <Input
           id="folder-name"
           required
-          className="h-11 sm:h-9"
           value={name}
           onChange={(e) => setName(e.target.value)}
           autoFocus
@@ -344,8 +335,8 @@ function DeleteFolderConfirm({
     deleteFolder.mutate({ id: folder.id, deleteFeeds }, { onSuccess: onClose });
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm">
+    <div className="gap-space-md flex flex-col">
+      <p className="type-meta">
         Delete <span className="font-medium">{folder.name}</span>?
         {feedCount > 0 && (
           <>
@@ -354,12 +345,12 @@ function DeleteFolderConfirm({
           </>
         )}
       </p>
-      <div className="flex flex-col gap-2">
+      <div className="gap-space-xs flex flex-col">
         {feedCount > 0 ? (
           <>
             <Button
               type="button"
-              className="h-11 justify-start sm:h-9"
+              className="justify-start"
               disabled={deleteFolder.isPending}
               onClick={() => confirm(false)}
             >
@@ -368,7 +359,7 @@ function DeleteFolderConfirm({
             <Button
               type="button"
               variant="destructive"
-              className="h-11 justify-start sm:h-9"
+              className="justify-start"
               disabled={deleteFolder.isPending}
               onClick={() => confirm(true)}
             >
@@ -379,19 +370,13 @@ function DeleteFolderConfirm({
           <Button
             type="button"
             variant="destructive"
-            className="h-11 sm:h-9"
             disabled={deleteFolder.isPending}
             onClick={() => confirm(false)}
           >
             Delete folder
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11 sm:h-9"
-          onClick={onClose}
-        >
+        <Button type="button" variant="secondary" onClick={onClose}>
           Cancel
         </Button>
       </div>

@@ -24,13 +24,13 @@ export function CategoriesSection() {
   const triageCount = unseen?.count ?? 0;
 
   return (
-    <div className="flex flex-col gap-5">
-      <h2 className="text-lg font-semibold">Categories</h2>
+    <div className="gap-space-md flex flex-col">
+      <h2 className="type-title">Categories</h2>
 
       <div
         role="tablist"
         aria-label="Categories views"
-        className="border-rule flex gap-1 border-b"
+        className="border-rule gap-space-2xs flex border-b"
       >
         {TABS.map((t) => {
           const active = tab === t.key;
@@ -42,7 +42,7 @@ export function CategoriesSection() {
               aria-selected={active}
               onClick={() => setTab(t.key)}
               className={cn(
-                "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm transition-colors",
+                "type-meta gap-space-2xs px-space-sm py-space-xs -mb-px flex items-center border-b-2 transition-colors",
                 active
                   ? "border-accent text-ink font-medium"
                   : "text-ink-soft hover:text-ink border-transparent",

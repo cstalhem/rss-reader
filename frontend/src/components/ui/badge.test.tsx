@@ -1,0 +1,62 @@
+import { screen } from "@testing-library/react";
+import { renderWithProviders } from "@/test/utils";
+import { describe, expect, it } from "vitest";
+import { Badge } from "@/components/ui/badge";
+import { SettingsNavBadge } from "@/components/settings-nav-badge";
+import { WeightControl } from "@/components/categories/weight-controls";
+
+function classes(name: string) {
+  return screen.getByText(name).className.split(/\s+/);
+}
+
+describe("Badge", () => {
+  it("default: plain ink-soft text in the kicker role", () => {
+    renderWithProviders(<Badge>Label</Badge>);
+    const c = classes("Label");
+    expect(c).toContain("text-ink-soft");
+    expect(c).toContain("type-kicker");
+    expect(c.filter((x) => /^bg-/.test(x))).toEqual([]);
+  });
+
+  it("secondary has a tint fill; outline has an ink-soft edge", () => {
+    renderWithProviders(
+      <>
+        <Badge variant="secondary">Sec</Badge>
+        <Badge variant="outline">Out</Badge>
+      </>,
+    );
+    expect(classes("Sec")).toContain("bg-tint");
+    expect(classes("Out")).toContain("border-ink-soft");
+  });
+
+  it("count: paper text on an ink fill with tabular figures", () => {
+    renderWithProviders(<Badge variant="count">12</Badge>);
+    const c = classes("12");
+    expect(c).toContain("bg-ink");
+    expect(c).toContain("text-paper");
+    expect(c).toContain("tabular-nums");
+  });
+
+  it("the settings count renders as the count look", () => {
+    renderWithProviders(<SettingsNavBadge count={3} />);
+    const c = classes("3");
+    expect(c).toContain("bg-ink");
+    expect(c).toContain("text-paper");
+    expect(c).toContain("tabular-nums");
+  });
+});
+
+describe("WeightControl", () => {
+  it("selected segment is paper text on an ink fill, for every weight", () => {
+    for (const weight of ["block", "normal", "max"] as const) {
+      const { unmount } = renderWithProviders(
+        <WeightControl value={weight} onChange={() => {}} />,
+      );
+      const selected = screen.getByRole("radio", { checked: true });
+      const c = selected.className.split(/\s+/);
+      expect(c).toContain("bg-ink");
+      expect(c).toContain("text-paper");
+      unmount();
+    }
+  });
+});

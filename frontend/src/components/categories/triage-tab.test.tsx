@@ -99,6 +99,20 @@ async function firstButton(name: RegExp) {
   return matches[0];
 }
 
+describe("TriageTab row", () => {
+  it("keeps its small icon buttons at least space-sm apart", async () => {
+    useTriageList([triageCategory]);
+    renderTriage();
+
+    // Both layouts hold a Keep / Block / overflow group.
+    const keeps = await screen.findAllByRole("button", { name: /keep/i });
+    expect(keeps.length).toBeGreaterThan(0);
+    for (const keep of keeps) {
+      expect(keep.parentElement).toHaveClass("gap-space-sm");
+    }
+  });
+});
+
 describe("TriageTab deferred-commit undo", () => {
   it("Keep fires PATCH { needs_triage: false } after the timer elapses", async () => {
     useTriageList([triageCategory]);

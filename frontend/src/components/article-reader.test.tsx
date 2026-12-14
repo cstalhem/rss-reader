@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -62,6 +64,21 @@ function renderReader(
 }
 
 describe("ArticleReader", () => {
+  it("animates in over one of the project's motion names", () => {
+    renderReader(listItem());
+
+    const container = screen
+      .getByRole("heading", { name: "Article 1" })
+      .closest(".animate-in")!;
+    expect(container.className).toMatch(/\bduration-(quick|settle)\b/);
+
+    const source = readFileSync(
+      join(process.cwd(), "src/components/article-reader.tsx"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/duration-\d/);
+  });
+
   it("renders title, meta, scores, reasoning, and the sanitized body", async () => {
     renderReader(listItem());
 

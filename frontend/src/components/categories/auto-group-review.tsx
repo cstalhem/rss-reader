@@ -51,19 +51,19 @@ export function AutoGroupReview({
     .filter((group) => group.children.length > 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <span className="bg-tint text-ink-soft rounded-corner w-fit px-1.5 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+    <div className="gap-space-md flex flex-col">
+      <div className="gap-space-2xs flex flex-col">
+        <span className="bg-tint text-ink-soft rounded-corner type-kicker px-space-2xs py-space-2xs w-fit">
           Step 2 of 2 · Review
         </span>
-        <h3 className="text-base font-semibold">Review proposed groups</h3>
-        <p className="text-ink-soft text-sm">
+        <h3 className="type-control">Review proposed groups</h3>
+        <p className="text-ink-soft type-meta">
           Accept or reject each proposed shelf, and drop any child that
           doesn&apos;t fit. Nothing is applied until you confirm.
         </p>
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="gap-space-md flex flex-col">
         {suggestions.map((group) => {
           const isRejected = rejected.has(group.parent);
           return (
@@ -74,11 +74,11 @@ export function AutoGroupReview({
                 isRejected && "opacity-45",
               )}
             >
-              <header className="border-rule/60 flex items-center justify-between gap-2 border-b px-3 py-2">
-                <h4 className="text-sm font-semibold">{group.parent}</h4>
+              <header className="border-rule/60 gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
+                <h4 className="type-meta">{group.parent}</h4>
                 <Button
-                  size="xs"
-                  variant={isRejected ? "outline" : "ghost"}
+                  size="sm"
+                  variant={isRejected ? "secondary" : "ghost"}
                   onClick={() =>
                     setRejected((prev) => toggle(prev, group.parent))
                   }
@@ -86,14 +86,14 @@ export function AutoGroupReview({
                   {isRejected ? "Rejected — restore" : "Reject"}
                 </Button>
               </header>
-              <ul className="divide-rule/60 divide-y px-3">
+              <ul className="divide-rule/60 px-space-sm divide-y">
                 {group.children.map((child) => {
                   const key = childKey(group.parent, child);
                   const dropped = droppedChildren.has(key);
                   return (
                     <li
                       key={child}
-                      className="flex items-center gap-2 py-2 text-sm"
+                      className="type-meta gap-space-xs py-space-xs flex items-center"
                     >
                       <span
                         className={cn(
@@ -104,7 +104,7 @@ export function AutoGroupReview({
                         {child}
                       </span>
                       <Button
-                        size="icon-xs"
+                        size="icon-sm"
                         variant="ghost"
                         aria-label={
                           dropped ? `Restore ${child}` : `Drop ${child}`
@@ -125,7 +125,7 @@ export function AutoGroupReview({
         })}
       </div>
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="gap-space-xs flex items-center justify-end">
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
