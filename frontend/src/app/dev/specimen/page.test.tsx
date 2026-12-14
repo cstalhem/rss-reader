@@ -243,6 +243,9 @@ describe("specimen page", () => {
     expect(attrs(section("separator"), "data-orientation")).toEqual(
       expect.arrayContaining(["horizontal", "vertical"]),
     );
+    expect(attrs(section("field"), "data-variant")).toEqual(
+      expect.arrayContaining(["legend", "label"]),
+    );
     expect(attrs(section("field"), "data-orientation")).toEqual(
       expect.arrayContaining(["vertical", "horizontal", "responsive"]),
     );

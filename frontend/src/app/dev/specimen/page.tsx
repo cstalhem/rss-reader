@@ -48,6 +48,8 @@ import {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldLegend,
+  FieldSet,
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -312,6 +314,15 @@ export default function SpecimenPage() {
           <FieldLabel htmlFor="specimen-wide">Horizontal field</FieldLabel>
           <Input id="specimen-wide" />
         </Field>
+        {(["legend", "label"] as const).map((variant) => (
+          <FieldSet key={variant}>
+            <FieldLegend variant={variant}>Legend, {variant} style</FieldLegend>
+            <Field orientation="horizontal">
+              <Checkbox id={`specimen-${variant}`} />
+              <FieldLabel htmlFor={`specimen-${variant}`}>An option</FieldLabel>
+            </Field>
+          </FieldSet>
+        ))}
         <FieldGroup>
           <Field orientation="responsive">
             <FieldLabel htmlFor="specimen-resp">Responsive field</FieldLabel>
