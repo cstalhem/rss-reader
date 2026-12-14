@@ -19,7 +19,8 @@ The tokens are in `frontend/src/app/globals.css`, and `/dev/specimen` (dev serve
 | `ink-soft` | Secondary text |
 | `rule` | Borders and dividers (the default border colour) |
 | `accent` | What can be pressed (links, text buttons) and where focus is |
-| `accent-strong` | Fill of a primary button; text on it is `paper` |
+| `accent-strong` | Brand orange, a fill only (the light theme's `checked`, a tinted selected field). No text sits on it |
+| `checked` | Fill of a switch or checkbox that is on: `accent-strong` in the light theme, `ink` in the dark |
 | `note` | Editorial labels |
 | `highlight` | Selected text |
 | `success`, `warning`, `info`, `danger` | Messages about an outcome only; each has a `-wash` background (`success-wash`, …) |
@@ -28,12 +29,35 @@ Everything else is ink, soft ink and rules. shadcn's names (`background`, `card`
 
 ## Corner and shadow
 
-- `rounded-corner` (4 px) is the only radius; `rounded-full` stays. Tailwind's `rounded-sm`/`md`/`lg`/`xl` do not exist.
+- `rounded-corner` (1 px) is the only radius; `rounded-full` stays. Tailwind's `rounded-sm`/`md`/`lg`/`xl` do not exist.
 - No shadows. A raised surface is the `raised` colour plus a `rule` border.
 
 ## Spacing
 
 `space-2xs` 4, `space-xs` 8, `space-sm` 12, `space-md` 16, `space-lg` 24, `space-xl` 32, `space-2xl` 48, `space-3xl` 64 px (rem). Use as `p-space-md`, `gap-space-sm`. `gutter` is the one layout name: `space-md` below 640 px, `space-xl` from 640 px. Breakpoints are Tailwind's.
+
+## Primitives
+
+Primitives live in `components/ui/`. Hand-picked sizes are allowed only there.
+
+**Button variants** (`variant`):
+
+| Variant | Look | Use for |
+|---|---|---|
+| default | `ink` fill, `paper` label | The main action |
+| secondary | no fill, `ink` outline (dark theme: `raised` fill, `ink-soft` outline) | Other actions |
+| ghost | no fill or outline, `ink` label | Cancel |
+| destructive | `danger` outline and label | Only an action that deletes something |
+
+Labels are sentence case in `type-control` at weight 500. A red Cancel is wrong: status colours are for outcomes only.
+
+**Button sizes** (`size`): `default` and `icon` are 44 px tall. `sm` and `icon-sm` look 32 px tall and keep a 44 px hit area from a pseudo-element, so neighbours' areas never overlap. There is no `xs`, `lg` or `link`.
+
+**Badge variants**: `default` (plain `ink-soft` kicker text), `secondary` (`tint` fill), `outline` (`ink-soft` edge) and `count` (`paper` text on an `ink` fill). There is no `link`, `ghost` or `destructive`.
+
+**Fields**: input, textarea and select trigger are a strip of `tint` at half strength with an `ink-soft` line under it, at least 44 px tall, with `type-control` text at every width. An invalid field turns the line `danger`; there is no ring.
+
+**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or ring classes. Rows of menus, search lists and open selects keep `outline-hidden` and show the `tint` highlight instead.
 
 ## Typefaces
 
@@ -62,6 +86,16 @@ One class each: `type-<role>` sets typeface, size, line height, weight and lette
 | `kicker` | label | 12 px | 600, uppercase, 0.08 em tracking |
 | `code` | code | 0.89 em | |
 
+### Raw text sizes to roles
+
+| Raw size | Role |
+|---|---|
+| 16 px (`text-base`) | `control` |
+| 14 px (`text-sm`) | `meta` |
+| 12 px or smaller (`text-xs`) | `meta`, or `kicker` when it is a label |
+
+There is no 12 px role for plain text.
+
 No global styles by tag outside the article container; a heading's level and its look differ by page. No role components.
 
 ## Article container
@@ -74,14 +108,15 @@ Put `article-container` on the reader's content wrapper. It applies the roles to
 
 ## Reworking a component from `shadcn add`
 
-1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `accent-strong`; `destructive` → `danger`.
+1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `ink` (the default button) or `checked` (a switch or checkbox); `destructive` → `danger`.
 2. Replace `rounded-*` steps with `rounded-corner` (or `rounded-full`) and delete `shadow-*`.
 3. Replace `font-sans`/`serif`/`mono` with a typeface name.
-4. Run `cd frontend && bun run lint`. It fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. It does not fail on raw colours such as `text-zinc-500` or `bg-[#...]`.
+4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin or gap (`p-4`, `gap-1.5`; `0`, `px` and `auto` pass), and on a size in brackets. It does not fail on raw colours such as `text-zinc-500` or `bg-[#...]`, and not on widths and heights, which wait for the Composition layer.
 5. Search the component for `accent`: lint lets it through because it is a project colour role, but in shadcn it meant a hover background and here it means the orange accent. Hover and selected backgrounds are `tint`.
 
 ## Anti-patterns
 
 - WRONG: `bg-[#f9f8f7]`, `text-zinc-500`, `rounded-lg`, `shadow-md`, `font-sans` outside the names above. RIGHT: `bg-paper`, `text-ink-soft`, `rounded-corner`, a `raised` surface with `border-rule`, `font-label`.
 - WRONG: a status colour as decoration. RIGHT: status colours only in messages about an outcome.
+- WRONG: `text-sm`, `p-4` or `gap-[10px]` outside `components/ui/`. RIGHT: `type-meta`, `p-space-md`, `gap-space-sm`.
 - WRONG: an inline `font-size` for a heading. RIGHT: `type-heading`, or the container's tag styles inside an article.

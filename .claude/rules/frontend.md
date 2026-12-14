@@ -55,7 +55,7 @@ paths: ["frontend/**"]
 - Theme is system-decided (next-themes `defaultTheme="system"`, `enableSystem`) — not dark-default. Tokens live in the `:root`/`.dark` blocks in `src/app/globals.css`.
 - Token → utility mapping uses `@theme inline` (not plain `@theme`) — plain `@theme` inlines values at parse time and breaks `var()` references.
 - Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, and a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
-- Colour, corner and typeface use the project's names everywhere, `components/ui/` included; raw Tailwind sizes and spacing are allowed inside `components/ui/` only.
+- Colour, corner and typeface use the project's names everywhere, `components/ui/` included; the lint enforces text sizes and spacing outside `components/ui/`, and widths and heights follow in the Composition layer. (see skill: design-system)
 - A component added with `shadcn add` is reworked to the project's names before it is committed. (see skill: design-system)
 - Tokens are hand-written in `globals.css`; never re-theme with a shadcn preset, which would overwrite the project's names (see `docs/adr/0015-design-system-owned-vocabulary.md`).
 
