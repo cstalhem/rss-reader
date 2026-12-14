@@ -120,3 +120,36 @@ describe("settings code has no raw spacing", () => {
     expect(found).toEqual([]);
   });
 });
+
+// Scenario 2: a raw spacing value becomes the nearest named step; half-way goes
+// to the smaller step. Steps are read from the project's own scale.
+describe("nearest spacing step", () => {
+  const css = readFileSync(
+    resolve(process.cwd(), "src/app/globals.css"),
+    "utf8",
+  );
+  const steps = [...css.matchAll(/--space-(\w+):\s*([\d.]+)rem;/g)].map(
+    ([, name, rem]) => ({ name, px: Number(rem) * 16 }),
+  );
+  const nearest = (units: number) =>
+    steps.reduce((best, s) =>
+      Math.abs(s.px - units * 4) < Math.abs(best.px - units * 4) ? s : best,
+    ).name;
+
+  it.each([
+    [0.5, "2xs"], // 2 px
+    [1, "2xs"],
+    [1.5, "2xs"], // 6 px: half-way between 4 and 8
+    [2, "xs"],
+    [2.5, "xs"], // 10 px: half-way between 8 and 12
+    [3, "sm"],
+    [3.5, "sm"], // 14 px: half-way between 12 and 16
+    [4, "md"],
+    [5, "md"], // 20 px: half-way between 16 and 24
+    [6, "lg"],
+    [8, "xl"],
+    [16, "3xl"],
+  ])("maps %s to space-%s", (units, name) => {
+    expect(nearest(units)).toBe(name);
+  });
+});
