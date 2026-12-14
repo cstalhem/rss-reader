@@ -29,7 +29,7 @@ const PALETTE = {
   "danger-wash": ["#fee8e8", "#482425"],
 } as const;
 
-/** `checked` resolves to another role in each theme (#213 D4: accent-strong light, ink dark). */
+/** `checked` resolves to another role in each theme (#177 D10: accent-strong light, ink dark). */
 const CHECKED = { light: "accent-strong", dark: "ink" } as const;
 
 const ROLES = [...Object.keys(PALETTE), "checked"];
