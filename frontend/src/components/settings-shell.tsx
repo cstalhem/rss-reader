@@ -51,16 +51,18 @@ function DesktopRail({
 
   return (
     <div className="flex min-h-screen w-full items-stretch justify-center">
-      <nav className="bg-paper border-rule w-56 shrink-0 border-r px-4 py-8">
+      <nav className="bg-paper border-rule px-space-md py-space-xl w-56 shrink-0 border-r">
         <Link
           href="/"
-          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-4 flex items-center gap-2.5 py-2 pr-2.5 pl-4 text-left transition-colors"
+          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-space-md gap-space-xs py-space-xs pr-space-xs pl-space-md flex items-center text-left transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Back to reading</span>
         </Link>
-        <h1 className="text-ink-soft type-kicker mb-3 px-2.5">Settings</h1>
-        <ul className="flex flex-col gap-0.5">
+        <h1 className="text-ink-soft type-kicker mb-space-sm px-space-xs">
+          Settings
+        </h1>
+        <ul className="gap-space-2xs flex flex-col">
           {SETTINGS_SECTIONS.map((section) => {
             const isActive = pathname.startsWith(section.href);
             return (
@@ -69,7 +71,7 @@ function DesktopRail({
                   href={section.href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "rounded-corner type-meta relative flex w-full items-center gap-2.5 py-2 pr-2.5 pl-4 text-left transition-colors",
+                    "rounded-corner type-meta gap-space-xs py-space-xs pr-space-xs pl-space-md relative flex w-full items-center text-left transition-colors",
                     isActive
                       ? "bg-tint text-ink font-medium"
                       : "text-ink-soft hover:bg-tint/50 hover:text-ink",
@@ -90,7 +92,9 @@ function DesktopRail({
           })}
         </ul>
       </nav>
-      <main className="max-w-3xl min-w-0 flex-1 px-4 py-8">{children}</main>
+      <main className="px-space-md py-space-xl max-w-3xl min-w-0 flex-1">
+        {children}
+      </main>
     </div>
   );
 }
@@ -101,11 +105,11 @@ function PhoneDrillIn({ children }: { children: React.ReactNode }) {
   const isIndex = pathname === "/settings";
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6">
+    <div className="px-space-md py-space-lg mx-auto w-full max-w-3xl">
       {isIndex ? (
         <Link
           href="/"
-          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-4 -ml-2 flex w-fit items-center gap-2.5 py-2 pr-2.5 pl-2 text-left transition-colors"
+          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-space-md -ml-space-xs gap-space-xs py-space-xs pr-space-xs pl-space-xs flex w-fit items-center text-left transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Back to reading</span>
@@ -114,7 +118,7 @@ function PhoneDrillIn({ children }: { children: React.ReactNode }) {
         <Button
           variant="ghost"
           size="sm"
-          className="mb-4 -ml-2 self-start"
+          className="mb-space-md -ml-space-xs self-start"
           onClick={() => router.push("/settings")}
         >
           <ChevronLeft /> Back

@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
@@ -84,5 +85,71 @@ describe("raw text size lint", () => {
         .map((m) => `${r.filePath}:${m.line}`),
     );
     expect(found).toEqual([]);
+  });
+});
+
+// Settings files (#224 D1): no numeric or bracketed padding, margin or gap.
+const SETTINGS_FILES = [
+  ...readdirSync(resolve(process.cwd(), "src/components/categories"))
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+    .map((f) => `src/components/categories/${f}`),
+  ...[
+    "general-settings",
+    "interests-settings",
+    "feed-management",
+    "settings-home",
+    "settings-nav-badge",
+    "settings-placeholder",
+    "settings-shell",
+  ].map((f) => `src/components/${f}.tsx`),
+];
+const RAW_SPACING =
+  /(?<![\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y)-(?:(?!0(?![\w.]))\d+(?:\.\d+)?|\[[^\]\s]+\])(?![\w-])/g;
+
+describe("settings code has no raw spacing", () => {
+  it("finds none in the settings files", () => {
+    const found = SETTINGS_FILES.flatMap((file) =>
+      readFileSync(resolve(process.cwd(), file), "utf8")
+        .split("\n")
+        .flatMap((line, i) =>
+          [...line.matchAll(RAW_SPACING)].map(
+            (m) => `${file}:${i + 1} ${m[0]}`,
+          ),
+        ),
+    );
+    expect(found).toEqual([]);
+  });
+});
+
+// Scenario 2: a raw spacing value becomes the nearest named step; half-way goes
+// to the smaller step. Steps are read from the project's own scale.
+describe("nearest spacing step", () => {
+  const css = readFileSync(
+    resolve(process.cwd(), "src/app/globals.css"),
+    "utf8",
+  );
+  const steps = [...css.matchAll(/--space-(\w+):\s*([\d.]+)rem;/g)].map(
+    ([, name, rem]) => ({ name, px: Number(rem) * 16 }),
+  );
+  const nearest = (units: number) =>
+    steps.reduce((best, s) =>
+      Math.abs(s.px - units * 4) < Math.abs(best.px - units * 4) ? s : best,
+    ).name;
+
+  it.each([
+    [0.5, "2xs"], // 2 px
+    [1, "2xs"],
+    [1.5, "2xs"], // 6 px: half-way between 4 and 8
+    [2, "xs"],
+    [2.5, "xs"], // 10 px: half-way between 8 and 12
+    [3, "sm"],
+    [3.5, "sm"], // 14 px: half-way between 12 and 16
+    [4, "md"],
+    [5, "md"], // 20 px: half-way between 16 and 24
+    [6, "lg"],
+    [8, "xl"],
+    [16, "3xl"],
+  ])("maps %s to space-%s", (units, name) => {
+    expect(nearest(units)).toBe(name);
   });
 });

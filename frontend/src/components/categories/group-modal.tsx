@@ -41,9 +41,9 @@ export function GroupModal({
       onOpenChange={onOpenChange}
       title={`Group ${count} categor${count === 1 ? "y" : "ies"}`}
     >
-      <div className="flex flex-col gap-4">
+      <div className="gap-space-md flex flex-col">
         <form
-          className="flex flex-col gap-2"
+          className="gap-space-xs flex flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             if (name.trim().length > 0) {
@@ -53,7 +53,7 @@ export function GroupModal({
         >
           <Field>
             <FieldLabel htmlFor="group-name">New group name</FieldLabel>
-            <div className="flex gap-2">
+            <div className="gap-space-xs flex">
               <Input
                 id="group-name"
                 autoFocus
@@ -73,7 +73,7 @@ export function GroupModal({
         {parents.length > 0 && (
           <>
             <Separator />
-            <div className="flex flex-col gap-2">
+            <div className="gap-space-xs flex flex-col">
               <span className="text-ink-soft type-meta">
                 Or add to an existing group
               </span>
@@ -86,7 +86,7 @@ export function GroupModal({
                       onClick={() =>
                         onConfirm({ kind: "existing", id: parent.id })
                       }
-                      className="hover:bg-tint rounded-corner type-meta flex w-full items-center px-2.5 py-2 text-left disabled:opacity-50"
+                      className="hover:bg-tint rounded-corner type-meta px-space-xs py-space-xs flex w-full items-center text-left disabled:opacity-50"
                     >
                       {parent.display_name}
                     </button>

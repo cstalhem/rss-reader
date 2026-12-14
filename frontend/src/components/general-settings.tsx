@@ -26,7 +26,7 @@ function GeneralForm({ initial }: { initial: Preferences }) {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         updatePreferences.mutate(
@@ -71,7 +71,7 @@ export function GeneralSettings() {
   const { data, isPending, isError } = usePreferences();
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="gap-space-md flex flex-col">
       <h2 className="type-title">General</h2>
 
       {isPending ? (

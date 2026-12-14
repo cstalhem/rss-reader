@@ -44,13 +44,13 @@ export function SettingsHome() {
 
   return (
     <>
-      <h1 className="type-title mb-4">Settings</h1>
+      <h1 className="type-title mb-space-md">Settings</h1>
       <ul className="border-rule rounded-corner overflow-hidden border">
         {SETTINGS_SECTIONS.map((section) => (
           <li key={section.id}>
             <Link
               href={section.href}
-              className="hover:bg-tint border-rule/60 flex w-full items-center gap-3 border-b px-4 py-3.5 text-left last:border-b-0"
+              className="hover:bg-tint border-rule/60 gap-space-sm px-space-md py-space-sm flex w-full items-center border-b text-left last:border-b-0"
             >
               <section.icon className="text-ink-soft size-4 shrink-0" />
               <span className="type-meta flex-1">{section.label}</span>

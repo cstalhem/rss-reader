@@ -77,7 +77,7 @@ export function RenameModal({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="gap-space-md flex flex-col">
       <Field>
         <FieldLabel htmlFor="rename-category-input">Name</FieldLabel>
         <Input
@@ -92,7 +92,7 @@ export function RenameModal({
         />
       </Field>
       {collision && (
-        <div className="border-danger/30 bg-danger/5 rounded-corner type-meta flex flex-col gap-2 border p-3">
+        <div className="border-danger/30 bg-danger/5 rounded-corner type-meta gap-space-xs p-space-sm flex flex-col border">
           <p className="text-ink">
             &ldquo;{collision.display_name}&rdquo; already exists — merge into
             it instead?
@@ -108,7 +108,7 @@ export function RenameModal({
           </Button>
         </div>
       )}
-      <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+      <div className="gap-space-xs pt-space-xs flex flex-col-reverse sm:flex-row sm:justify-end">
         <Button
           type="button"
           variant="secondary"
@@ -175,15 +175,15 @@ export function MergeModal({
 
   if (target) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="type-meta flex items-center justify-center gap-3">
+      <div className="gap-space-md flex flex-col">
+        <div className="type-meta gap-space-sm flex items-center justify-center">
           <span className="text-ink-soft line-through">
             {source?.display_name}
           </span>
           <ArrowRight className="text-ink-soft size-4" />
           <span>{target.display_name}</span>
         </div>
-        <div className="bg-tint/40 rounded-corner type-meta p-3">
+        <div className="bg-tint/40 rounded-corner type-meta p-space-sm">
           <p>
             <span className="font-semibold tabular-nums">
               {source?.article_count}
@@ -191,12 +191,12 @@ export function MergeModal({
             article{source?.article_count === 1 ? "" : "s"} move to{" "}
             <span className="font-medium">{target.display_name}</span>.
           </p>
-          <p className="text-ink-soft mt-1">
+          <p className="text-ink-soft mt-space-2xs">
             &ldquo;{source?.display_name}&rdquo; becomes an alias. This
             can&apos;t be undone.
           </p>
         </div>
-        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+        <div className="gap-space-xs pt-space-xs flex flex-col-reverse sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="secondary"
@@ -217,7 +217,7 @@ export function MergeModal({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="gap-space-sm flex flex-col">
       <p className="text-ink-soft type-meta">
         Merge &ldquo;{source?.display_name}&rdquo; into which category?
       </p>
