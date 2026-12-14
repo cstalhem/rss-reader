@@ -1,8 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import SpecimenPage from "@/app/dev/specimen/page";
+
+// cmdk measures its list with a ResizeObserver, which jsdom lacks.
+beforeAll(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -22,11 +34,39 @@ const TEXT_ROLES = [
   "code",
 ];
 
+const PRIMITIVES = [
+  "button",
+  "badge",
+  "input",
+  "textarea",
+  "select",
+  "field",
+  "switch",
+  "checkbox",
+  "toggle-group",
+  "dropdown-menu",
+  "command",
+  "dialog",
+  "drawer",
+  "toast",
+  "empty",
+  "skeleton",
+  "separator",
+  "collapsible",
+];
+
+function section(name: string) {
+  const el = document.querySelector<HTMLElement>(`[data-section=${name}]`);
+  if (!el) throw new Error(`no section for ${name}`);
+  return el;
+}
+
 describe("specimen page", () => {
   it("shows every colour role in use on the dev server", () => {
     render(<SpecimenPage />);
 
-    // An open menu: the raised surface with a hovered row on the tint.
+    // An open menu (in the dropdown menu section): the raised surface with a
+    // hovered row on the tint.
     const menu = screen.getByRole("menu");
     expect(menu).toBeVisible();
     expect(
@@ -95,6 +135,134 @@ describe("specimen page", () => {
     for (const role of TEXT_ROLES) {
       const samples = section.querySelectorAll(`p.type-${role}`);
       expect(samples, `type-${role}`).toHaveLength(1);
+    }
+  });
+
+  it("shows a section for each primitive", () => {
+    render(<SpecimenPage />);
+    for (const name of PRIMITIVES) {
+      expect(section(name), name).toBeInTheDocument();
+    }
+  });
+
+  it("shows each variant, size and state of a primitive", () => {
+    render(<SpecimenPage />);
+    const attrs = (el: HTMLElement, attr: string) =>
+      [...el.querySelectorAll(`[${attr}]`)].map((n) => n.getAttribute(attr));
+
+    const button = section("button");
+    for (const v of [
+      "default",
+      "outline",
+      "secondary",
+      "ghost",
+      "destructive",
+      "link",
+    ]) {
+      expect(attrs(button, "data-variant"), v).toContain(v);
+    }
+    for (const s of [
+      "default",
+      "xs",
+      "sm",
+      "lg",
+      "icon",
+      "icon-xs",
+      "icon-sm",
+      "icon-lg",
+    ]) {
+      expect(attrs(button, "data-size"), s).toContain(s);
+    }
+    expect(button.querySelector("button:disabled")).not.toBeNull();
+
+    const badge = section("badge");
+    for (const v of [
+      "default",
+      "secondary",
+      "destructive",
+      "outline",
+      "ghost",
+      "link",
+    ]) {
+      expect(attrs(badge, "data-variant"), v).toContain(v);
+    }
+
+    for (const name of ["input", "textarea", "select", "field"]) {
+      const el = section(name);
+      expect(
+        el.querySelector("[aria-invalid=true]"),
+        `${name} invalid`,
+      ).not.toBeNull();
+      expect(
+        el.querySelector(":disabled, [data-disabled]"),
+        `${name} disabled`,
+      ).not.toBeNull();
+    }
+    expect(attrs(section("select"), "data-size")).toEqual(
+      expect.arrayContaining(["default", "sm"]),
+    );
+
+    for (const name of ["switch", "checkbox"]) {
+      const el = section(name);
+      expect(el.querySelector(":disabled"), `${name} disabled`).not.toBeNull();
+      expect(
+        el.querySelector("[data-state=checked]"),
+        `${name} on`,
+      ).not.toBeNull();
+      expect(
+        el.querySelector("[data-state=unchecked]"),
+        `${name} off`,
+      ).not.toBeNull();
+    }
+    expect(attrs(section("switch"), "data-size")).toEqual(
+      expect.arrayContaining(["default", "sm"]),
+    );
+
+    const group = section("toggle-group");
+    for (const v of ["default", "outline"]) {
+      expect(attrs(group, "data-variant"), v).toContain(v);
+    }
+    for (const s of ["default", "sm", "lg"]) {
+      expect(attrs(group, "data-size"), s).toContain(s);
+    }
+    expect(group.querySelector("[data-state=on]")).not.toBeNull();
+
+    const menu = section("dropdown-menu");
+    expect(menu.ownerDocument.querySelector("[role=menu]")).not.toBeNull();
+    for (const row of ["Inset row", "Disabled row", "Destructive row"]) {
+      expect(
+        screen.getByText(row).closest("[role=menuitem]"),
+        row,
+      ).not.toBeNull();
+    }
+    expect(
+      screen.getByText("Destructive row").closest("[role=menuitem]"),
+    ).toHaveAttribute("data-variant", "destructive");
+    expect(group.querySelector(":disabled")).not.toBeNull();
+
+    expect(attrs(section("separator"), "data-orientation")).toEqual(
+      expect.arrayContaining(["horizontal", "vertical"]),
+    );
+    expect(attrs(section("field"), "data-variant")).toEqual(
+      expect.arrayContaining(["legend", "label"]),
+    );
+    expect(attrs(section("field"), "data-orientation")).toEqual(
+      expect.arrayContaining(["vertical", "horizontal", "responsive"]),
+    );
+    expect(attrs(section("empty"), "data-variant")).toEqual(
+      expect.arrayContaining(["default", "icon"]),
+    );
+    for (const kind of [
+      "Plain",
+      "Success",
+      "Warning",
+      "Info",
+      "Error",
+      "Loading",
+    ]) {
+      expect(
+        within(section("toast")).getByRole("button", { name: kind }),
+      ).toBeInTheDocument();
     }
   });
 
