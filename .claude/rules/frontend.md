@@ -52,7 +52,6 @@ paths: ["frontend/**"]
 
 ## Theming
 
-- Theme is system-decided (next-themes `defaultTheme="system"`, `enableSystem`) — not dark-default. Tokens live in the `:root`/`.dark` blocks in `src/app/globals.css`.
 - Token → utility mapping uses `@theme inline` (not plain `@theme`) — plain `@theme` inlines values at parse time and breaks `var()` references.
 - Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, and a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
 - Raw widths and heights are allowed outside `components/ui/` until the Composition layer (#179). (see skill: design-system)
@@ -67,7 +66,6 @@ paths: ["frontend/**"]
 - Unread-first default view, sorted by composite score descending.
 - Mark-as-read: dwell-based auto-mark, 3s after the reader's content loads (#94 decision) — never auto-mark unread.
 - Full opacity + filled accent circle for unread, 0.6 opacity + check-circle (CircleCheckBig) for read. The `ReadDot` token is the single source (list rows + reader overline).
-- Typefaces are `font-display` (Newsreader: headlines and titles), `font-text` (Source Serif 4: reading text), `font-label` (Public Sans: UI and the base face), all three loaded via `next/font`, and `font-code` (the system monospace, no download); all four are mapped in `@theme inline`.
 
 ## Testing
 

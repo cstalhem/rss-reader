@@ -105,7 +105,7 @@ function TriageRow({
               <WeightIndicator weight={category.weight} />
             </div>
           </div>
-          <div className="gap-space-2xs flex items-center">
+          <div className="gap-space-sm flex items-center">
             <Button
               size="sm"
               className="flex-1"
@@ -136,7 +136,7 @@ function TriageRow({
             </span>
             <WeightIndicator weight={category.weight} />
           </div>
-          <div className="gap-space-2xs flex items-center">
+          <div className="gap-space-sm flex items-center">
             <Button size="sm" onClick={() => onKeep(category)}>
               <Check /> Keep
             </Button>

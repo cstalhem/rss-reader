@@ -93,11 +93,13 @@ describe("specimen page", () => {
     );
     expect(screen.getByText("Focus ring")).toHaveAttribute("tabindex", "0");
 
-    // The accent-strong fill with paper text on it.
-    expect(screen.getByText("Primary fill")).toHaveClass(
-      "bg-accent-strong",
-      "text-paper",
-    );
+    // The accent-strong fill is a swatch, with its label outside the fill:
+    // no text sits on it (#177 D17).
+    const label = screen.getByText("Primary fill");
+    expect(label.closest(".bg-accent-strong")).toBeNull();
+    const swatch = label.parentElement!.querySelector(".bg-accent-strong");
+    expect(swatch).not.toBeNull();
+    expect(swatch).toBeEmptyDOMElement();
   });
 
   it("uses only the project's spacing and text names", () => {
