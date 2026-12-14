@@ -190,8 +190,10 @@ export default function SpecimenPage() {
           .
         </p>
         <p className="type-kicker text-note">Editorial label</p>
-        {/* ring-3: the one raw size left, recorded in #208 D2 */}
-        <p className="type-control rounded-corner border-accent ring-accent/50 px-space-sm py-space-xs self-start border ring-3">
+        <p
+          tabIndex={0}
+          className="type-control rounded-corner px-space-sm py-space-xs self-start"
+        >
           Focus ring
         </p>
         <p className="type-control bg-accent-strong rounded-corner text-paper px-space-sm py-space-xs self-start">

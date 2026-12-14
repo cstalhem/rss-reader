@@ -85,13 +85,13 @@ describe("specimen page", () => {
     }
 
     // Highlighted text, the note colour on a label, the accent on a link,
-    // and a focus ring.
+    // and a focusable sample.
     expect(screen.getByText("Highlighted text")).toHaveClass("bg-highlight");
     expect(screen.getByText("Editorial label")).toHaveClass("text-note");
     expect(screen.getByRole("link", { name: "A link" })).toHaveClass(
       "text-accent",
     );
-    expect(screen.getByText("Focus ring")).toHaveClass("ring-accent/50");
+    expect(screen.getByText("Focus ring")).toHaveAttribute("tabindex", "0");
 
     // The accent-strong fill with paper text on it.
     expect(screen.getByText("Primary fill")).toHaveClass(
@@ -116,15 +116,14 @@ describe("specimen page", () => {
     const extent = /^(?:w|h|size|min-w|min-h|max-w|max-h)-(.+)$/;
     const extentOk =
       /^(?:space-(?:2xs|xs|sm|md|lg|xl|2xl|3xl)|gutter|full|auto|fit|min|max|screen|px)$/;
-    // Ring widths: `ring-3` on the focus-ring sample is the one recorded
-    // exception (#208 D2).
+    // Ring widths: focus is one outline written in globals.css, so none.
     const ringWidth = /^ring-(?:\d+|\[.+\])$/;
     const raw = classes.filter(
       (c) =>
         sizes.test(c) ||
         (spacing.test(c) && !ok.test(c.match(spacing)![1])) ||
         (extent.test(c) && !extentOk.test(c.match(extent)![1])) ||
-        (ringWidth.test(c) && c !== "ring-3"),
+        ringWidth.test(c),
     );
     expect(raw).toEqual([]);
   });
