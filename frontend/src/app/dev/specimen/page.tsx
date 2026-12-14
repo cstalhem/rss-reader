@@ -388,6 +388,7 @@ export default function SpecimenPage() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <div className="h-space-3xl my-space-3xl" />
         <div className="h-space-3xl" />
       </Specimen>
 
