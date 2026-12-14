@@ -40,8 +40,8 @@ function CategoryRow({
   onRemoveFromGroup?: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-2 py-2.5 md:flex-row md:items-center md:gap-3">
-      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+    <div className="gap-space-xs py-space-xs md:gap-space-sm flex flex-col md:flex-row md:items-center">
+      <div className="gap-space-xs flex min-w-0 flex-1 items-center">
         <Checkbox
           checked={selected}
           onCheckedChange={onToggle}
@@ -201,9 +201,9 @@ export function ManageTab() {
   const parents = shelves.map((shelf) => shelf.parent);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
+    <div className="gap-space-md flex flex-col">
+      <div className="gap-space-sm flex flex-wrap items-start justify-between">
+        <div className="gap-space-2xs flex flex-col">
           <h3 className="type-control">Manage categories</h3>
           <p className="text-ink-soft type-meta">
             Set each category&apos;s weight and organize them into groups.
@@ -221,8 +221,8 @@ export function ManageTab() {
         </Button>
       </div>
 
-      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner type-meta flex items-start gap-2 border px-3 py-2">
-        <Info className="mt-0.5 size-3.5 shrink-0" />
+      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner type-meta gap-space-xs px-space-sm py-space-xs flex items-start border">
+        <Info className="mt-space-2xs size-3.5 shrink-0" />
         <span>
           Groups are for display only. They organize this list into shelves and{" "}
           <span className="font-medium">never affect weights or filtering</span>
@@ -235,7 +235,7 @@ export function ManageTab() {
           to the top of the scroll area at all breakpoints (the category list
           can be long enough to scroll past it on desktop too), with an opaque
           background so rows scroll underneath it. */}
-      <div className="bg-paper border-rule rounded-corner sticky top-0 z-10 flex flex-wrap items-center gap-2 border px-3 py-2">
+      <div className="bg-paper border-rule rounded-corner gap-space-xs px-space-sm py-space-xs sticky top-0 z-10 flex flex-wrap items-center border">
         <span className="text-ink-soft type-meta tabular-nums">
           {selected.size > 0
             ? `${selected.size} selected`
@@ -254,7 +254,7 @@ export function ManageTab() {
                 type="button"
                 disabled={bulkUpdate.isPending}
                 onClick={() => applyBatchWeight(weight)}
-                className="border-rule text-ink-soft hover:bg-tint type-meta border-r px-2 py-1 transition-colors last:border-r-0 disabled:opacity-50"
+                className="border-rule text-ink-soft hover:bg-tint type-meta px-space-xs py-space-2xs border-r transition-colors last:border-r-0 disabled:opacity-50"
               >
                 {CATEGORY_WEIGHT_LABEL[weight]}
               </button>
@@ -293,14 +293,14 @@ export function ManageTab() {
       {isLoading ? (
         <p className="text-ink-soft type-meta">Loading…</p>
       ) : (
-        <div className="flex flex-col gap-5">
+        <div className="gap-space-md flex flex-col">
           {shelves.map((shelf) => (
             <section
               key={shelf.parent.id}
               className="border-rule rounded-corner overflow-hidden border"
             >
-              <header className="bg-tint border-rule/60 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
-                <div className="flex min-w-0 items-center gap-2">
+              <header className="bg-tint border-rule/60 gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
+                <div className="gap-space-xs flex min-w-0 items-center">
                   <Folder className="text-ink-soft size-4 shrink-0" />
                   <h4 className="type-meta truncate">
                     {shelf.parent.display_name}
@@ -321,7 +321,7 @@ export function ManageTab() {
                   Ungroup all
                 </Button>
               </header>
-              <div className="divide-rule/60 divide-y px-3">
+              <div className="divide-rule/60 px-space-sm divide-y">
                 {shelf.children.map((category) => (
                   <CategoryRow
                     key={category.id}
@@ -336,10 +336,10 @@ export function ManageTab() {
             </section>
           ))}
 
-          <section className="flex flex-col gap-1">
+          <section className="gap-space-2xs flex flex-col">
             <h4 className="text-ink-soft type-kicker">Ungrouped</h4>
             {ungrouped.length === 0 ? (
-              <p className="text-ink-soft type-meta py-2">
+              <p className="text-ink-soft type-meta py-space-xs">
                 Everything is grouped.
               </p>
             ) : (

@@ -59,7 +59,7 @@ function FormFooter({
   destructive?: boolean;
 }) {
   return (
-    <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+    <div className="gap-space-xs pt-space-xs flex flex-col-reverse sm:flex-row sm:justify-end">
       <Button type="button" variant="secondary" onClick={onCancel}>
         Cancel
       </Button>
@@ -103,7 +103,7 @@ function AddFeedForm({ onClose }: { onClose: () => void }) {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         addFeed.mutate(
@@ -156,7 +156,7 @@ function EditFeedForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         updateFeed.mutate(
@@ -222,7 +222,7 @@ function DeleteFeedConfirm({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         deleteFeed.mutate(feed.id, { onSuccess: onClose });
@@ -260,7 +260,7 @@ function FolderNameForm({
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit(name.trim());
@@ -335,7 +335,7 @@ function DeleteFolderConfirm({
     deleteFolder.mutate({ id: folder.id, deleteFeeds }, { onSuccess: onClose });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="gap-space-md flex flex-col">
       <p className="type-meta">
         Delete <span className="font-medium">{folder.name}</span>?
         {feedCount > 0 && (
@@ -345,7 +345,7 @@ function DeleteFolderConfirm({
           </>
         )}
       </p>
-      <div className="flex flex-col gap-2">
+      <div className="gap-space-xs flex flex-col">
         {feedCount > 0 ? (
           <>
             <Button

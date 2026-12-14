@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
@@ -82,6 +83,39 @@ describe("raw text size lint", () => {
             m.ruleId === "no-restricted-syntax" && /text size/.test(m.message),
         )
         .map((m) => `${r.filePath}:${m.line}`),
+    );
+    expect(found).toEqual([]);
+  });
+});
+
+// Settings files (#224 D1): no numeric or bracketed padding, margin or gap.
+const SETTINGS_FILES = [
+  ...readdirSync(resolve(process.cwd(), "src/components/categories"))
+    .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f))
+    .map((f) => `src/components/categories/${f}`),
+  ...[
+    "general-settings",
+    "interests-settings",
+    "feed-management",
+    "settings-home",
+    "settings-nav-badge",
+    "settings-placeholder",
+    "settings-shell",
+  ].map((f) => `src/components/${f}.tsx`),
+];
+const RAW_SPACING =
+  /(?<![\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y)-(?:(?!0(?![\w.]))\d+(?:\.\d+)?|\[[^\]\s]+\])(?![\w-])/g;
+
+describe("settings code has no raw spacing", () => {
+  it("finds none in the settings files", () => {
+    const found = SETTINGS_FILES.flatMap((file) =>
+      readFileSync(resolve(process.cwd(), file), "utf8")
+        .split("\n")
+        .flatMap((line, i) =>
+          [...line.matchAll(RAW_SPACING)].map(
+            (m) => `${file}:${i + 1} ${m[0]}`,
+          ),
+        ),
     );
     expect(found).toEqual([]);
   });

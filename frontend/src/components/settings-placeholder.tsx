@@ -7,9 +7,9 @@ export function SettingsPlaceholder({
   blurb: string;
 }) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="gap-space-md flex flex-col">
       <h2 className="type-title">{title}</h2>
-      <div className="border-rule/60 bg-tint/20 rounded-corner flex flex-col items-center justify-center gap-2 border border-dashed px-6 py-16 text-center">
+      <div className="border-rule/60 bg-tint/20 rounded-corner gap-space-xs px-space-lg py-space-3xl flex flex-col items-center justify-center border border-dashed text-center">
         <span className="text-ink-soft type-meta">Coming soon</span>
         <span className="text-ink-soft type-meta max-w-sm">{blurb}</span>
       </div>

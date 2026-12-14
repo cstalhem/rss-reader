@@ -90,14 +90,14 @@ function TriageRow({
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <div className="border-rule rounded-corner border p-3">
+      <div className="border-rule rounded-corner p-space-sm border">
         {/* Mobile: stacked */}
-        <div className="flex flex-col gap-2.5 md:hidden">
+        <div className="gap-space-xs flex flex-col md:hidden">
           <div className="min-w-0">
             <h4 className="type-control leading-snug">
               {category.display_name}
             </h4>
-            <div className="text-ink-soft type-meta mt-1 flex items-center gap-2">
+            <div className="text-ink-soft type-meta mt-space-2xs gap-space-xs flex items-center">
               <span className="tabular-nums">
                 {category.article_count} articles
               </span>
@@ -105,7 +105,7 @@ function TriageRow({
               <WeightIndicator weight={category.weight} />
             </div>
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="gap-space-2xs flex items-center">
             <Button
               size="sm"
               className="flex-1"
@@ -126,8 +126,8 @@ function TriageRow({
         </div>
 
         {/* Desktop: single row */}
-        <div className="hidden items-center gap-2 md:flex">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="gap-space-xs hidden items-center md:flex">
+          <div className="gap-space-xs flex min-w-0 flex-1 items-center">
             <span className="truncate font-medium">
               {category.display_name}
             </span>
@@ -136,7 +136,7 @@ function TriageRow({
             </span>
             <WeightIndicator weight={category.weight} />
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="gap-space-2xs flex items-center">
             <Button size="sm" onClick={() => onKeep(category)}>
               <Check /> Keep
             </Button>
@@ -156,7 +156,7 @@ function TriageRow({
             <CollapsibleTrigger asChild>
               <button
                 type="button"
-                className="text-ink-soft hover:text-ink type-meta mt-2 flex items-center gap-1"
+                className="text-ink-soft hover:text-ink type-meta mt-space-xs gap-space-2xs flex items-center"
               >
                 <ChevronRight
                   className={cn(
@@ -168,7 +168,7 @@ function TriageRow({
               </button>
             </CollapsibleTrigger>
             <CollapsibleContent>
-              <ul className="mt-2 flex flex-col gap-1.5 pl-4">
+              <ul className="mt-space-xs gap-space-2xs pl-space-md flex flex-col">
                 {category.sample_articles.map((sample) => (
                   <li key={sample.id} className="type-meta">
                     <span className="line-clamp-1">{sample.title}</span>
@@ -275,8 +275,8 @@ export function TriageTab() {
   const allCategories = categories ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2">
+    <div className="gap-space-md flex flex-col">
+      <div className="gap-space-xs flex items-center">
         <h3 className="type-control">New categories</h3>
         {visible.length > 0 && (
           <Badge variant="count">{visible.length} new</Badge>
@@ -298,7 +298,7 @@ export function TriageTab() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="gap-space-xs flex flex-col">
           <p className="text-ink-soft type-meta">
             These categories were auto-created and are already live at{" "}
             <span className="font-medium">Normal</span> weight. Confirm or

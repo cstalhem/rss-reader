@@ -51,9 +51,9 @@ export function AutoGroupReview({
     .filter((group) => group.children.length > 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <span className="bg-tint text-ink-soft rounded-corner type-kicker w-fit px-1.5 py-0.5">
+    <div className="gap-space-md flex flex-col">
+      <div className="gap-space-2xs flex flex-col">
+        <span className="bg-tint text-ink-soft rounded-corner type-kicker px-space-2xs py-space-2xs w-fit">
           Step 2 of 2 · Review
         </span>
         <h3 className="type-control">Review proposed groups</h3>
@@ -63,7 +63,7 @@ export function AutoGroupReview({
         </p>
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className="gap-space-md flex flex-col">
         {suggestions.map((group) => {
           const isRejected = rejected.has(group.parent);
           return (
@@ -74,7 +74,7 @@ export function AutoGroupReview({
                 isRejected && "opacity-45",
               )}
             >
-              <header className="border-rule/60 flex items-center justify-between gap-2 border-b px-3 py-2">
+              <header className="border-rule/60 gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
                 <h4 className="type-meta">{group.parent}</h4>
                 <Button
                   size="sm"
@@ -86,14 +86,14 @@ export function AutoGroupReview({
                   {isRejected ? "Rejected — restore" : "Reject"}
                 </Button>
               </header>
-              <ul className="divide-rule/60 divide-y px-3">
+              <ul className="divide-rule/60 px-space-sm divide-y">
                 {group.children.map((child) => {
                   const key = childKey(group.parent, child);
                   const dropped = droppedChildren.has(key);
                   return (
                     <li
                       key={child}
-                      className="type-meta flex items-center gap-2 py-2"
+                      className="type-meta gap-space-xs py-space-xs flex items-center"
                     >
                       <span
                         className={cn(
@@ -125,7 +125,7 @@ export function AutoGroupReview({
         })}
       </div>
 
-      <div className="flex items-center justify-end gap-2">
+      <div className="gap-space-xs flex items-center justify-end">
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>

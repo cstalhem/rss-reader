@@ -23,7 +23,7 @@ function InterestsForm({ initial }: { initial: Preferences }) {
 
   return (
     <form
-      className="flex flex-col gap-5"
+      className="gap-space-md flex flex-col"
       onSubmit={(event) => {
         event.preventDefault();
         updatePreferences.mutate(
@@ -76,11 +76,11 @@ export function InterestsSettings() {
   const { data, isPending, isError } = usePreferences();
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="gap-space-md flex flex-col">
       <h2 className="type-title">Interests</h2>
 
       {isPending ? (
-        <div className="flex flex-col gap-5">
+        <div className="gap-space-md flex flex-col">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-32 w-full" />
         </div>
