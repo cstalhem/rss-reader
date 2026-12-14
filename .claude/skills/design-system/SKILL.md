@@ -38,7 +38,7 @@ Everything else is ink, soft ink and rules. shadcn's names (`background`, `card`
 
 ## Primitives
 
-Primitives live in `components/ui/`. Hand-picked sizes are allowed only there.
+Primitives live in `components/ui/`.
 
 **Button variants** (`variant`):
 

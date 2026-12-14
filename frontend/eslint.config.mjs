@@ -23,7 +23,7 @@ const SIDE = "(?:-(?:s|e|t|r|b|l|ss|se|ee|es|tl|tr|br|bl))?";
 const RADIUS_STEP = `(?<![\\w-])rounded${SIDE}(?:-(?:xs|sm|md|lg|xl|2xl|3xl|4xl|\\[[^\\]\\s]*\\]))?(?![\\w-])`;
 const SHADOW = "(?<![\\w-])(?:drop-)?shadow(?:-[^\\s\"'`]*)?(?![\\w-])";
 const cornerMessage =
-  "Tailwind radius step: use rounded-corner (4 px) or rounded-full.";
+  "Tailwind radius step: use rounded-corner (1 px) or rounded-full.";
 const shadowMessage =
   "No shadows: mark a surface with the raised colour and a rule border.";
 
