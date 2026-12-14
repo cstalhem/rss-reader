@@ -15,6 +15,13 @@ if (!Element.prototype.setPointerCapture) {
 if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
+if (typeof ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
 
 // MSW lifecycle. `onUnhandledRequest: "error"` surfaces any request that isn't
 // backed by a handler, so missing mocks fail loudly instead of hitting the network.

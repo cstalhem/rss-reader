@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { InboxIcon, PlusIcon } from "lucide-react";
+import { InboxIcon, PlusIcon, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -342,30 +342,19 @@ export default function SpecimenPage() {
       </Specimen>
 
       <Specimen name="toggle-group" title="Toggle group">
-        {(["default", "outline"] as const).map((variant) => (
-          <ToggleGroup
-            key={variant}
-            type="single"
-            size="default"
-            variant={variant}
-            defaultValue="unread"
-          >
-            <ToggleGroupItem value="all">All</ToggleGroupItem>
-            <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
-            <ToggleGroupItem value="read">Read</ToggleGroupItem>
-          </ToggleGroup>
-        ))}
-        {(["sm", "lg"] as const).map((size) => (
-          <ToggleGroup
-            key={size}
-            type="single"
-            size={size}
-            defaultValue="unread"
-          >
-            <ToggleGroupItem value="all">All {size}</ToggleGroupItem>
-            <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
-          </ToggleGroup>
-        ))}
+        <ToggleGroup type="single" defaultValue="unread">
+          <ToggleGroupItem value="all">All</ToggleGroupItem>
+          <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+          <ToggleGroupItem value="read">Read</ToggleGroupItem>
+        </ToggleGroup>
+        <ToggleGroup type="single" defaultValue="up" aria-label="Rating">
+          <ToggleGroupItem value="down" aria-label="Thumbs down">
+            <ThumbsDown />
+          </ToggleGroupItem>
+          <ToggleGroupItem value="up" aria-label="Thumbs up">
+            <ThumbsUp />
+          </ToggleGroupItem>
+        </ToggleGroup>
         <ToggleGroup type="single" defaultValue="all" disabled>
           <ToggleGroupItem value="all">All</ToggleGroupItem>
           <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
