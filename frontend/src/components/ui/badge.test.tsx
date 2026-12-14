@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithProviders } from "@/test/utils";
 import { describe, expect, it } from "vitest";
 import { Badge } from "@/components/ui/badge";
 import { SettingsNavBadge } from "@/components/settings-nav-badge";
@@ -10,7 +11,7 @@ function classes(name: string) {
 
 describe("Badge", () => {
   it("default: plain ink-soft text in the kicker role", () => {
-    render(<Badge>Label</Badge>);
+    renderWithProviders(<Badge>Label</Badge>);
     const c = classes("Label");
     expect(c).toContain("text-ink-soft");
     expect(c).toContain("type-kicker");
@@ -18,7 +19,7 @@ describe("Badge", () => {
   });
 
   it("secondary has a tint fill; outline has an ink-soft edge", () => {
-    render(
+    renderWithProviders(
       <>
         <Badge variant="secondary">Sec</Badge>
         <Badge variant="outline">Out</Badge>
@@ -29,7 +30,7 @@ describe("Badge", () => {
   });
 
   it("count: paper text on an ink fill with tabular figures", () => {
-    render(<Badge variant="count">12</Badge>);
+    renderWithProviders(<Badge variant="count">12</Badge>);
     const c = classes("12");
     expect(c).toContain("bg-ink");
     expect(c).toContain("text-paper");
@@ -37,7 +38,7 @@ describe("Badge", () => {
   });
 
   it("the settings count renders as the count look", () => {
-    render(<SettingsNavBadge count={3} />);
+    renderWithProviders(<SettingsNavBadge count={3} />);
     const c = classes("3");
     expect(c).toContain("bg-ink");
     expect(c).toContain("text-paper");
@@ -48,7 +49,7 @@ describe("Badge", () => {
 describe("WeightControl", () => {
   it("selected segment is paper text on an ink fill, for every weight", () => {
     for (const weight of ["block", "normal", "max"] as const) {
-      const { unmount } = render(
+      const { unmount } = renderWithProviders(
         <WeightControl value={weight} onChange={() => {}} />,
       );
       const selected = screen.getByRole("radio", { checked: true });

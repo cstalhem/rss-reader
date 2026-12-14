@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
+import { renderWithProviders } from "@/test/utils";
 import { describe, expect, it } from "vitest";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,7 +9,7 @@ import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field, FieldLabel } from "@/components/ui/field";
 
 function renderFields() {
-  render(
+  renderWithProviders(
     <>
       <Input aria-label="input" />
       <Textarea aria-label="textarea" />
@@ -65,7 +66,7 @@ describe("text fields", () => {
   });
 
   it("disabled: half strength and not editable", () => {
-    render(<Input aria-label="off" disabled />);
+    renderWithProviders(<Input aria-label="off" disabled />);
     const el = screen.getByLabelText("off");
     expect(el).toBeDisabled();
     const c = el.className.split(/\s+/);
@@ -74,7 +75,7 @@ describe("text fields", () => {
   });
 
   it("label is kicker in ink-soft", () => {
-    render(
+    renderWithProviders(
       <Field>
         <FieldLabel htmlFor="x">Name</FieldLabel>
       </Field>,

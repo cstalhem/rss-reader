@@ -1,4 +1,5 @@
-import { render, waitFor } from "@testing-library/react";
+import { waitFor } from "@testing-library/react";
+import { renderWithProviders } from "@/test/utils";
 import { toast } from "sonner";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -64,7 +65,7 @@ beforeAll(() => {
 });
 
 async function renderToast() {
-  render(<Toaster />);
+  renderWithProviders(<Toaster />);
   toast.success("Done");
   await waitFor(() =>
     expect(document.querySelector("[data-type=success]")).not.toBeNull(),
@@ -89,7 +90,7 @@ function expectRaised(el: Element | null) {
 }
 
 function renderMenu() {
-  render(
+  renderWithProviders(
     <DropdownMenu open modal={false}>
       <DropdownMenuTrigger>Menu</DropdownMenuTrigger>
       <DropdownMenuContent forceMount>
@@ -108,7 +109,7 @@ function renderMenu() {
 }
 
 function renderSelect() {
-  render(
+  renderWithProviders(
     <Select open value="a">
       <SelectTrigger>
         <SelectValue />
@@ -121,7 +122,7 @@ function renderSelect() {
 }
 
 function renderCommand() {
-  render(
+  renderWithProviders(
     <Command>
       <CommandList>
         <CommandGroup>
@@ -133,7 +134,7 @@ function renderCommand() {
 }
 
 function renderDialog(footer: React.ReactNode) {
-  render(
+  renderWithProviders(
     <Dialog open>
       <DialogContent>
         <DialogTitle>Title</DialogTitle>
@@ -145,7 +146,7 @@ function renderDialog(footer: React.ReactNode) {
 }
 
 function renderDrawer(footer: React.ReactNode) {
-  render(
+  renderWithProviders(
     <Drawer open>
       <DrawerContent>
         <DrawerTitle>Title</DrawerTitle>
