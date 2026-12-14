@@ -41,7 +41,8 @@ describe("Button", () => {
     render(<Button variant="ghost">Cancel</Button>);
     const c = classes("Cancel");
     expect(c).toContain("hover:bg-tint");
-    expect(c).toContain("text-ink");
+    // no theme-specific hover background that would replace tint
+    expect(c.filter((x) => /^dark:hover:bg-/.test(x))).toEqual([]);
   });
 
   it("destructive: label and outline are danger", () => {
