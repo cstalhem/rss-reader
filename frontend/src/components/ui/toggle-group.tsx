@@ -1,49 +1,65 @@
 "use client";
 
 import * as React from "react";
-import { type VariantProps } from "class-variance-authority";
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { toggleVariants } from "@/components/ui/toggle";
 
-const ToggleGroupContext = React.createContext<
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number;
-  }
->({
-  size: "default",
-  variant: "default",
-  spacing: 0,
-});
-
+/** A row of text options. One underline element slides to the selected item. */
 function ToggleGroup({
   className,
-  variant,
-  size,
-  spacing = 0,
   children,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
-  VariantProps<typeof toggleVariants> & {
-    spacing?: number;
-  }) {
+}: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const underlineRef = React.useRef<HTMLSpanElement>(null);
+
+  React.useLayoutEffect(() => {
+    const root = rootRef.current;
+    const underline = underlineRef.current;
+    if (!root || !underline) return;
+
+    // The selection lives inside Radix when the group is uncontrolled, so
+    // read it from the DOM and follow its changes.
+    const place = () => {
+      const on = root.querySelector<HTMLElement>(
+        "[data-slot=toggle-group-item][data-state=on]",
+      );
+      underline.style.opacity = on ? "1" : "0";
+      if (!on) return;
+      underline.style.width = `${on.offsetWidth}px`;
+      underline.style.transform = `translateX(${on.offsetLeft}px)`;
+    };
+    place();
+    const observer = new MutationObserver(place);
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-state"],
+      subtree: true,
+    });
+    const resize = new ResizeObserver(place);
+    resize.observe(root);
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+    };
+  }, []);
+
   return (
     <ToggleGroupPrimitive.Root
+      ref={rootRef}
       data-slot="toggle-group"
-      data-variant={variant}
-      data-size={size}
-      data-spacing={spacing}
-      style={{ "--gap": spacing } as React.CSSProperties}
-      className={cn(
-        "group/toggle-group rounded-corner flex w-fit items-center gap-[--spacing(var(--gap))]",
-        className,
-      )}
+      className={cn("relative flex w-fit items-center", className)}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, spacing }}>
-        {children}
-      </ToggleGroupContext.Provider>
+      {children}
+      <span
+        ref={underlineRef}
+        aria-hidden
+        data-slot="toggle-group-underline"
+        className="bg-accent duration-settle ease-standard pointer-events-none absolute bottom-0 left-0 h-0.5 opacity-0 transition-[transform,width,opacity]"
+      />
     </ToggleGroupPrimitive.Root>
   );
 }
@@ -51,28 +67,12 @@ function ToggleGroup({
 function ToggleGroupItem({
   className,
   children,
-  variant,
-  size,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
-  VariantProps<typeof toggleVariants>) {
-  const context = React.useContext(ToggleGroupContext);
-
+}: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {
   return (
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
-      data-variant={context.variant || variant}
-      data-size={context.size || size}
-      data-spacing={context.spacing}
-      className={cn(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
-        "w-auto min-w-0 shrink-0 px-3 focus:z-10 focus-visible:z-10",
-        "data-[spacing=0]:first:rounded-l-corner data-[spacing=0]:last:rounded-r-corner data-[spacing=0]:rounded-none data-[spacing=0]:data-[variant=outline]:border-l-0 data-[spacing=0]:data-[variant=outline]:first:border-l",
-        className,
-      )}
+      className={cn(toggleVariants(), "shrink-0", className)}
       {...props}
     >
       {children}

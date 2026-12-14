@@ -19,16 +19,6 @@ function valueToRating(value: string): 1 | -1 | null {
   return null;
 }
 
-/**
- * Selected styling for both thumbs — the primary color on the icon and the
- * outline, with no background fill (overriding the base
- * `data-[state=on]:bg-tint`). The `data-[state=on]:hover:` variants pin the
- * look so an active thumb doesn't revert to the outline hover state, and the
- * matching `data-[state=on]:` prefix lets tailwind-merge dedupe the base away.
- */
-const SELECTED =
-  "data-[state=on]:bg-transparent data-[state=on]:text-accent data-[state=on]:border-accent data-[state=on]:hover:bg-transparent data-[state=on]:hover:text-accent";
-
 interface RatingControlProps {
   articleId: number;
   /** The article's current rating projection (`1` / `-1` / `null`). */
@@ -51,27 +41,16 @@ export function RatingControl({
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
-      size="sm"
-      // Gap the two thumbs so each keeps its own full border — at the default
-      // spacing=0 the segmented group collapses the shared edge (`border-l-0`
-      // on the right item), leaving a selected right thumb with no left border
-      // to draw in the primary color.
-      spacing={1}
       value={ratingToValue(rating)}
       onValueChange={(value) =>
         rate.mutate({ id: articleId, value: valueToRating(value) })
       }
       className={className}
     >
-      <ToggleGroupItem
-        value="down"
-        aria-label="Thumbs down"
-        className={SELECTED}
-      >
+      <ToggleGroupItem value="down" aria-label="Thumbs down">
         <ThumbsDown />
       </ToggleGroupItem>
-      <ToggleGroupItem value="up" aria-label="Thumbs up" className={SELECTED}>
+      <ToggleGroupItem value="up" aria-label="Thumbs up">
         <ThumbsUp />
       </ToggleGroupItem>
     </ToggleGroup>

@@ -199,12 +199,6 @@ describe("specimen page", () => {
     );
 
     const group = section("toggle-group");
-    for (const v of ["default", "outline"]) {
-      expect(attrs(group, "data-variant"), v).toContain(v);
-    }
-    for (const s of ["default", "sm", "lg"]) {
-      expect(attrs(group, "data-size"), s).toContain(s);
-    }
     expect(group.querySelector("[data-state=on]")).not.toBeNull();
 
     const menu = section("dropdown-menu");
