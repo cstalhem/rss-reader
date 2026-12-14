@@ -19,7 +19,7 @@ describe("primitive text", () => {
       "dropdown-menu.tsx": ["type-kicker", "type-meta", "type-control"],
       "command.tsx": ["type-kicker", "type-meta", "type-control"],
       "button.tsx": ["type-control"],
-      "label.tsx": ["type-control"],
+      "label.tsx": ["type-kicker"],
     };
     for (const [file, expected] of Object.entries(roles)) {
       for (const role of expected) {

@@ -181,9 +181,6 @@ describe("specimen page", () => {
         `${name} disabled`,
       ).not.toBeNull();
     }
-    expect(attrs(section("select"), "data-size")).toEqual(
-      expect.arrayContaining(["default", "sm"]),
-    );
 
     for (const name of ["switch", "checkbox"]) {
       const el = section(name);

@@ -120,7 +120,6 @@ function AddFeedForm({ onClose }: { onClose: () => void }) {
           required
           inputMode="url"
           placeholder="https://example.com/feed.xml"
-          className="h-11 sm:h-9"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           autoFocus
@@ -181,7 +180,6 @@ function EditFeedForm({
           required
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="h-11 sm:h-9"
         />
       </Field>
       <Field>
@@ -275,7 +273,6 @@ function FolderNameForm({
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-11 sm:h-9"
           autoFocus
         />
       </Field>
