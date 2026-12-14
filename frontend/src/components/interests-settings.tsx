@@ -62,7 +62,7 @@ function InterestsForm({ initial }: { initial: Preferences }) {
       </Field>
       <Button
         type="submit"
-        className="h-11 self-end sm:h-9"
+        className="self-end"
         disabled={!isDirty || updatePreferences.isPending}
       >
         {updatePreferences.isPending ? "Saving…" : "Save"}

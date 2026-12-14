@@ -150,26 +150,10 @@ describe("specimen page", () => {
       [...el.querySelectorAll(`[${attr}]`)].map((n) => n.getAttribute(attr));
 
     const button = section("button");
-    for (const v of [
-      "default",
-      "outline",
-      "secondary",
-      "ghost",
-      "destructive",
-      "link",
-    ]) {
+    for (const v of ["default", "secondary", "ghost", "destructive"]) {
       expect(attrs(button, "data-variant"), v).toContain(v);
     }
-    for (const s of [
-      "default",
-      "xs",
-      "sm",
-      "lg",
-      "icon",
-      "icon-xs",
-      "icon-sm",
-      "icon-lg",
-    ]) {
+    for (const s of ["default", "sm", "icon", "icon-sm"]) {
       expect(attrs(button, "data-size"), s).toContain(s);
     }
     expect(button.querySelector("button:disabled")).not.toBeNull();

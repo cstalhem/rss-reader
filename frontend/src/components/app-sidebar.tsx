@@ -138,7 +138,7 @@ function GlobalUnreadCount({
 function AggregatorBadge() {
   return (
     <Badge
-      variant="outline"
+      variant="secondary"
       title="Aggregator feed"
       className="text-ink-soft px-1 py-0"
     >
@@ -300,7 +300,6 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-12"
                 aria-label="Add feed or folder"
               >
                 <Plus />
@@ -487,7 +486,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
       <SidebarFooter>
         <ScoringStatusChip />
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           className="w-full justify-start"
           asChild

@@ -77,8 +77,8 @@ export function AutoGroupReview({
               <header className="border-rule/60 flex items-center justify-between gap-2 border-b px-3 py-2">
                 <h4 className="text-sm font-semibold">{group.parent}</h4>
                 <Button
-                  size="xs"
-                  variant={isRejected ? "outline" : "ghost"}
+                  size="sm"
+                  variant={isRejected ? "secondary" : "ghost"}
                   onClick={() =>
                     setRejected((prev) => toggle(prev, group.parent))
                   }
@@ -104,7 +104,7 @@ export function AutoGroupReview({
                         {child}
                       </span>
                       <Button
-                        size="icon-xs"
+                        size="icon-sm"
                         variant="ghost"
                         aria-label={
                           dropped ? `Restore ${child}` : `Drop ${child}`
