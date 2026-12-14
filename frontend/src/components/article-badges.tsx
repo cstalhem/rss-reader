@@ -19,7 +19,10 @@ export function ReadDot({ read }: { read: boolean }) {
 
 export function ScoreChip({ score }: { score: number }) {
   return (
-    <Badge variant="secondary" className="rounded-corner type-meta px-1.5">
+    <Badge
+      variant="secondary"
+      className="rounded-corner type-meta px-space-2xs"
+    >
       {score.toFixed(1)}
     </Badge>
   );
@@ -35,7 +38,7 @@ export function CategoryChip({
   return (
     <Badge
       variant="outline"
-      className="text-ink-soft rounded-corner type-meta max-w-full items-center gap-1 truncate px-1.5"
+      className="text-ink-soft rounded-corner type-meta gap-space-2xs px-space-2xs max-w-full items-center truncate"
     >
       {needsTriage && (
         <span
@@ -64,7 +67,7 @@ export function ReaderScores({
 }) {
   if (relevance === null && quality === null) return null;
   return (
-    <dl className="font-label flex items-stretch gap-5">
+    <dl className="font-label gap-space-md flex items-stretch">
       {relevance !== null && (
         <ScoreStat label="Relevance" value={relevance.toFixed(1)} accent />
       )}
@@ -90,7 +93,7 @@ function ScoreStat({
   accent?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="gap-space-2xs flex flex-col">
       <dt className="text-ink-soft type-kicker">{label}</dt>
       <dd
         className={cn(
@@ -100,7 +103,7 @@ function ScoreStat({
       >
         {value}
         {suffix && (
-          <span className="text-ink-soft type-meta ml-0.5">{suffix}</span>
+          <span className="text-ink-soft type-meta ml-space-2xs">{suffix}</span>
         )}
       </dd>
     </div>

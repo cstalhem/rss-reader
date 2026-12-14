@@ -42,7 +42,7 @@ function BlockedRow({
     <article
       onClick={() => onOpen(article)}
       className={cn(
-        "flex cursor-pointer items-center gap-2 px-4 py-2 opacity-60",
+        "gap-space-xs px-space-md py-space-xs flex cursor-pointer items-center opacity-60",
         !isLast && "border-rule/50 border-b",
       )}
     >
@@ -62,7 +62,7 @@ function BlockedRow({
         variant="ghost"
         size="icon"
         aria-label={`Rescue "${article.title}"`}
-        className="md:rounded-corner shrink-0 rounded-full md:w-auto md:gap-1.5 md:px-3"
+        className="md:rounded-corner md:gap-space-2xs md:px-space-sm shrink-0 rounded-full md:w-auto"
         onClick={(e) => {
           e.stopPropagation();
           onRescue(article.id);
@@ -95,9 +95,9 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
   if (isPending) {
     return (
       <div className="h-full overflow-y-auto">
-        <div className="space-y-6 p-4">
+        <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
-            <div key={i} className="space-y-2">
+            <div key={i} className="space-y-space-xs">
               <Skeleton className="h-3 w-32" />
               <Skeleton className="h-5 w-[85%]" />
             </div>
@@ -113,7 +113,7 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
 
   if (articles.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center p-8">
+      <div className="p-space-xl flex h-full items-center justify-center">
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -133,7 +133,7 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
     <div className="h-full overflow-y-auto">
       {groups.map((group) => (
         <section key={group.name}>
-          <h2 className="bg-paper sticky top-0 z-[1] flex items-baseline gap-2 px-4 pt-4 pb-1.5">
+          <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1] flex items-baseline">
             <span className="text-danger/80 type-kicker">{group.name}</span>
             <span className="text-ink-soft type-meta">
               {group.articles.length} article

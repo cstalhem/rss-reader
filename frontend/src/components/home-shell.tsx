@@ -72,7 +72,7 @@ export function HomeShell() {
       <AppSidebar selection={selection} onSelect={setStored} />
       {/* The h-svh/min-h-0 constrained-height chain is the #93 shell decision. */}
       <SidebarInset className="h-svh overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+        <header className="gap-space-xs px-space-md flex h-14 shrink-0 items-center border-b">
           <SidebarTrigger />
           <h1 className="font-medium">{header}</h1>
           {selection.type !== "blocked" && (
