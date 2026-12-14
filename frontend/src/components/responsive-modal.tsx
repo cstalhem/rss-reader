@@ -57,7 +57,7 @@ export function ResponsiveModal({
           <DrawerHeader>
             <DrawerTitle>{title}</DrawerTitle>
           </DrawerHeader>
-          <div className="px-4 pb-6">{children}</div>
+          <div className="px-space-md pb-space-lg">{children}</div>
         </DrawerContent>
       </Drawer>
     );

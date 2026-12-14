@@ -41,6 +41,12 @@ const BRACKET_TEXT_SIZE = `(?<![\\w-])text-\\[(?:length:[^\\]\\s]*|\\d*\\.?\\d+(
 const textSizeMessage =
   "Raw text size: use a text role (type-control 16 px, type-meta 14 px, type-kicker for labels, or a display role).";
 
+// Spacing comes from the named steps (design system, #177 D14): `p-space-md`,
+// `gap-gutter`. `0`, `px` and `auto` pass, and widths and heights are not linted.
+const RAW_SPACING = `(?<![\\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|ml|ms|me|gap|gap-x|gap-y)-(?:(?!0(?![\\w.]))\\d+(?:\\.\\d+)?|\\[[^\\]\\s]+\\])(?![\\w-])`;
+const spacingMessage =
+  "Raw spacing: use a spacing step (space-2xs, space-xs, space-sm, space-md, space-lg, space-xl, space-2xl, space-3xl or gutter); 0, px and auto are fine.";
+
 const literalAndTemplate = (re, message) => [
   { selector: `Literal[value=/${re}/]`, message },
   { selector: `TemplateElement[value.raw=/${re}/]`, message },
@@ -74,6 +80,7 @@ const eslintConfig = defineConfig([
         ...designSelectors,
         ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
+        ...literalAndTemplate(RAW_SPACING, spacingMessage),
       ],
     },
   },

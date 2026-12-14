@@ -153,3 +153,74 @@ describe("nearest spacing step", () => {
     expect(nearest(units)).toBe(name);
   });
 });
+
+// #225: the lint rejects raw spacing in page code.
+describe("raw spacing lint", () => {
+  it.each([
+    "Zp-4",
+    "Zpx-2.5",
+    "Zpy-0.5",
+    "Zm-3",
+    "Z-mt-2",
+    "Zmx-1.5",
+    "Zgap-3",
+    "Zgap-x-2",
+    "Zgap-y-4",
+    "Zp-[10px]",
+    "Zgap-[0.5rem]",
+    "md:Zp-6",
+    "Zps-4",
+  ])("flags %s outside components/ui", async (c) => {
+    expect(await lint(withClass(c))).toHaveLength(1);
+  });
+
+  it("flags raw spacing in a template literal", async () => {
+    expect(
+      await lint("export const a = `flex ${1} Zp-4`;".replaceAll("Z", "")),
+    ).toHaveLength(1);
+  });
+
+  it.each([
+    "Zp-0",
+    "Zpx-px",
+    "Zmx-auto",
+    "Zm-0",
+    "Zgap-0",
+    "Zp-space-md",
+    "Zgap-gutter",
+    "Zw-4",
+    "Zh-10",
+    "Zsize-4",
+    "Zmin-w-0",
+    "Zmax-w-[640px]",
+    "Zw-[10px]",
+    "Zh-[calc(100%-2rem)]",
+    "Ztop-2",
+    "Zspace-y-2",
+    "Zp-px",
+  ])("passes %s", async (c) => {
+    expect(await lint(withClass(c))).toHaveLength(0);
+  });
+
+  it("passes raw spacing in components/ui", async () => {
+    expect(
+      await lint(
+        withClass("Zp-3 Zgap-1.5 Zpx-[10px]"),
+        "src/components/ui/x.tsx",
+      ),
+    ).toHaveLength(0);
+  });
+
+  it("finds none in page code", async () => {
+    const results = await eslint.lintFiles(["src/**/*.{ts,tsx}"]);
+    const found = results.flatMap((r) =>
+      r.messages
+        .filter(
+          (m) =>
+            m.ruleId === "no-restricted-syntax" && /spacing/.test(m.message),
+        )
+        .map((m) => `${r.filePath}:${m.line}`),
+    );
+    expect(found).toEqual([]);
+  });
+});

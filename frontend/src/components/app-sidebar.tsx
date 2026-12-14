@@ -140,7 +140,7 @@ function AggregatorBadge() {
     <Badge
       variant="secondary"
       title="Aggregator feed"
-      className="text-ink-soft px-1 py-0"
+      className="text-ink-soft px-space-2xs py-0"
     >
       <SatelliteDish aria-hidden />
       <span className="sr-only">Aggregator feed</span>
@@ -270,12 +270,12 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
       {/* App wordmark. h-14 + border-b matches the article-list header so the
           two top bars align across the sidebar/content divide; the primary-color
           icon and semibold mark set it apart from the muted nav rows below. */}
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+      <div className="gap-space-xs px-space-md flex h-14 shrink-0 items-center border-b">
         <Rss className="text-accent size-5" />
         <span className="type-control tracking-tight">RSS Reader</span>
       </div>
       <SidebarHeader>
-        <div className="flex items-center gap-2">
+        <div className="gap-space-xs flex items-center">
           <SidebarMenu className="flex-1">
             <SidebarMenuItem>
               <SidebarMenuButton
@@ -331,7 +331,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
       <SidebarContent>
         {isError ? (
           <SidebarGroup>
-            <p className="text-ink-soft type-meta px-2">
+            <p className="text-ink-soft type-meta px-space-xs">
               Couldn&apos;t load feeds. Retrying…
             </p>
           </SidebarGroup>
@@ -363,7 +363,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
                           the folder, sibling SidebarMenuActions hold the
                           collapse chevron and the always-visible ellipsis menu.
                           Siblings (not nested) avoid a <button> inside a
-                          <button>. The registry gutter (pr-8) only accounts
+                          <button>. The registry gutter (pr-space-xl) only accounts
                           for one action, so widen it to clear both — same
                           variant stack so tailwind-merge dedupes. The ellipsis
                           sits at the registry position (right-1) to align with
@@ -374,7 +374,7 @@ export function AppSidebar({ selection, onSelect }: AppSidebarProps) {
                           onClick={() =>
                             onSelect({ type: "folder", id: folder.id })
                           }
-                          className="group-has-data-[sidebar=menu-action]/menu-item:pr-14"
+                          className="group-has-data-[sidebar=menu-action]/menu-item:pr-space-2xl"
                         >
                           {isFolderSelected(selection, folder.id) && (
                             <ActiveIndicator />
