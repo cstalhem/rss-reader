@@ -57,7 +57,7 @@ Labels are sentence case in `type-control` at weight 500. A red Cancel is wrong:
 
 **Fields**: input, textarea and select trigger are a strip of `tint` at half strength with an `ink-soft` line under it, at least 44 px tall, with `type-control` text at every width. An invalid field turns the line `danger`; there is no ring.
 
-**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or focus-ring classes. Rows of menus, search lists and open selects keep `outline-hidden` and show the `tint` highlight instead.
+**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or focus-ring classes. Rows of menus, search lists and open selects, the panels of dialogs, sheets and drawers, and the command input keep `outline-hidden`; rows show the `tint` highlight instead.
 
 ## Typefaces
 
