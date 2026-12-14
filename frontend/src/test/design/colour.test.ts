@@ -15,7 +15,7 @@ const PALETTE = {
   ink: ["#291c14", "#efeae2"],
   "ink-soft": ["#66574e", "#bbaea5"],
   rule: ["#d5d4d2", "#3f3a36"],
-  accent: ["#b25200", "#ff9138"],
+  accent: ["#ae5000", "#ff9138"],
   "accent-strong": ["#e06d00", "#f37513"],
   note: ["#3e6084", "#89c3ff"],
   highlight: ["#ffdec0", "#683b18"],
@@ -29,7 +29,23 @@ const PALETTE = {
   "danger-wash": ["#fee8e8", "#482425"],
 } as const;
 
-const ROLES = Object.keys(PALETTE);
+/** `checked` resolves to another role in each theme (#213 D4: accent-strong light, ink dark). */
+const CHECKED = { light: "accent-strong", dark: "ink" } as const;
+
+const ROLES = [...Object.keys(PALETTE), "checked"];
+
+/** WCAG 2.x relative luminance and contrast ratio of two #rrggbb colours. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 /** Declarations of every rule whose selector (whitespace-collapsed) equals `selector`. */
 function declarations(selector: string): Record<string, string> {
@@ -44,8 +60,8 @@ function declarations(selector: string): Record<string, string> {
 }
 
 describe("colour roles", () => {
-  it("defines the 18 roles at :root and .dark with the Espresso & Orange values", () => {
-    expect(ROLES).toHaveLength(18);
+  it("defines the 19 roles at :root and .dark with the Espresso & Orange values", () => {
+    expect(ROLES).toHaveLength(19);
     const light = declarations(":root");
     const dark = declarations(".dark");
     for (const [role, [l, d]] of Object.entries(PALETTE)) {
@@ -54,7 +70,19 @@ describe("colour roles", () => {
     }
   });
 
-  it("maps exactly the 18 roles to colour utilities", () => {
+  it("points checked at accent-strong in the light theme and ink in the dark", () => {
+    expect(declarations(":root")["--checked"]).toBe(`var(--${CHECKED.light})`);
+    expect(declarations(".dark")["--checked"]).toBe(`var(--${CHECKED.dark})`);
+  });
+
+  it("measures accent text on tint at 4.5:1 or more in the light theme", () => {
+    const light = declarations(":root");
+    expect(contrast(light["--accent"], light["--tint"])).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+
+  it("maps exactly the 19 roles to colour utilities", () => {
     const theme = css.match(/@theme inline\s*\{([^}]*)\}/)![1];
     const mapped = [...theme.matchAll(/--color-([\w-]+)\s*:\s*([^;]+);/g)].map(
       ([, name, v]) => [name, v.trim()],
