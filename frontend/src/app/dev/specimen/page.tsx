@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -376,6 +377,7 @@ export default function SpecimenPage() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <div className="h-space-3xl my-space-3xl" />
         <div className="h-space-3xl" />
       </Specimen>
 
@@ -429,6 +431,9 @@ export default function SpecimenPage() {
                 <DrawerDescription>Pick what to show.</DrawerDescription>
               </DrawerHeader>
               <DrawerFooter>
+                <DrawerClose asChild>
+                  <Button variant="ghost">Cancel</Button>
+                </DrawerClose>
                 <Button>Apply</Button>
               </DrawerFooter>
             </DrawerContent>
