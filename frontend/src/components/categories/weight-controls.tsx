@@ -76,11 +76,7 @@ export function WeightControl({
             className={cn(
               "border-rule inline-flex min-w-0 items-center justify-center gap-1 border-r px-2 py-1.5 text-xs whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-50",
               fullWidth && "flex-1 md:flex-none",
-              active
-                ? weight === "block"
-                  ? "bg-danger text-paper"
-                  : "bg-accent-strong text-paper"
-                : "text-ink-soft hover:bg-tint",
+              active ? "bg-ink text-paper" : "text-ink-soft hover:bg-tint",
             )}
           >
             <Icon className="size-3.5 shrink-0" />

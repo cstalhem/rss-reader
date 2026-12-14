@@ -279,9 +279,7 @@ export function TriageTab() {
       <div className="flex items-center gap-2">
         <h3 className="text-base font-semibold">New categories</h3>
         {visible.length > 0 && (
-          <Badge variant="default" className="rounded-full">
-            {visible.length} new
-          </Badge>
+          <Badge variant="count">{visible.length} new</Badge>
         )}
       </div>
 

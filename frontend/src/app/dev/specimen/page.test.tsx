@@ -159,14 +159,7 @@ describe("specimen page", () => {
     expect(button.querySelector("button:disabled")).not.toBeNull();
 
     const badge = section("badge");
-    for (const v of [
-      "default",
-      "secondary",
-      "destructive",
-      "outline",
-      "ghost",
-      "link",
-    ]) {
+    for (const v of ["default", "secondary", "outline", "count"]) {
       expect(attrs(badge, "data-variant"), v).toContain(v);
     }
 
