@@ -17,6 +17,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      richColors
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -30,6 +31,18 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--ink)",
           "--normal-border": "var(--rule)",
           "--border-radius": "var(--corner)",
+          "--success-bg": "var(--success-wash)",
+          "--success-text": "var(--success)",
+          "--success-border": "var(--success)",
+          "--info-bg": "var(--info-wash)",
+          "--info-text": "var(--info)",
+          "--info-border": "var(--info)",
+          "--warning-bg": "var(--warning-wash)",
+          "--warning-text": "var(--warning)",
+          "--warning-border": "var(--warning)",
+          "--error-bg": "var(--danger-wash)",
+          "--error-text": "var(--danger)",
+          "--error-border": "var(--danger)",
         } as React.CSSProperties
       }
       // Sonner's own stylesheet casts a shadow; an inline style outranks it.

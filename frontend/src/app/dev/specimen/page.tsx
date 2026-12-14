@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerFooter,
@@ -440,6 +441,9 @@ export default function SpecimenPage() {
                 <DrawerDescription>Pick what to show.</DrawerDescription>
               </DrawerHeader>
               <DrawerFooter>
+                <DrawerClose asChild>
+                  <Button variant="ghost">Cancel</Button>
+                </DrawerClose>
                 <Button>Apply</Button>
               </DrawerFooter>
             </DrawerContent>
