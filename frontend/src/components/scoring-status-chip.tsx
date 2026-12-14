@@ -18,7 +18,7 @@ export function ScoringStatusChip() {
     <div
       role="status"
       aria-live="polite"
-      className="text-ink-soft mb-2 flex items-center gap-2 px-2 text-xs"
+      className="text-ink-soft type-meta mb-2 flex items-center gap-2 px-2"
     >
       <span aria-hidden>
         Processing <span className="tabular-nums">{pending}</span>{" "}

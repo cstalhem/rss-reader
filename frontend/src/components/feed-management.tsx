@@ -228,7 +228,7 @@ function DeleteFeedConfirm({
         deleteFeed.mutate(feed.id, { onSuccess: onClose });
       }}
     >
-      <p className="text-sm">
+      <p className="type-meta">
         Delete <span className="font-medium">{feed.title}</span> and its
         articles? This can&apos;t be undone.
       </p>
@@ -336,7 +336,7 @@ function DeleteFolderConfirm({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm">
+      <p className="type-meta">
         Delete <span className="font-medium">{folder.name}</span>?
         {feedCount > 0 && (
           <>

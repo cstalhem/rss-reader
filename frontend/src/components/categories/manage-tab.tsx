@@ -47,10 +47,10 @@ function CategoryRow({
           onCheckedChange={onToggle}
           aria-label={`Select ${category.display_name}`}
         />
-        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+        <span className="type-meta min-w-0 flex-1 truncate">
           {category.display_name}
         </span>
-        <span className="text-ink-soft text-xs tabular-nums">
+        <span className="text-ink-soft type-meta tabular-nums">
           {category.article_count} articles
         </span>
         {onRemoveFromGroup && (
@@ -204,8 +204,8 @@ export function ManageTab() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h3 className="text-base font-semibold">Manage categories</h3>
-          <p className="text-ink-soft text-sm">
+          <h3 className="type-control">Manage categories</h3>
+          <p className="text-ink-soft type-meta">
             Set each category&apos;s weight and organize them into groups.
             Weight is an ordinal scale: Block &lt; Reduce &lt; Normal &lt; Boost
             &lt; Max.
@@ -221,7 +221,7 @@ export function ManageTab() {
         </Button>
       </div>
 
-      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner flex items-start gap-2 border px-3 py-2 text-xs">
+      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner type-meta flex items-start gap-2 border px-3 py-2">
         <Info className="mt-0.5 size-3.5 shrink-0" />
         <span>
           Groups are for display only. They organize this list into shelves and{" "}
@@ -236,7 +236,7 @@ export function ManageTab() {
           can be long enough to scroll past it on desktop too), with an opaque
           background so rows scroll underneath it. */}
       <div className="bg-paper border-rule rounded-corner sticky top-0 z-10 flex flex-wrap items-center gap-2 border px-3 py-2">
-        <span className="text-ink-soft text-sm tabular-nums">
+        <span className="text-ink-soft type-meta tabular-nums">
           {selected.size > 0
             ? `${selected.size} selected`
             : "Select categories to edit"}
@@ -254,7 +254,7 @@ export function ManageTab() {
                 type="button"
                 disabled={bulkUpdate.isPending}
                 onClick={() => applyBatchWeight(weight)}
-                className="border-rule text-ink-soft hover:bg-tint border-r px-2 py-1 text-xs transition-colors last:border-r-0 disabled:opacity-50"
+                className="border-rule text-ink-soft hover:bg-tint type-meta border-r px-2 py-1 transition-colors last:border-r-0 disabled:opacity-50"
               >
                 {CATEGORY_WEIGHT_LABEL[weight]}
               </button>
@@ -291,7 +291,7 @@ export function ManageTab() {
       </div>
 
       {isLoading ? (
-        <p className="text-ink-soft text-sm">Loading…</p>
+        <p className="text-ink-soft type-meta">Loading…</p>
       ) : (
         <div className="flex flex-col gap-5">
           {shelves.map((shelf) => (
@@ -302,10 +302,10 @@ export function ManageTab() {
               <header className="bg-tint border-rule/60 flex items-center justify-between gap-2 border-b px-3.5 py-2.5">
                 <div className="flex min-w-0 items-center gap-2">
                   <Folder className="text-ink-soft size-4 shrink-0" />
-                  <h4 className="truncate text-sm font-semibold">
+                  <h4 className="type-meta truncate">
                     {shelf.parent.display_name}
                   </h4>
-                  <span className="text-ink-soft text-xs tabular-nums">
+                  <span className="text-ink-soft type-meta tabular-nums">
                     {shelf.children.length}
                   </span>
                 </div>
@@ -337,11 +337,9 @@ export function ManageTab() {
           ))}
 
           <section className="flex flex-col gap-1">
-            <h4 className="text-ink-soft text-xs font-semibold tracking-wider uppercase">
-              Ungrouped
-            </h4>
+            <h4 className="text-ink-soft type-kicker">Ungrouped</h4>
             {ungrouped.length === 0 ? (
-              <p className="text-ink-soft py-2 text-sm">
+              <p className="text-ink-soft type-meta py-2">
                 Everything is grouped.
               </p>
             ) : (

@@ -72,12 +72,12 @@ export function GeneralSettings() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-lg font-semibold">General</h2>
+      <h2 className="type-title">General</h2>
 
       {isPending ? (
         <Skeleton className="h-20 w-full" />
       ) : isError ? (
-        <p className="text-ink-soft text-sm">
+        <p className="text-ink-soft type-meta">
           Couldn&apos;t load your settings. Retrying…
         </p>
       ) : (

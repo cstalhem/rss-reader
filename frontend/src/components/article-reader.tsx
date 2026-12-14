@@ -95,7 +95,7 @@ export function ArticleReader({
             <div>
               {/* Overline: live read status + category chips, above the headline */}
               <div className="mb-3 flex flex-wrap items-center gap-1.5">
-                <span className="text-ink-soft mr-1 flex items-center gap-1.5 text-xs">
+                <span className="text-ink-soft type-meta mr-1 flex items-center gap-1.5">
                   <ReadDot read={isRead} />
                   {isRead ? "Read" : "Unread"}
                 </span>
@@ -120,10 +120,8 @@ export function ArticleReader({
                 </Button>
               </div>
 
-              <h1 className="font-display text-3xl leading-tight font-bold">
-                {article.title}
-              </h1>
-              <p className="text-ink-soft mt-2 text-sm">
+              <h1 className="type-heading leading-tight">{article.title}</h1>
+              <p className="text-ink-soft type-meta mt-2">
                 {article.feed_title} · {formatAge(article.published_at)}
               </p>
 
@@ -140,7 +138,7 @@ export function ArticleReader({
                   />
                 </div>
                 {article.score_reasoning !== null && (
-                  <blockquote className="text-ink-soft font-text border-l-2 pl-3 text-sm italic">
+                  <blockquote className="text-ink-soft type-meta border-l-2 pl-3 italic">
                     {article.score_reasoning}
                   </blockquote>
                 )}
@@ -148,7 +146,7 @@ export function ArticleReader({
             </div>
 
             {detailQuery.isError ? (
-              <p className="text-ink-soft mt-8 text-sm">
+              <p className="text-ink-soft type-meta mt-8">
                 Couldn&apos;t load this article.{" "}
                 <a
                   href={article.url}
@@ -171,7 +169,7 @@ export function ArticleReader({
                 <Skeleton className="h-4 w-[60%]" />
               </div>
             ) : bodyHtml === null ? (
-              <p className="text-ink-soft mt-8 text-sm">
+              <p className="text-ink-soft type-meta mt-8">
                 This article has no content.{" "}
                 <a
                   href={article.url}

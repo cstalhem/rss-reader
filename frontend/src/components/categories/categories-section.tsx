@@ -25,7 +25,7 @@ export function CategoriesSection() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-lg font-semibold">Categories</h2>
+      <h2 className="type-title">Categories</h2>
 
       <div
         role="tablist"
@@ -42,7 +42,7 @@ export function CategoriesSection() {
               aria-selected={active}
               onClick={() => setTab(t.key)}
               className={cn(
-                "-mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm transition-colors",
+                "type-meta -mb-px flex items-center gap-1.5 border-b-2 px-3 py-2 transition-colors",
                 active
                   ? "border-accent text-ink font-medium"
                   : "text-ink-soft hover:text-ink border-transparent",

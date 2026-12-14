@@ -47,10 +47,8 @@ function BlockedRow({
       )}
     >
       <div className="min-w-0 flex-1">
-        <h3 className="font-display truncate text-base leading-snug">
-          {article.title}
-        </h3>
-        <p className="text-ink-soft truncate text-xs">
+        <h3 className="type-control truncate leading-snug">{article.title}</h3>
+        <p className="text-ink-soft type-meta truncate">
           {meta}
           {also.length > 0 && (
             <span className="text-danger/70">
@@ -136,10 +134,8 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
       {groups.map((group) => (
         <section key={group.name}>
           <h2 className="bg-paper sticky top-0 z-[1] flex items-baseline gap-2 px-4 pt-4 pb-1.5">
-            <span className="text-danger/80 text-xs font-semibold tracking-wide uppercase">
-              {group.name}
-            </span>
-            <span className="text-ink-soft text-xs">
+            <span className="text-danger/80 type-kicker">{group.name}</span>
+            <span className="text-ink-soft type-meta">
               {group.articles.length} article
               {group.articles.length === 1 ? "" : "s"}
             </span>

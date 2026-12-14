@@ -77,7 +77,7 @@ export function InterestsSettings() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-lg font-semibold">Interests</h2>
+      <h2 className="type-title">Interests</h2>
 
       {isPending ? (
         <div className="flex flex-col gap-5">
@@ -85,7 +85,7 @@ export function InterestsSettings() {
           <Skeleton className="h-32 w-full" />
         </div>
       ) : isError ? (
-        <p className="text-ink-soft text-sm">
+        <p className="text-ink-soft type-meta">
           Couldn&apos;t load your interests. Retrying…
         </p>
       ) : (

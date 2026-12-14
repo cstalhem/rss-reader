@@ -92,7 +92,7 @@ export function RenameModal({
         />
       </Field>
       {collision && (
-        <div className="border-danger/30 bg-danger/5 rounded-corner flex flex-col gap-2 border p-3 text-sm">
+        <div className="border-danger/30 bg-danger/5 rounded-corner type-meta flex flex-col gap-2 border p-3">
           <p className="text-ink">
             &ldquo;{collision.display_name}&rdquo; already exists — merge into
             it instead?
@@ -176,14 +176,14 @@ export function MergeModal({
   if (target) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-center gap-3 text-sm font-medium">
+        <div className="type-meta flex items-center justify-center gap-3">
           <span className="text-ink-soft line-through">
             {source?.display_name}
           </span>
           <ArrowRight className="text-ink-soft size-4" />
           <span>{target.display_name}</span>
         </div>
-        <div className="bg-tint/40 rounded-corner p-3 text-sm">
+        <div className="bg-tint/40 rounded-corner type-meta p-3">
           <p>
             <span className="font-semibold tabular-nums">
               {source?.article_count}
@@ -218,7 +218,7 @@ export function MergeModal({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-ink-soft text-sm">
+      <p className="text-ink-soft type-meta">
         Merge &ldquo;{source?.display_name}&rdquo; into which category?
       </p>
       <Command className="border-rule rounded-corner border">
@@ -233,7 +233,7 @@ export function MergeModal({
                 onSelect={() => setTarget(c)}
               >
                 <span className="flex-1">{c.display_name}</span>
-                <span className="text-ink-soft text-xs tabular-nums">
+                <span className="text-ink-soft type-meta tabular-nums">
                   {c.article_count}
                 </span>
               </CommandItem>
