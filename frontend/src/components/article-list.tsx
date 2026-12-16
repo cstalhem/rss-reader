@@ -229,10 +229,8 @@ export function ArticleList({
   }
 
   return (
-    // pb-space-3xl on mobile clears the floating ReadFilterToggle bar (home-shell.tsx,
-    // max-md:fixed bottom-6) so the last row / Load-more isn't hidden behind it.
     <div
-      className="pb-space-3xl h-full overflow-y-auto md:pb-0"
+      className="h-full overflow-y-auto"
       data-density={readerOpen ? "dense" : "rest"}
     >
       {groups.map((group) => (
