@@ -106,7 +106,7 @@ export function SectionLine({
             variant="ghost"
             size="sm"
             aria-current={section.marked ? "true" : undefined}
-            className="aria-[current=true]:bg-tint max-w-32 aria-[current=true]:font-semibold"
+            className="aria-[current=true]:bg-tint max-w-32"
             onClick={() => onSelect(section.scope)}
           >
             <span className="truncate">{section.name}</span>

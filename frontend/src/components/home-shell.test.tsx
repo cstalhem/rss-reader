@@ -78,13 +78,17 @@ beforeEach(() => {
   vi.unstubAllGlobals();
 });
 
-// The default fixtures have no folder articles, so give folder 1 its own.
+// The default fixtures have no folder articles, so give folder 1 its own;
+// every other scope keeps a few of the default articles.
 function folderHasArticles() {
   server.use(
     http.get("/api/articles", ({ request }) => {
       const params = new URL(request.url).searchParams;
       if (params.get("folder_id") !== "1")
-        return HttpResponse.json({ items: [], has_more: false });
+        return HttpResponse.json({
+          items: mockArticles.slice(0, 3),
+          has_more: false,
+        });
       const read = params.get("is_read") === "true";
       const title = read ? "Read in Tech" : "Unread in Tech";
       return HttpResponse.json({
@@ -172,19 +176,27 @@ describe("HomeShell section line", () => {
   });
 
   it("keeps an open article open when another scope or the other filter is chosen", async () => {
+    folderHasArticles();
     const user = userEvent.setup();
     renderWithProviders(<HomeShell />);
     const rows = await screen.findAllByRole("article");
     await user.click(rows[0]);
     await screen.findAllByRole("button", { name: "Close" });
 
+    // Another scope: the list changes, the article stays open.
     await user.click(await section(/^Tech/));
-    await user.click(screen.getByRole("radio", { name: /Read$/ }));
-
+    expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
     expect(
       screen.getAllByRole("button", { name: "Close" }).length,
     ).toBeGreaterThan(0);
-    expect(marked()[0]).toHaveTextContent("Tech");
+
+    // The other filter: the list changes again, the article stays open.
+    await user.click(screen.getByRole("radio", { name: /Read$/ }));
+    expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
+    expect(screen.queryByText("Unread in Tech")).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Close" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("keeps the scope but resets the filter to Unread on a reload", async () => {
