@@ -8,7 +8,6 @@ paths: ["frontend/**"]
 
 - After creating a new worktree, run `cd frontend && bun install` — `node_modules` is not shared across worktrees.
 - `suppressHydrationWarning` on `<html>` in `layout.tsx` is required (next-themes). Do NOT remove.
-- Never read `localStorage` in `useState` initializer — causes hydration mismatch. Use the `useLocalStorage` hook.
 - Server Components cannot pass functions to Client Components. Only serializable data crosses the boundary.
 - API URLs are relative everywhere (same-origin). Dev uses a phase-gated `rewrites()` proxy (`/api` → `localhost:8912`) in `next.config.ts`; prod uses the reverse proxy. No `NEXT_PUBLIC_*` API URL.
 - `"use client"` on interactive components only. `layout.tsx` and `page.tsx` are Server Components.

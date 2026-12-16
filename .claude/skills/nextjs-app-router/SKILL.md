@@ -1,6 +1,6 @@
 ---
 name: nextjs-app-router
-description: Next.js App Router patterns — Server vs Client components, "use client" boundaries, dev API proxy, next/font network requirement, theming architecture, localStorage hydration
+description: Next.js App Router patterns — Server vs Client components, "use client" boundaries, dev API proxy, next/font network requirement, theming architecture
 ---
 
 # Next.js App Router
@@ -49,22 +49,6 @@ The theme is **system-decided** via next-themes (`defaultTheme="system"`, `enabl
 Fonts are mapped in `@theme inline` too (`--font-label: var(--font-public-sans)`); the names are in the `design-system` skill.
 
 ## Anti-Patterns
-
-### Reading `localStorage` in `useState` Initializer
-
-```tsx
-// BAD — server renders "default", client reads "stored-value" → hydration mismatch
-const [value, setValue] = useState(localStorage.getItem("key") || "default");
-
-// GOOD — initialize with default, sync from localStorage after hydration
-const [value, setValue] = useState("default");
-useEffect(() => {
-  const stored = localStorage.getItem("key");
-  if (stored) setValue(stored);
-}, []);
-```
-
-This pattern is encapsulated in `hooks/useLocalStorage.ts`. Always use the hook rather than reimplementing.
 
 ### Passing Functions Through the Server/Client Boundary
 
