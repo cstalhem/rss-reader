@@ -105,7 +105,7 @@ describe("HomeShell scope in the address", () => {
   });
 
   it("keeps the scope but resets the filter to Unread on a reload", async () => {
-    nav.reset("/?feed=1");
+    nav.reset("/?scope=feed-1");
     const user = userEvent.setup();
     const first = renderWithProviders(<HomeShell />);
 
@@ -120,7 +120,7 @@ describe("HomeShell scope in the address", () => {
   });
 
   it("shows All articles and replaces the address when it names a missing feed", async () => {
-    nav.reset("/?feed=999");
+    nav.reset("/?scope=feed-999");
     renderWithProviders(<HomeShell />);
 
     await waitFor(() => expect(currentUrl()).toBe("/"));
@@ -129,8 +129,17 @@ describe("HomeShell scope in the address", () => {
     expect(nav.state.entries).toHaveLength(1);
   });
 
+  it("does the same for an address that does not parse", async () => {
+    nav.reset("/?scope=feed-abc");
+    renderWithProviders(<HomeShell />);
+
+    await waitFor(() => expect(currentUrl()).toBe("/"));
+    expect(heading()).toHaveTextContent("All articles");
+    expect(nav.state.entries).toHaveLength(1);
+  });
+
   it("does the same for a missing folder", async () => {
-    nav.reset("/?folder=999");
+    nav.reset("/?scope=folder-999");
     renderWithProviders(<HomeShell />);
 
     await waitFor(() => expect(currentUrl()).toBe("/"));

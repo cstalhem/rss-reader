@@ -6,16 +6,16 @@ import {
 } from "@/lib/types";
 
 /**
- * Read the scope from the address's search params: `?feed=<id>`,
- * `?folder=<id>`, `?blocked`. Anything else, including a bare address or a
- * non-numeric id, is All articles.
+ * Read the scope from the address's `scope` search param: `feed-<id>`,
+ * `folder-<id>`, `blocked` or `all`. Anything else, including a bare address
+ * or a non-numeric id, is All articles.
  */
 export function selectionFromSearch(params: URLSearchParams): FeedSelection {
-  if (params.has("blocked")) return { type: "blocked" };
-  for (const type of ["feed", "folder"] as const) {
-    const raw = params.get(type);
-    if (raw !== null && /^\d+$/.test(raw)) return { type, id: Number(raw) };
-  }
+  const scope = params.get("scope");
+  if (scope === "blocked") return { type: "blocked" };
+  const match = scope?.match(/^(feed|folder)-(\d+)$/);
+  if (match)
+    return { type: match[1] as "feed" | "folder", id: Number(match[2]) };
   return ALL_ARTICLES_SELECTION;
 }
 
@@ -23,11 +23,10 @@ export function selectionFromSearch(params: URLSearchParams): FeedSelection {
 export function selectionToHref(selection: FeedSelection): string {
   switch (selection.type) {
     case "feed":
-      return `/?feed=${selection.id}`;
     case "folder":
-      return `/?folder=${selection.id}`;
+      return `/?scope=${selection.type}-${selection.id}`;
     case "blocked":
-      return "/?blocked";
+      return "/?scope=blocked";
     default:
       return "/";
   }

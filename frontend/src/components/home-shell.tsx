@@ -54,14 +54,18 @@ export function HomeShell() {
   });
   const header = selectionName(selection, feeds, folders);
 
-  // Replace (not push) a healed address, so the dead one is not a step in Back.
-  // Legitimate external-system sync (the router); guarded on inequality so it
-  // runs once per heal, never in a loop.
+  // Replace (not push) an address that is not the canonical one for the scope
+  // shown (a missing feed or folder, a malformed value), so it is not a step in
+  // Back. Legitimate external-system sync (the router); guarded on inequality
+  // so it runs once per heal, never in a loop.
+  const query = searchParams.toString();
+  const currentHref = query ? `/?${query}` : "/";
+  const canonicalHref = selectionToHref(selection);
   useEffect(() => {
-    if (selection !== addressed) {
-      router.replace(selectionToHref(selection));
+    if (currentHref !== canonicalHref) {
+      router.replace(canonicalHref);
     }
-  }, [selection, addressed, router]);
+  }, [currentHref, canonicalHref, router]);
 
   // A change of scope is a new step in Back.
   const select = (next: FeedSelection) => router.push(selectionToHref(next));

@@ -44,10 +44,12 @@ const NOT_LOADED = { feedsLoaded: false, foldersLoaded: false };
 describe("selectionFromSearch / selectionToHref", () => {
   it.each<[string, FeedSelection]>([
     ["", { type: "all" }],
-    ["feed=3", { type: "feed", id: 3 }],
-    ["folder=7", { type: "folder", id: 7 }],
-    ["blocked", { type: "blocked" }],
-    ["feed=abc", { type: "all" }],
+    ["scope=all", { type: "all" }],
+    ["scope=feed-3", { type: "feed", id: 3 }],
+    ["scope=folder-7", { type: "folder", id: 7 }],
+    ["scope=blocked", { type: "blocked" }],
+    ["scope=feed-abc", { type: "all" }],
+    ["feed=3", { type: "all" }],
   ])("reads %j", (search, expected) => {
     expect(selectionFromSearch(new URLSearchParams(search))).toEqual(expected);
   });
