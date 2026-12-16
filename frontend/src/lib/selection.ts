@@ -6,18 +6,31 @@ import {
 } from "@/lib/types";
 
 /**
- * Type guard for a `FeedSelection`, used to validate JSON read from storage.
- * The discriminant must be one of the known kinds, and feed/folder selections
- * must carry a numeric `id`.
+ * Read the scope from the address's search params: `?feed=<id>`,
+ * `?folder=<id>`, `?blocked`. Anything else, including a bare address or a
+ * non-numeric id, is All articles.
  */
-export function isFeedSelection(value: unknown): value is FeedSelection {
-  if (typeof value !== "object" || value === null) return false;
-  const { type } = value as { type?: unknown };
-  if (type === "all" || type === "blocked") return true;
-  if (type === "feed" || type === "folder") {
-    return typeof (value as { id?: unknown }).id === "number";
+export function selectionFromSearch(params: URLSearchParams): FeedSelection {
+  if (params.has("blocked")) return { type: "blocked" };
+  for (const type of ["feed", "folder"] as const) {
+    const raw = params.get(type);
+    if (raw !== null && /^\d+$/.test(raw)) return { type, id: Number(raw) };
   }
-  return false;
+  return ALL_ARTICLES_SELECTION;
+}
+
+/** The address (path and query) that names `selection`; All articles is the bare `/`. */
+export function selectionToHref(selection: FeedSelection): string {
+  switch (selection.type) {
+    case "feed":
+      return `/?feed=${selection.id}`;
+    case "folder":
+      return `/?folder=${selection.id}`;
+    case "blocked":
+      return "/?blocked";
+    default:
+      return "/";
+  }
 }
 
 /** True when `selection` targets this feed. */
@@ -48,10 +61,10 @@ export interface SelectionDataStatus {
 }
 
 /**
- * Fall back to "All articles" when the stored selection points at a feed or
+ * Fall back to "All articles" when the addressed selection points at a feed or
  * folder that no longer exists. Loading is passed in explicitly (not inferred
- * from empty arrays): while the relevant list is not loaded the stored
- * selection is kept to avoid clobbering it during fetch; once loaded, an absent
+ * from empty arrays): while the relevant list is not loaded the selection is
+ * kept to avoid clobbering it during fetch; once loaded, an absent
  * id — including when the list is genuinely empty — falls back to All articles.
  */
 export function resolveSelection(

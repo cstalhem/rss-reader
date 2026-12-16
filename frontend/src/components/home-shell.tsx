@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
@@ -14,28 +15,23 @@ import {
 } from "@/components/ui/sidebar";
 import { useFeeds } from "@/hooks/useFeeds";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
-  isFeedSelection,
   resolveSelection,
+  selectionFromSearch,
   selectionName,
+  selectionToHref,
 } from "@/lib/selection";
 import {
-  ALL_ARTICLES_SELECTION,
   type ArticleListItem,
   type FeedSelection,
   type ReadFilter,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const SELECTION_STORAGE_KEY = "rss-reader:selection";
-
 export function HomeShell() {
-  const [stored, setStored] = useLocalStorage<FeedSelection>(
-    SELECTION_STORAGE_KEY,
-    ALL_ARTICLES_SELECTION,
-    isFeedSelection,
-  );
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const addressed = selectionFromSearch(searchParams);
 
   const feedsQuery = useFeeds();
   const foldersQuery = useFeedFolders();
@@ -50,26 +46,29 @@ export function HomeShell() {
   // a session, so no effect resets it on selection change.
   const [readFilter, setReadFilter] = useState<ReadFilter>("unread");
 
-  // Fall back to All articles if the stored selection points at a
-  // feed/folder that no longer exists (validated once data has loaded).
-  const selection = resolveSelection(stored, feeds, folders, {
+  // Fall back to All articles if the address names a feed/folder that does not
+  // exist (validated once data has loaded).
+  const selection = resolveSelection(addressed, feeds, folders, {
     feedsLoaded: feedsQuery.isSuccess,
     foldersLoaded: foldersQuery.isSuccess,
   });
   const header = selectionName(selection, feeds, folders);
 
-  // Persist a healed selection back to storage so the stale id doesn't linger.
-  // Legitimate external-system sync (localStorage); guarded on inequality so it
+  // Replace (not push) a healed address, so the dead one is not a step in Back.
+  // Legitimate external-system sync (the router); guarded on inequality so it
   // runs once per heal, never in a loop.
   useEffect(() => {
-    if (selection !== stored) {
-      setStored(selection);
+    if (selection !== addressed) {
+      router.replace(selectionToHref(selection));
     }
-  }, [selection, stored, setStored]);
+  }, [selection, addressed, router]);
+
+  // A change of scope is a new step in Back.
+  const select = (next: FeedSelection) => router.push(selectionToHref(next));
 
   return (
     <SidebarProvider>
-      <AppSidebar selection={selection} onSelect={setStored} />
+      <AppSidebar selection={selection} onSelect={select} />
       {/* The h-svh/min-h-0 constrained-height chain is the #93 shell decision. */}
       <SidebarInset className="h-svh overflow-hidden">
         <header className="gap-space-xs px-space-md flex h-14 shrink-0 items-center border-b">
