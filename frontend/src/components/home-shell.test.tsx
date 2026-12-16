@@ -1,6 +1,12 @@
+import { http, HttpResponse } from "msw";
 import { useSyncExternalStore } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeShell } from "@/components/home-shell";
+import {
+  mockArticles,
+  mockBlockedArticles,
+} from "@/test/mocks/handlers/articles";
+import { server } from "@/test/mocks/server";
 import { renderWithProviders, screen, userEvent, waitFor } from "@/test/utils";
 
 // A tiny in-memory browser history behind next/navigation, so the tests assert
@@ -72,11 +78,37 @@ beforeEach(() => {
   vi.unstubAllGlobals();
 });
 
-const heading = () => screen.getByRole("heading", { level: 1 });
-const currentUrl = () => nav.state.entries[nav.state.index];
+// The default fixtures have no folder articles, so give folder 1 its own;
+// every other scope keeps a few of the default articles.
+function folderHasArticles() {
+  server.use(
+    http.get("/api/articles", ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      if (params.get("folder_id") !== "1")
+        return HttpResponse.json({
+          items: mockArticles.slice(0, 3),
+          has_more: false,
+        });
+      const read = params.get("is_read") === "true";
+      const title = read ? "Read in Tech" : "Unread in Tech";
+      return HttpResponse.json({
+        items: [{ ...mockArticles[0], id: 900, title, is_read: read }],
+        has_more: false,
+      });
+    }),
+  );
+}
 
-describe("HomeShell scope in the address", () => {
-  it("shows All articles on Unread for a bare address, whatever an older visit stored", async () => {
+const currentUrl = () => nav.state.entries[nav.state.index];
+const marked = () =>
+  screen
+    .getAllByRole("button")
+    .filter((b) => b.getAttribute("aria-current") === "true");
+const section = (name: RegExp | string) =>
+  screen.findByRole("button", { name });
+
+describe("HomeShell section line", () => {
+  it("marks All on a bare address, whatever an older visit stored, with the filter on Unread", async () => {
     // The scope used to live in local storage; the address is now the only home.
     const store = new Map([
       ["rss-reader:selection", JSON.stringify({ type: "feed", id: 1 })],
@@ -87,44 +119,107 @@ describe("HomeShell scope in the address", () => {
       removeItem: (k: string) => store.delete(k),
     });
     renderWithProviders(<HomeShell />);
-    await screen.findByText("Example Feed");
+    await section(/^Tech/);
 
-    expect(heading()).toHaveTextContent("All articles");
+    expect(marked().map((b) => b.textContent)).toEqual(["All"]);
     expect(screen.getByRole("radio", { name: /Unread/ })).toBeChecked();
+  });
+
+  it("shows a tapped folder's articles, marks it and puts it in the address", async () => {
+    folderHasArticles();
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+
+    await user.click(await section(/^Tech/));
+
+    expect(currentUrl()).toBe("/?scope=folder-1");
+    expect(marked().map((b) => b.textContent)).toEqual(["Tech3"]);
+    expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
   });
 
   it("returns to the previous scope when Back is pressed", async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomeShell />);
 
-    await user.click(await screen.findByText("Example Feed"));
-    await waitFor(() => expect(heading()).toHaveTextContent("Example Feed"));
+    await user.click(await section(/^Tech/));
+    await waitFor(() => expect(marked()[0]).toHaveTextContent("Tech"));
 
     nav.back();
-    await waitFor(() => expect(heading()).toHaveTextContent("All articles"));
+    await waitFor(() => expect(marked()[0]).toHaveTextContent("All"));
+  });
+
+  it("shows the blocked view with no filter when Blocked is tapped", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+
+    await user.click(await section("Blocked"));
+
+    expect(currentUrl()).toBe("/?scope=blocked");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText(mockBlockedArticles[0].title),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the read articles of the same scope when Read is tapped", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await screen.findByText("Unread in Tech");
+
+    await user.click(screen.getByRole("radio", { name: /Read$/ }));
+
+    expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
+    expect(screen.queryByText("Unread in Tech")).not.toBeInTheDocument();
+    expect(currentUrl()).toBe("/?scope=folder-1");
+  });
+
+  it("keeps an open article open when another scope or the other filter is chosen", async () => {
+    folderHasArticles();
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    const rows = await screen.findAllByRole("article");
+    await user.click(rows[0]);
+    await screen.findAllByRole("button", { name: "Close" });
+
+    // Another scope: the list changes, the article stays open.
+    await user.click(await section(/^Tech/));
+    expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Close" }).length,
+    ).toBeGreaterThan(0);
+
+    // The other filter: the list changes again, the article stays open.
+    await user.click(screen.getByRole("radio", { name: /Read$/ }));
+    expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
+    expect(screen.queryByText("Unread in Tech")).not.toBeInTheDocument();
+    expect(
+      screen.getAllByRole("button", { name: "Close" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("keeps the scope but resets the filter to Unread on a reload", async () => {
-    nav.reset("/?scope=feed-1");
+    nav.reset("/?scope=folder-1");
     const user = userEvent.setup();
     const first = renderWithProviders(<HomeShell />);
 
-    await waitFor(() => expect(heading()).toHaveTextContent("Example Feed"));
+    await waitFor(() => expect(marked()[0]).toHaveTextContent("Tech"));
     await user.click(screen.getByRole("radio", { name: /Read$/ }));
     expect(screen.getByRole("radio", { name: /Read$/ })).toBeChecked();
     first.unmount();
 
     renderWithProviders(<HomeShell />);
-    await waitFor(() => expect(heading()).toHaveTextContent("Example Feed"));
+    await waitFor(() => expect(marked()[0]).toHaveTextContent("Tech"));
     expect(screen.getByRole("radio", { name: /Unread/ })).toBeChecked();
   });
 
-  it("shows All articles and replaces the address when it names a missing feed", async () => {
+  it("shows All and replaces the address when it names a missing feed", async () => {
     nav.reset("/?scope=feed-999");
     renderWithProviders(<HomeShell />);
 
     await waitFor(() => expect(currentUrl()).toBe("/"));
-    expect(heading()).toHaveTextContent("All articles");
+    await waitFor(() => expect(marked()[0]).toHaveTextContent("All"));
     // Replaced, not pushed: no extra step in Back.
     expect(nav.state.entries).toHaveLength(1);
   });
@@ -134,7 +229,6 @@ describe("HomeShell scope in the address", () => {
     renderWithProviders(<HomeShell />);
 
     await waitFor(() => expect(currentUrl()).toBe("/"));
-    expect(heading()).toHaveTextContent("All articles");
     expect(nav.state.entries).toHaveLength(1);
   });
 
@@ -143,7 +237,6 @@ describe("HomeShell scope in the address", () => {
     renderWithProviders(<HomeShell />);
 
     await waitFor(() => expect(currentUrl()).toBe("/"));
-    expect(heading()).toHaveTextContent("All articles");
     expect(nav.state.entries).toHaveLength(1);
   });
 });

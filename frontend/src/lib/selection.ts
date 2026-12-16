@@ -83,24 +83,3 @@ export function resolveSelection(
   }
   return selection;
 }
-
-/** Human-readable name of the selected scope, for the main-pane header. */
-export function selectionName(
-  selection: FeedSelection,
-  feeds: Feed[],
-  folders: FeedFolder[],
-): string {
-  switch (selection.type) {
-    case "all":
-      return "All articles";
-    case "feed":
-      return feeds.find((f) => f.id === selection.id)?.title ?? "All articles";
-    case "folder":
-      return folders.find((f) => f.id === selection.id)?.name ?? "All articles";
-    case "blocked":
-      return "Blocked";
-    default:
-      // Defense in depth: any unexpected discriminant reads as All articles.
-      return "All articles";
-  }
-}

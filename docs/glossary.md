@@ -53,3 +53,6 @@ _Avoid_: reach-through, link resolution, linked-content fetching
 
 **Design system**: The repo's own visual rules in three layers: foundations (colour, type, spacing and motion tokens in `globals.css`), primitives (the components in `components/ui/`) and composition patterns (how pages arrange primitives). It is code and rules in this repo, never an external design file.
 _Avoid_: theme, style guide, UI kit
+
+**Section line**: The line under the masthead that names the scopes at the top level (All, each folder, Blocked) and marks the current one. Choosing a folder opens its feeds on a second line, and "Other" opens the feeds that sit outside folders without being a scope itself. It is the one place that says where the reader is.
+_Avoid_: navigation bar, tab bar, menu, sidebar

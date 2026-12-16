@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   resolveSelection,
   selectionFromSearch,
-  selectionName,
   selectionToHref,
 } from "@/lib/selection";
 import {
@@ -109,30 +108,5 @@ describe("resolveSelection", () => {
   it("leaves the All selection untouched", () => {
     const result = resolveSelection(ALL_ARTICLES_SELECTION, [], [], LOADED);
     expect(result).toBe(ALL_ARTICLES_SELECTION);
-  });
-});
-
-describe("selectionName", () => {
-  it("names a feed, folder, and All", () => {
-    expect(
-      selectionName(
-        { type: "feed", id: 10 },
-        [feed({ id: 10, title: "HN" })],
-        [],
-      ),
-    ).toBe("HN");
-    expect(
-      selectionName(
-        { type: "folder", id: 1 },
-        [],
-        [folder({ id: 1, name: "Tech" })],
-      ),
-    ).toBe("Tech");
-    expect(selectionName(ALL_ARTICLES_SELECTION, [], [])).toBe("All articles");
-  });
-
-  it("falls back to All articles for an unknown discriminant", () => {
-    const malformed = { type: "bogus" } as unknown as FeedSelection;
-    expect(selectionName(malformed, [], [])).toBe("All articles");
   });
 });
