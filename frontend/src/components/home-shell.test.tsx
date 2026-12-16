@@ -143,6 +143,45 @@ describe("HomeShell section line", () => {
     expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
   });
 
+  it("shows a tapped feed's articles, marks it and puts it in the address", async () => {
+    server.use(
+      http.get("/api/articles", ({ request }) => {
+        const feedId = new URL(request.url).searchParams.get("feed_id");
+        return HttpResponse.json({
+          items: [
+            {
+              ...mockArticles[0],
+              id: 901,
+              title: feedId === "1" ? "From the example feed" : "Elsewhere",
+            },
+          ],
+          has_more: false,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+
+    await user.click(await section("Other"));
+    await user.click(
+      within(screen.getByRole("navigation", { name: "Feeds" })).getByRole(
+        "button",
+        { name: /^Example Feed/ },
+      ),
+    );
+
+    expect(currentUrl()).toBe("/?scope=feed-1");
+    expect(
+      within(screen.getByRole("navigation", { name: "Feeds" })).getByRole(
+        "button",
+        { name: /^Example Feed/ },
+      ),
+    ).toHaveAttribute("aria-current", "true");
+    expect(
+      await screen.findByText("From the example feed"),
+    ).toBeInTheDocument();
+  });
+
   it("returns to the previous scope when Back is pressed", async () => {
     const user = userEvent.setup();
     renderWithProviders(<HomeShell />);
