@@ -43,22 +43,6 @@ export function SectionLine({
   const markedRef = useRef<HTMLButtonElement>(null);
   const markedKey = selectionToHref(selection);
 
-  // Keep the marked section in view, also when the line's width changes
-  // (external system sync: layout). Re-runs when the mark moves.
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const reveal = () =>
-      markedRef.current?.scrollIntoView({
-        inline: "nearest",
-        block: "nearest",
-      });
-    reveal();
-    const observer = new ResizeObserver(reveal);
-    observer.observe(nav);
-    return () => observer.disconnect();
-  }, [markedKey]);
-
   const sections: {
     key: string;
     name: string;
@@ -89,6 +73,25 @@ export function SectionLine({
     },
   ];
 
+  const hasMarked = sections.some((section) => section.marked);
+
+  // Keep the marked section in view, also when the line's width changes
+  // (external system sync: layout). Re-runs when the mark moves or its
+  // button first exists (the folders load after the first render).
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const reveal = () =>
+      markedRef.current?.scrollIntoView({
+        inline: "nearest",
+        block: "nearest",
+      });
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [markedKey, hasMarked]);
+
   return (
     <div className="gap-space-xs px-space-md flex shrink-0 items-center border-b">
       <nav
@@ -103,7 +106,7 @@ export function SectionLine({
             variant="ghost"
             size="sm"
             aria-current={section.marked ? "true" : undefined}
-            className="aria-[current=true]:bg-tint max-w-48 aria-[current=true]:font-semibold"
+            className="aria-[current=true]:bg-tint max-w-32 aria-[current=true]:font-semibold"
             onClick={() => onSelect(section.scope)}
           >
             <span className="truncate">{section.name}</span>

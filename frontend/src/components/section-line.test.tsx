@@ -90,4 +90,22 @@ describe("SectionLine", () => {
     expect(spy.mock.contexts.at(-1)).toHaveTextContent("News");
     spy.mockRestore();
   });
+
+  it("scrolls the marked folder into view once the folders have loaded", () => {
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    const selection = { type: "folder", id: 2 } as const;
+    const props = {
+      selection,
+      onSelect: vi.fn(),
+      filter: "unread",
+      onFilterChange: vi.fn(),
+    } as const;
+    const { rerender } = render(<SectionLine {...props} folders={[]} />);
+    spy.mockClear();
+
+    rerender(<SectionLine {...props} folders={folders} />);
+
+    expect(spy.mock.contexts.at(-1)).toHaveTextContent("News");
+    spy.mockRestore();
+  });
 });
