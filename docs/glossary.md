@@ -33,7 +33,7 @@ _Avoid_: new, unseen, not-read (for anything still in the pipeline)
 **Read**: The state of a visible (scored or rescued) article that the reader has marked read, the exact counterpart of Unread. Blocked articles are never read, and it is surfaced by an opt-in filter layered on the current scope, never a scope of its own.
 _Avoid_: seen, archived, done
 
-**Scope**: Where the reader is looking: All articles, a single feed, a folder, or the blocked view, one choice at a time and persisted. Blocked is a scope because blocking is system-wide, while the Unread/Read filter only qualifies a scope already chosen.
+**Scope**: Where the reader is looking: All articles, a single feed, a folder, or the blocked view, one choice at a time, kept in the address so that Back and a reload return to it. Blocked is a scope because blocking is system-wide, while the Unread/Read filter only qualifies a scope already chosen.
 _Avoid_: view, section, selection (in prose)
 
 **Rating**: The explicit feedback signal: a single thumbs up or down on an article, from the list or the Reader. It is binary by design, with no stars or scales.
