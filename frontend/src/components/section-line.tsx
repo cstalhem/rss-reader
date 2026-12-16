@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ReadFilterToggle } from "@/components/read-filter-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   isBlockedSelected,
+  isFeedSelected,
   isFolderSelected,
   selectionToHref,
 } from "@/lib/selection";
-import type { FeedFolder, FeedSelection, ReadFilter } from "@/lib/types";
+import type { Feed, FeedFolder, FeedSelection, ReadFilter } from "@/lib/types";
 import { ALL_ARTICLES_SELECTION } from "@/lib/types";
 
 interface SectionLineProps {
@@ -18,24 +19,34 @@ interface SectionLineProps {
   onSelect: (selection: FeedSelection) => void;
   /** Folders in display order. */
   folders: FeedFolder[];
+  feeds: Feed[];
   filter: ReadFilter;
   onFilterChange: (filter: ReadFilter) => void;
 }
 
+/** Which section's feeds the second line shows: a folder's, or Other's. */
+type OpenSection = { type: "folder"; id: number } | { type: "other" };
+
 /** Display order, then id: the backend's own ordering. */
-function byDisplayOrder(a: FeedFolder, b: FeedFolder): number {
+function byDisplayOrder(
+  a: { display_order: number; id: number },
+  b: { display_order: number; id: number },
+): number {
   return a.display_order - b.display_order || a.id - b.id;
 }
 
 /**
  * The line that names the scopes (All, each folder, Blocked), marks the
  * current one and holds the Unread/Read filter at its end. The sections scroll
- * sideways inside the line; the marked one is kept in view.
+ * sideways inside the line; the marked one is kept in view. Under it, a second
+ * line lists the feeds of the opened folder, or of Other (the feeds outside
+ * folders), which is no scope and never takes the mark.
  */
 export function SectionLine({
   selection,
   onSelect,
   folders,
+  feeds,
   filter,
   onFilterChange,
 }: SectionLineProps) {
@@ -43,35 +54,85 @@ export function SectionLine({
   const markedRef = useRef<HTMLButtonElement>(null);
   const markedKey = selectionToHref(selection);
 
+  // Opening a section by hand is valid only for the scope it was made under:
+  // once the scope changes, the second line follows the selection again.
+  const [opened, setOpened] = useState<{
+    section: OpenSection;
+    forKey: string;
+  } | null>(null);
+  const selectedFeed =
+    selection.type === "feed"
+      ? feeds.find((feed) => isFeedSelected(selection, feed.id))
+      : undefined;
+  const followed: OpenSection | null =
+    selection.type === "folder"
+      ? { type: "folder", id: selection.id }
+      : selectedFeed
+        ? selectedFeed.folder_id === null
+          ? { type: "other" }
+          : { type: "folder", id: selectedFeed.folder_id }
+        : null;
+  const open = opened?.forKey === markedKey ? opened.section : followed;
+
+  /** Select a scope; `section` is the one whose feeds the second line then shows. */
+  const choose = (scope: FeedSelection, section: OpenSection | null) => {
+    setOpened(section && { section, forKey: selectionToHref(scope) });
+    onSelect(scope);
+  };
+
   const sections: {
     key: string;
     name: string;
     count: number;
     marked: boolean;
-    scope: FeedSelection;
+    activate: () => void;
   }[] = [
     {
       key: "all",
       name: "All",
       count: 0,
       marked: selection.type === "all",
-      scope: ALL_ARTICLES_SELECTION,
+      activate: () => choose(ALL_ARTICLES_SELECTION, null),
     },
-    ...[...folders].sort(byDisplayOrder).map((folder) => ({
-      key: `folder-${folder.id}`,
-      name: folder.name,
-      count: folder.unread_count,
-      marked: isFolderSelected(selection, folder.id),
-      scope: { type: "folder", id: folder.id } as FeedSelection,
-    })),
+    ...[...folders].sort(byDisplayOrder).map((folder) => {
+      const scope: FeedSelection = { type: "folder", id: folder.id };
+      return {
+        key: `folder-${folder.id}`,
+        name: folder.name,
+        count: folder.unread_count,
+        marked:
+          isFolderSelected(selection, folder.id) ||
+          (selectedFeed !== undefined && selectedFeed.folder_id === folder.id),
+        activate: () => choose(scope, { type: "folder", id: folder.id }),
+      };
+    }),
+    {
+      key: "other",
+      name: "Other",
+      count: 0,
+      marked: false,
+      activate: () =>
+        setOpened({ section: { type: "other" }, forKey: markedKey }),
+    },
     {
       key: "blocked",
       name: "Blocked",
       count: 0,
       marked: isBlockedSelected(selection),
-      scope: { type: "blocked" } as FeedSelection,
+      activate: () => choose({ type: "blocked" }, null),
     },
   ];
+
+  const openFeeds =
+    open === null
+      ? []
+      : feeds
+          .filter((feed) =>
+            open.type === "folder"
+              ? feed.folder_id === open.id
+              : feed.folder_id === null,
+          )
+          .sort(byDisplayOrder);
 
   const hasMarked = sections.some((section) => section.marked);
 
@@ -93,35 +154,74 @@ export function SectionLine({
   }, [markedKey, hasMarked]);
 
   return (
-    <div className="gap-space-xs px-space-md flex shrink-0 items-center border-b">
-      <nav
-        ref={navRef}
-        aria-label="Sections"
-        className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center overflow-x-auto"
-      >
-        {sections.map((section) => (
-          <Button
-            key={section.key}
-            ref={section.marked ? markedRef : undefined}
-            variant="ghost"
-            size="sm"
-            aria-current={section.marked ? "true" : undefined}
-            className="aria-[current=true]:bg-tint max-w-32"
-            onClick={() => onSelect(section.scope)}
-          >
-            <span className="truncate">{section.name}</span>
-            {section.count > 0 && (
-              <Badge variant="count">{section.count}</Badge>
-            )}
-          </Button>
-        ))}
-      </nav>
-      {!isBlockedSelected(selection) && (
-        <ReadFilterToggle
-          value={filter}
-          onChange={onFilterChange}
-          className="shrink-0"
-        />
+    <div className="shrink-0 border-b">
+      <div className="gap-space-xs px-space-md flex items-center">
+        <nav
+          ref={navRef}
+          aria-label="Sections"
+          className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center overflow-x-auto"
+        >
+          {sections.map((section) => (
+            <Button
+              key={section.key}
+              ref={section.marked ? markedRef : undefined}
+              variant="ghost"
+              size="sm"
+              aria-current={section.marked ? "true" : undefined}
+              className="aria-[current=true]:bg-tint max-w-32"
+              onClick={section.activate}
+            >
+              <span className="truncate">{section.name}</span>
+              {section.count > 0 && (
+                <Badge variant="count">{section.count}</Badge>
+              )}
+            </Button>
+          ))}
+        </nav>
+        {!isBlockedSelected(selection) && (
+          <ReadFilterToggle
+            value={filter}
+            onChange={onFilterChange}
+            className="shrink-0"
+          />
+        )}
+      </div>
+      {open !== null && (
+        <nav
+          aria-label="Feeds"
+          className="gap-space-xs px-space-md py-space-xs flex items-center overflow-x-auto"
+        >
+          {open.type === "folder" && (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-current={
+                isFolderSelected(selection, open.id) ? "true" : undefined
+              }
+              className="aria-[current=true]:bg-tint max-w-32"
+              onClick={() => onSelect({ type: "folder", id: open.id })}
+            >
+              All
+            </Button>
+          )}
+          {openFeeds.map((feed) => (
+            <Button
+              key={feed.id}
+              variant="ghost"
+              size="sm"
+              aria-current={
+                isFeedSelected(selection, feed.id) ? "true" : undefined
+              }
+              className="aria-[current=true]:bg-tint max-w-32"
+              onClick={() => onSelect({ type: "feed", id: feed.id })}
+            >
+              <span className="truncate">{feed.title}</span>
+              {feed.unread_count > 0 && (
+                <Badge variant="count">{feed.unread_count}</Badge>
+              )}
+            </Button>
+          ))}
+        </nav>
       )}
     </div>
   );

@@ -7,7 +7,13 @@ import {
   mockBlockedArticles,
 } from "@/test/mocks/handlers/articles";
 import { server } from "@/test/mocks/server";
-import { renderWithProviders, screen, userEvent, waitFor } from "@/test/utils";
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@/test/utils";
 
 // A tiny in-memory browser history behind next/navigation, so the tests assert
 // what the address and Back do rather than which router calls were made.
@@ -101,7 +107,7 @@ function folderHasArticles() {
 
 const currentUrl = () => nav.state.entries[nav.state.index];
 const marked = () =>
-  screen
+  within(screen.getByRole("navigation", { name: "Sections" }))
     .getAllByRole("button")
     .filter((b) => b.getAttribute("aria-current") === "true");
 const section = (name: RegExp | string) =>

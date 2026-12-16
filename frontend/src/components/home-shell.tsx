@@ -82,6 +82,7 @@ export function HomeShell() {
             selection={selection}
             onSelect={select}
             folders={folders}
+            feeds={feeds}
             filter={readFilter}
             onFilterChange={setReadFilter}
           />
