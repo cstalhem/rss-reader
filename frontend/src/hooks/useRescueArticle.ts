@@ -12,7 +12,7 @@ export function useRescueArticle() {
     onSuccess: () => {
       // The article moves from the blocked view into the normal unread list —
       // invalidate everything article-scoped (articles.all prefix-matches the
-      // blocked and counts keys too) plus the sidebar badges rather than
+      // blocked and counts keys too) plus the feed counts rather than
       // surgically patching caches across two disjoint views.
       queryClient.invalidateQueries({ queryKey: queryKeys.articles.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.feeds.all });

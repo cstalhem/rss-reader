@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { queryKeys } from "./queryKeys";
 
-/** Refetch the sidebar tree (feeds + folders) — for changes that only reshape the tree, like creating or renaming a folder. */
+/** Refetch the feed tree (feeds + folders) — for changes that only reshape the tree, like creating or renaming a folder. */
 export function invalidateFeedTree(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.feeds.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.feedFolders.all });
