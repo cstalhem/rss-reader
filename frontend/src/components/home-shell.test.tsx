@@ -7,7 +7,13 @@ import {
   mockBlockedArticles,
 } from "@/test/mocks/handlers/articles";
 import { server } from "@/test/mocks/server";
-import { renderWithProviders, screen, userEvent, waitFor } from "@/test/utils";
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@/test/utils";
 
 // A tiny in-memory browser history behind next/navigation, so the tests assert
 // what the address and Back do rather than which router calls were made.
@@ -101,7 +107,7 @@ function folderHasArticles() {
 
 const currentUrl = () => nav.state.entries[nav.state.index];
 const marked = () =>
-  screen
+  within(screen.getByRole("navigation", { name: "Sections" }))
     .getAllByRole("button")
     .filter((b) => b.getAttribute("aria-current") === "true");
 const section = (name: RegExp | string) =>
@@ -135,6 +141,45 @@ describe("HomeShell section line", () => {
     expect(currentUrl()).toBe("/?scope=folder-1");
     expect(marked().map((b) => b.textContent)).toEqual(["Tech3"]);
     expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
+  });
+
+  it("shows a tapped feed's articles, marks it and puts it in the address", async () => {
+    server.use(
+      http.get("/api/articles", ({ request }) => {
+        const feedId = new URL(request.url).searchParams.get("feed_id");
+        return HttpResponse.json({
+          items: [
+            {
+              ...mockArticles[0],
+              id: 901,
+              title: feedId === "1" ? "From the example feed" : "Elsewhere",
+            },
+          ],
+          has_more: false,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+
+    await user.click(await section("Other"));
+    await user.click(
+      within(screen.getByRole("navigation", { name: "Feeds" })).getByRole(
+        "button",
+        { name: /^Example Feed/ },
+      ),
+    );
+
+    expect(currentUrl()).toBe("/?scope=feed-1");
+    expect(
+      within(screen.getByRole("navigation", { name: "Feeds" })).getByRole(
+        "button",
+        { name: /^Example Feed/ },
+      ),
+    ).toHaveAttribute("aria-current", "true");
+    expect(
+      await screen.findByText("From the example feed"),
+    ).toBeInTheDocument();
   });
 
   it("returns to the previous scope when Back is pressed", async () => {
