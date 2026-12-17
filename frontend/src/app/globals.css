@@ -235,6 +235,14 @@
   --type-excerpt-weight: 350;
 }
 
+/* A line that scrolls sideways: a thin scrollbar under a mouse, none on touch. */
+@utility scrollbar-line {
+  scrollbar-width: none;
+  @media (pointer: fine) {
+    scrollbar-width: thin;
+  }
+}
+
 @utility type-nameplate {
   @apply font-display;
   font-size: var(--type-nameplate-size);

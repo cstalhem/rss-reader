@@ -1,7 +1,7 @@
 "use client";
 
 import { Inbox } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import { CategoryChip, ReadDot, ScoreChip } from "@/components/article-badges";
 import { LoadMoreButton } from "@/components/load-more-button";
@@ -153,6 +153,8 @@ interface ArticleListProps {
    * exposes the resolved value for tests.
    */
   readerOpen?: boolean;
+  /** The section line's second line, placed first inside the scrolling box. */
+  secondLine?: ReactNode;
 }
 
 export function ArticleList({
@@ -160,6 +162,7 @@ export function ArticleList({
   filter,
   onOpen,
   readerOpen = false,
+  secondLine,
 }: ArticleListProps) {
   const {
     articles,
@@ -189,6 +192,7 @@ export function ArticleList({
   if (isPending) {
     return (
       <div className="h-full overflow-y-auto">
+        {secondLine}
         <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
             <div key={i} className="space-y-space-xs">
@@ -203,27 +207,37 @@ export function ArticleList({
   }
 
   if (isError) {
-    return <ErrorState message="Couldn't load articles. Retrying…" />;
+    return (
+      <div className="flex h-full flex-col overflow-y-auto">
+        {secondLine}
+        <div className="min-h-0 flex-1">
+          <ErrorState message="Couldn't load articles. Retrying…" />
+        </div>
+      </div>
+    );
   }
 
   if (articles.length === 0) {
     return (
-      <div className="p-space-xl flex h-full items-center justify-center">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Inbox />
-            </EmptyMedia>
-            <EmptyTitle>
-              {filter === "read" ? "No read articles" : "No articles"}
-            </EmptyTitle>
-            <EmptyDescription>
-              {filter === "read"
-                ? "Articles you've read will appear here."
-                : "Articles for this view will appear here."}
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      <div className="flex h-full flex-col overflow-y-auto">
+        {secondLine}
+        <div className="p-space-xl flex min-h-0 flex-1 items-center justify-center">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Inbox />
+              </EmptyMedia>
+              <EmptyTitle>
+                {filter === "read" ? "No read articles" : "No articles"}
+              </EmptyTitle>
+              <EmptyDescription>
+                {filter === "read"
+                  ? "Articles you've read will appear here."
+                  : "Articles for this view will appear here."}
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
       </div>
     );
   }
@@ -233,6 +247,7 @@ export function ArticleList({
       className="h-full overflow-y-auto"
       data-density={readerOpen ? "dense" : "rest"}
     >
+      {secondLine}
       {groups.map((group) => (
         <section key={group.label}>
           <h2 className="bg-paper text-ink-soft type-kicker px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1]">

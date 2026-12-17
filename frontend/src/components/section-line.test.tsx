@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
-import { render, screen, userEvent, within } from "@/test/utils";
+import { useState, type ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, render, screen, userEvent, within } from "@/test/utils";
 import { SectionLine } from "@/components/section-line";
 import {
   ALL_ARTICLES_SELECTION,
@@ -47,6 +47,9 @@ const feeds: Feed[] = [
   feed(13, "Solo", null, 4),
 ];
 
+/** The list stand-in: the second line is the first thing inside it. */
+const list = (secondLine: ReactNode) => <div>{secondLine}</div>;
+
 function renderLine(
   props: Partial<React.ComponentProps<typeof SectionLine>> = {},
 ) {
@@ -59,9 +62,16 @@ function renderLine(
       filter="unread"
       onFilterChange={vi.fn()}
       {...props}
-    />,
+    >
+      {list}
+    </SectionLine>,
   );
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 
 describe("SectionLine", () => {
   it("names All, each folder, Other and Blocked, and marks the current scope", () => {
@@ -132,11 +142,17 @@ describe("SectionLine", () => {
       onFilterChange: vi.fn(),
     } as const;
     const { rerender } = render(
-      <SectionLine {...props} folders={[]} feeds={[]} />,
+      <SectionLine {...props} folders={[]} feeds={[]}>
+        {list}
+      </SectionLine>,
     );
     spy.mockClear();
 
-    rerender(<SectionLine {...props} folders={folders} feeds={feeds} />);
+    rerender(
+      <SectionLine {...props} folders={folders} feeds={feeds}>
+        {list}
+      </SectionLine>,
+    );
 
     expect(spy.mock.contexts.at(-1)).toHaveTextContent("News");
     spy.mockRestore();
@@ -162,7 +178,9 @@ describe("SectionLine", () => {
             feeds={feeds}
             filter="unread"
             onFilterChange={vi.fn()}
-          />
+          >
+            {list}
+          </SectionLine>
         );
       }
       render(<Harness />);
@@ -197,7 +215,9 @@ describe("SectionLine", () => {
           feeds={feeds}
           filter="unread"
           onFilterChange={vi.fn()}
-        />,
+        >
+          {list}
+        </SectionLine>,
       );
       expect(
         within(secondLine()).getByRole("button", { name: /^Ars/ }),
@@ -237,5 +257,111 @@ describe("SectionLine", () => {
       });
       expect(wired.querySelector("[data-variant=count]")).toBeNull();
     });
+  });
+
+  describe("when the second line scrolls out of view", () => {
+    /** Reports the second line as in view or not, as the browser would. */
+    let setSecondLineInView: (inView: boolean) => void;
+
+    beforeEach(() => {
+      vi.stubGlobal(
+        "IntersectionObserver",
+        class {
+          constructor(callback: IntersectionObserverCallback) {
+            setSecondLineInView = (inView) =>
+              act(() =>
+                callback(
+                  [{ isIntersecting: inView } as IntersectionObserverEntry],
+                  this as unknown as IntersectionObserver,
+                ),
+              );
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+    });
+
+    it("shows the feed's name and a × in place of the sections", () => {
+      renderLine({ selection: { type: "feed", id: 10 } });
+      expect(
+        screen.getByRole("navigation", { name: "Sections" }),
+      ).toBeInTheDocument();
+
+      setSecondLineInView(false);
+
+      expect(
+        screen.queryByRole("navigation", { name: "Sections" }),
+      ).not.toBeInTheDocument();
+      const clear = screen.getByRole("button", { name: "Clear feed" });
+      expect(clear.previousElementSibling).toHaveTextContent("Ars");
+
+      setSecondLineInView(true);
+
+      expect(
+        screen.getByRole("navigation", { name: "Sections" }),
+      ).toBeInTheDocument();
+    });
+
+    it("returns to the feed's folder when the × is tapped", async () => {
+      const onSelect = vi.fn();
+      renderLine({ selection: { type: "feed", id: 10 }, onSelect });
+      setSecondLineInView(false);
+
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: "Clear feed" }));
+
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith({
+        type: "folder",
+        id: 1,
+      });
+    });
+
+    it("returns to All when the feed is outside folders", async () => {
+      const onSelect = vi.fn();
+      renderLine({ selection: { type: "feed", id: 13 }, onSelect });
+      setSecondLineInView(false);
+
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: "Clear feed" }));
+
+      expect(onSelect).toHaveBeenCalledExactlyOnceWith(ALL_ARTICLES_SELECTION);
+    });
+
+    it("keeps the sections when the scope is a folder", () => {
+      renderLine({ selection: { type: "folder", id: 1 } });
+
+      setSecondLineInView(false);
+
+      expect(
+        screen.getByRole("navigation", { name: "Sections" }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("scrolls the marked section into view again when the line's width changes", () => {
+    let resized: () => void = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const spy = vi.spyOn(Element.prototype, "scrollIntoView");
+    renderLine({ selection: { type: "folder", id: 2 } });
+    spy.mockClear();
+
+    resized();
+
+    expect(spy).toHaveBeenCalledOnce();
+    expect(spy.mock.contexts[0]).toHaveTextContent("News");
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { LifeBuoy, ShieldOff } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import { LoadMoreButton } from "@/components/load-more-button";
 import { ErrorState } from "@/components/list-states";
@@ -77,9 +77,11 @@ function BlockedRow({
 
 interface BlockedViewProps {
   onOpen: (article: ArticleListItem) => void;
+  /** The section line's second line, placed first inside the scrolling box. */
+  secondLine?: ReactNode;
 }
 
-export function BlockedView({ onOpen }: BlockedViewProps) {
+export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
   const {
     articles,
     isPending,
@@ -95,6 +97,7 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
   if (isPending) {
     return (
       <div className="h-full overflow-y-auto">
+        {secondLine}
         <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
             <div key={i} className="space-y-space-xs">
@@ -108,29 +111,40 @@ export function BlockedView({ onOpen }: BlockedViewProps) {
   }
 
   if (isError) {
-    return <ErrorState message="Couldn't load blocked articles. Retrying…" />;
+    return (
+      <div className="flex h-full flex-col overflow-y-auto">
+        {secondLine}
+        <div className="min-h-0 flex-1">
+          <ErrorState message="Couldn't load blocked articles. Retrying…" />
+        </div>
+      </div>
+    );
   }
 
   if (articles.length === 0) {
     return (
-      <div className="p-space-xl flex h-full items-center justify-center">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <ShieldOff />
-            </EmptyMedia>
-            <EmptyTitle>No blocked articles</EmptyTitle>
-            <EmptyDescription>
-              Articles from categories you&apos;ve blocked will appear here.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      <div className="flex h-full flex-col overflow-y-auto">
+        {secondLine}
+        <div className="p-space-xl flex min-h-0 flex-1 items-center justify-center">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ShieldOff />
+              </EmptyMedia>
+              <EmptyTitle>No blocked articles</EmptyTitle>
+              <EmptyDescription>
+                Articles from categories you&apos;ve blocked will appear here.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="h-full overflow-y-auto">
+      {secondLine}
       {groups.map((group) => (
         <section key={group.name}>
           <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1] flex items-baseline">
