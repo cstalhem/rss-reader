@@ -85,19 +85,26 @@ export function HomeShell() {
             feeds={feeds}
             filter={readFilter}
             onFilterChange={setReadFilter}
-          />
-          <div className="min-h-0 flex-1">
-            {selection.type === "blocked" ? (
-              <BlockedView onOpen={setOpenArticle} />
-            ) : (
-              <ArticleList
-                selection={selection}
-                filter={readFilter}
-                onOpen={setOpenArticle}
-                readerOpen={openArticle !== null}
-              />
+          >
+            {(secondLine) => (
+              <div className="min-h-0 flex-1">
+                {selection.type === "blocked" ? (
+                  <BlockedView
+                    onOpen={setOpenArticle}
+                    secondLine={secondLine}
+                  />
+                ) : (
+                  <ArticleList
+                    selection={selection}
+                    filter={readFilter}
+                    onOpen={setOpenArticle}
+                    readerOpen={openArticle !== null}
+                    secondLine={secondLine}
+                  />
+                )}
+              </div>
             )}
-          </div>
+          </SectionLine>
         </div>
         {openArticle !== null && (
           <ArticleReader

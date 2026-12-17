@@ -22,6 +22,13 @@ if (typeof ResizeObserver === "undefined") {
     disconnect() {}
   };
 }
+if (typeof IntersectionObserver === "undefined") {
+  globalThis.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
+}
 
 // MSW lifecycle. `onUnhandledRequest: "error"` surfaces any request that isn't
 // backed by a handler, so missing mocks fail loudly instead of hitting the network.
