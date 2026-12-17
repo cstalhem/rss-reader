@@ -41,7 +41,7 @@ Provides globally for every test:
 - MSW lifecycle (`server.listen({ onUnhandledRequest: "error" })`, `server.resetHandlers`, `server.close`) — unhandled requests fail loudly
 - RTL `cleanup` in `afterEach`
 
-Does NOT provide: `next/navigation` mock, `next-themes` mock, or browser-API polyfills — these are per-file. Components that reach `useIsMobile` (e.g. anything under `SidebarProvider`) need a per-file `matchMedia` stub.
+Does NOT provide: `next/navigation` mock, `next-themes` mock, or browser-API polyfills — these are per-file. Components that reach `useIsMobile` need a per-file `matchMedia` stub.
 
 ### Testing Hooks
 

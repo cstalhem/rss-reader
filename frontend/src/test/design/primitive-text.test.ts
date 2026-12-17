@@ -14,7 +14,6 @@ describe("primitive text", () => {
     const roles: Record<string, string[]> = {
       "dialog.tsx": ["type-title", "type-meta"],
       "drawer.tsx": ["type-title", "type-meta"],
-      "sheet.tsx": ["type-title", "type-meta"],
       "empty.tsx": ["type-title", "type-meta"],
       "dropdown-menu.tsx": ["type-kicker", "type-meta", "type-control"],
       "command.tsx": ["type-kicker", "type-meta", "type-control"],

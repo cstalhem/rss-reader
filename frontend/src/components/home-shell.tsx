@@ -1,41 +1,30 @@
 "use client";
 
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { AppSidebar } from "@/components/app-sidebar";
 import { ArticleList } from "@/components/article-list";
 import { ArticleReader } from "@/components/article-reader";
 import { BlockedView } from "@/components/blocked-view";
-import { ReadFilterToggle } from "@/components/read-filter-toggle";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SectionLine } from "@/components/section-line";
 import { useFeeds } from "@/hooks/useFeeds";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
-import { useLocalStorage } from "@/hooks/useLocalStorage";
 import {
-  isFeedSelection,
   resolveSelection,
-  selectionName,
+  selectionFromSearch,
+  selectionToHref,
 } from "@/lib/selection";
 import {
-  ALL_ARTICLES_SELECTION,
   type ArticleListItem,
   type FeedSelection,
   type ReadFilter,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const SELECTION_STORAGE_KEY = "rss-reader:selection";
-
 export function HomeShell() {
-  const [stored, setStored] = useLocalStorage<FeedSelection>(
-    SELECTION_STORAGE_KEY,
-    ALL_ARTICLES_SELECTION,
-    isFeedSelection,
-  );
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const addressed = selectionFromSearch(searchParams);
 
   const feedsQuery = useFeeds();
   const foldersQuery = useFeedFolders();
@@ -50,77 +39,80 @@ export function HomeShell() {
   // a session, so no effect resets it on selection change.
   const [readFilter, setReadFilter] = useState<ReadFilter>("unread");
 
-  // Fall back to All articles if the stored selection points at a
-  // feed/folder that no longer exists (validated once data has loaded).
-  const selection = resolveSelection(stored, feeds, folders, {
+  // Fall back to All articles if the address names a feed/folder that does not
+  // exist (validated once data has loaded).
+  const selection = resolveSelection(addressed, feeds, folders, {
     feedsLoaded: feedsQuery.isSuccess,
     foldersLoaded: foldersQuery.isSuccess,
   });
-  const header = selectionName(selection, feeds, folders);
 
-  // Persist a healed selection back to storage so the stale id doesn't linger.
-  // Legitimate external-system sync (localStorage); guarded on inequality so it
-  // runs once per heal, never in a loop.
+  // Replace (not push) an address that is not the canonical one for the scope
+  // shown (a missing feed or folder, a malformed value), so it is not a step in
+  // Back. Legitimate external-system sync (the router); guarded on inequality
+  // so it runs once per heal, never in a loop.
+  const query = searchParams.toString();
+  const currentHref = query ? `/?${query}` : "/";
+  const canonicalHref = selectionToHref(selection);
   useEffect(() => {
-    if (selection !== stored) {
-      setStored(selection);
+    if (currentHref !== canonicalHref) {
+      router.replace(canonicalHref);
     }
-  }, [selection, stored, setStored]);
+  }, [currentHref, canonicalHref, router]);
+
+  // A change of scope is a new step in Back.
+  const select = (next: FeedSelection) => router.push(selectionToHref(next));
 
   return (
-    <SidebarProvider>
-      <AppSidebar selection={selection} onSelect={setStored} />
-      {/* The h-svh/min-h-0 constrained-height chain is the #93 shell decision. */}
-      <SidebarInset className="h-svh overflow-hidden">
-        <header className="gap-space-xs px-space-md flex h-14 shrink-0 items-center border-b">
-          <SidebarTrigger />
-          <h1 className="font-medium">{header}</h1>
-          {selection.type !== "blocked" && (
-            <ReadFilterToggle
-              value={readFilter}
-              onChange={setReadFilter}
-              className={cn(
-                "md:static md:ml-auto",
-                // Mobile: hide the floating bar behind the full-screen reader.
-                openArticle !== null && "max-md:hidden",
-                // Floating segmented surface on mobile — the bg-tint track plus
-                // border marks it as a bar over the scrolling list.
-                "max-md:fixed max-md:bottom-6 max-md:left-1/2 max-md:z-30 max-md:-translate-x-1/2 max-md:border",
-              )}
-            />
+    // The h-svh/min-h-0 constrained-height chain is the #93 shell decision.
+    <div className="bg-paper flex h-svh overflow-hidden">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row">
+        {/* List column: the section line over the list, full width by default;
+            a fixed 380px column at md: when the reader is open (the phone's
+            reader is full-bleed and covers it). The line sits outside the
+            list's scrolling box, so it stays in place. */}
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
+            openArticle !== null
+              ? "md:w-[380px] md:shrink-0 md:border-r"
+              : "md:w-full",
           )}
-        </header>
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-          {/* List column: full width by default; animates to a fixed 380px
-              column at md: when the reader is open (phone stays full-bleed).
-              cn keeps the width classes readable. */}
-          <div
-            className={cn(
-              "min-h-0 flex-1 transition-[width] duration-300 md:flex-none",
-              openArticle !== null
-                ? "md:w-[380px] md:shrink-0 md:border-r"
-                : "md:w-full",
-            )}
+        >
+          <SectionLine
+            selection={selection}
+            onSelect={select}
+            folders={folders}
+            feeds={feeds}
+            filter={readFilter}
+            onFilterChange={setReadFilter}
           >
-            {selection.type === "blocked" ? (
-              <BlockedView onOpen={setOpenArticle} />
-            ) : (
-              <ArticleList
-                selection={selection}
-                filter={readFilter}
-                onOpen={setOpenArticle}
-                readerOpen={openArticle !== null}
-              />
+            {(secondLine) => (
+              <div className="min-h-0 flex-1">
+                {selection.type === "blocked" ? (
+                  <BlockedView
+                    onOpen={setOpenArticle}
+                    secondLine={secondLine}
+                  />
+                ) : (
+                  <ArticleList
+                    selection={selection}
+                    filter={readFilter}
+                    onOpen={setOpenArticle}
+                    readerOpen={openArticle !== null}
+                    secondLine={secondLine}
+                  />
+                )}
+              </div>
             )}
-          </div>
-          {openArticle !== null && (
-            <ArticleReader
-              article={openArticle}
-              onClose={() => setOpenArticle(null)}
-            />
-          )}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+          </SectionLine>
+        </div>
+        {openArticle !== null && (
+          <ArticleReader
+            article={openArticle}
+            onClose={() => setOpenArticle(null)}
+          />
+        )}
+      </main>
+    </div>
   );
 }

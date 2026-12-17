@@ -49,7 +49,7 @@ export interface FeedFolderUpdatePayload {
   display_order?: number;
 }
 
-/** The currently-selected sidebar scope. Client UI state, not server state. */
+/** The current scope, kept in the address. Client UI state, not server state. */
 export type FeedSelection =
   | { type: "all" }
   | { type: "folder"; id: number }

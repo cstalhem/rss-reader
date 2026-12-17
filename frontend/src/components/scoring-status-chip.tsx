@@ -4,7 +4,7 @@ import { useScoringStatus } from "@/hooks/useScoringStatus";
 import { scoringPendingCount } from "@/lib/utils";
 
 /**
- * Quiet-when-idle status row for the sidebar footer — shows how many articles
+ * Quiet-when-idle status row — shows how many articles
  * are still queued/scoring, or renders nothing. Non-interactive (no
  * link/button): there's no navigation target for scoring progress yet.
  */

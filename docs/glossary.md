@@ -33,7 +33,7 @@ _Avoid_: new, unseen, not-read (for anything still in the pipeline)
 **Read**: The state of a visible (scored or rescued) article that the reader has marked read, the exact counterpart of Unread. Blocked articles are never read, and it is surfaced by an opt-in filter layered on the current scope, never a scope of its own.
 _Avoid_: seen, archived, done
 
-**Scope**: Where the reader is looking: All articles, a single feed, a folder, or the blocked view, one choice at a time and persisted. Blocked is a scope because blocking is system-wide, while the Unread/Read filter only qualifies a scope already chosen.
+**Scope**: Where the reader is looking: All articles, a single feed, a folder, or the blocked view, one choice at a time, kept in the address so that Back and a reload return to it. Blocked is a scope because blocking is system-wide, while the Unread/Read filter only qualifies a scope already chosen.
 _Avoid_: view, section, selection (in prose)
 
 **Rating**: The explicit feedback signal: a single thumbs up or down on an article, from the list or the Reader. It is binary by design, with no stars or scales.
@@ -53,3 +53,6 @@ _Avoid_: reach-through, link resolution, linked-content fetching
 
 **Design system**: The repo's own visual rules in three layers: foundations (colour, type, spacing and motion tokens in `globals.css`), primitives (the components in `components/ui/`) and composition patterns (how pages arrange primitives). It is code and rules in this repo, never an external design file.
 _Avoid_: theme, style guide, UI kit
+
+**Section line**: The line under the masthead that names the scopes at the top level (All, each folder, Blocked) and marks the current one. Choosing a folder opens its feeds on a second line, and "Other" opens the feeds that sit outside folders without being a scope itself. It is the one place that says where the reader is.
+_Avoid_: navigation bar, tab bar, menu, sidebar

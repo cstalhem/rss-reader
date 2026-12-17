@@ -42,8 +42,8 @@ describe("focus outline", () => {
     expect(missing.map((r) => r.f)).toEqual([]);
   });
 
-  it("hides the outline on the panel of a dialog, a drawer and a sheet", () => {
-    for (const file of ["dialog.tsx", "drawer.tsx", "sheet.tsx"]) {
+  it("hides the outline on the panel of a dialog and a drawer", () => {
+    for (const file of ["dialog.tsx", "drawer.tsx"]) {
       expect(read(file), file).toMatch(/outline-hidden/);
     }
   });

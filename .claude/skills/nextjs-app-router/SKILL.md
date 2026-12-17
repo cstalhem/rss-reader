@@ -1,6 +1,6 @@
 ---
 name: nextjs-app-router
-description: Next.js App Router patterns — Server vs Client components, "use client" boundaries, dev API proxy, next/font network requirement, theming architecture, localStorage hydration
+description: Next.js App Router patterns — Server vs Client components, "use client" boundaries, dev API proxy, next/font network requirement, theming architecture
 ---
 
 # Next.js App Router
@@ -50,22 +50,6 @@ Fonts are mapped in `@theme inline` too (`--font-label: var(--font-public-sans)`
 
 ## Anti-Patterns
 
-### Reading `localStorage` in `useState` Initializer
-
-```tsx
-// BAD — server renders "default", client reads "stored-value" → hydration mismatch
-const [value, setValue] = useState(localStorage.getItem("key") || "default");
-
-// GOOD — initialize with default, sync from localStorage after hydration
-const [value, setValue] = useState("default");
-useEffect(() => {
-  const stored = localStorage.getItem("key");
-  if (stored) setValue(stored);
-}, []);
-```
-
-This pattern is encapsulated in `hooks/useLocalStorage.ts`. Always use the hook rather than reimplementing.
-
 ### Passing Functions Through the Server/Client Boundary
 
 ```tsx
@@ -81,12 +65,6 @@ function InteractiveWidget({ initialData }) {
   const handleSave = (data) => fetch("/api/save", { body: JSON.stringify(data) });
 }
 ```
-
-## shadcn Sidebar Patterns
-
-- **`SidebarMenuBadge` only works as a sibling of `SidebarMenuButton` on plain menu items** — it has no sub-row (`SidebarMenuSubItem`) support. For counts on sub-rows, use an in-flow `ml-auto` count span inside the row instead.
-- **Split select/toggle rows** (a row that both navigates and expands) follow the official `sidebar-10` pattern: a `SidebarMenuButton` for the action plus a **sibling** `CollapsibleTrigger asChild > SidebarMenuAction` for the toggle. Don't nest the trigger inside the button.
-- **`SidebarMenuSkeleton` breaks SSR hydration** — its default `Math.random()` width differs between server and client render. Pass a deterministic `width` prop.
 
 ## Decision Aids
 

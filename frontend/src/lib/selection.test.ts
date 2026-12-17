@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  isFeedSelection,
   resolveSelection,
-  selectionName,
+  selectionFromSearch,
+  selectionToHref,
 } from "@/lib/selection";
 import {
   ALL_ARTICLES_SELECTION,
@@ -40,26 +40,31 @@ function folder(
 const LOADED = { feedsLoaded: true, foldersLoaded: true };
 const NOT_LOADED = { feedsLoaded: false, foldersLoaded: false };
 
-describe("isFeedSelection", () => {
-  it("accepts valid selections", () => {
-    expect(isFeedSelection({ type: "all" })).toBe(true);
-    expect(isFeedSelection({ type: "feed", id: 3 })).toBe(true);
-    expect(isFeedSelection({ type: "folder", id: 7 })).toBe(true);
+describe("selectionFromSearch / selectionToHref", () => {
+  it.each<[string, FeedSelection]>([
+    ["", { type: "all" }],
+    ["scope=all", { type: "all" }],
+    ["scope=feed-3", { type: "feed", id: 3 }],
+    ["scope=folder-7", { type: "folder", id: 7 }],
+    ["scope=blocked", { type: "blocked" }],
+    ["scope=feed-abc", { type: "all" }],
+    ["feed=3", { type: "all" }],
+  ])("reads %j", (search, expected) => {
+    expect(selectionFromSearch(new URLSearchParams(search))).toEqual(expected);
   });
 
-  it("rejects a malformed discriminant", () => {
-    expect(isFeedSelection({ type: "everything" })).toBe(false);
-  });
-
-  it("rejects feed/folder selections missing a numeric id", () => {
-    expect(isFeedSelection({ type: "feed" })).toBe(false);
-    expect(isFeedSelection({ type: "folder", id: "1" })).toBe(false);
-  });
-
-  it("rejects non-objects", () => {
-    expect(isFeedSelection(null)).toBe(false);
-    expect(isFeedSelection("all")).toBe(false);
-    expect(isFeedSelection(42)).toBe(false);
+  it("writes an address that reads back to the same scope", () => {
+    const scopes: FeedSelection[] = [
+      { type: "all" },
+      { type: "feed", id: 3 },
+      { type: "folder", id: 7 },
+      { type: "blocked" },
+    ];
+    for (const scope of scopes) {
+      const search = selectionToHref(scope).split("?")[1] ?? "";
+      expect(selectionFromSearch(new URLSearchParams(search))).toEqual(scope);
+    }
+    expect(selectionToHref(ALL_ARTICLES_SELECTION)).toBe("/");
   });
 });
 
@@ -103,30 +108,5 @@ describe("resolveSelection", () => {
   it("leaves the All selection untouched", () => {
     const result = resolveSelection(ALL_ARTICLES_SELECTION, [], [], LOADED);
     expect(result).toBe(ALL_ARTICLES_SELECTION);
-  });
-});
-
-describe("selectionName", () => {
-  it("names a feed, folder, and All", () => {
-    expect(
-      selectionName(
-        { type: "feed", id: 10 },
-        [feed({ id: 10, title: "HN" })],
-        [],
-      ),
-    ).toBe("HN");
-    expect(
-      selectionName(
-        { type: "folder", id: 1 },
-        [],
-        [folder({ id: 1, name: "Tech" })],
-      ),
-    ).toBe("Tech");
-    expect(selectionName(ALL_ARTICLES_SELECTION, [], [])).toBe("All articles");
-  });
-
-  it("falls back to All articles for an unknown discriminant", () => {
-    const malformed = { type: "bogus" } as unknown as FeedSelection;
-    expect(selectionName(malformed, [], [])).toBe("All articles");
   });
 });
