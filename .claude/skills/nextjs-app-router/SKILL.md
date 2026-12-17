@@ -66,12 +66,6 @@ function InteractiveWidget({ initialData }) {
 }
 ```
 
-## shadcn Sidebar Patterns
-
-- **`SidebarMenuBadge` only works as a sibling of `SidebarMenuButton` on plain menu items** — it has no sub-row (`SidebarMenuSubItem`) support. For counts on sub-rows, use an in-flow `ml-auto` count span inside the row instead.
-- **Split select/toggle rows** (a row that both navigates and expands) follow the official `sidebar-10` pattern: a `SidebarMenuButton` for the action plus a **sibling** `CollapsibleTrigger asChild > SidebarMenuAction` for the toggle. Don't nest the trigger inside the button.
-- **`SidebarMenuSkeleton` breaks SSR hydration** — its default `Math.random()` width differs between server and client render. Pass a deterministic `width` prop.
-
 ## Decision Aids
 
 ### "Should this be a Server Component or Client Component?"

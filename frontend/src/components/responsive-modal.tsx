@@ -28,8 +28,7 @@ interface ResponsiveModalProps {
  * The responsive overlay container validated by the feed-management prototype:
  * a centered Dialog at ≥768px, a Vaul bottom drawer below, switched by the
  * project's `useIsMobile` hook (same 768px breakpoint). Both portal to body
- * (Radix default), so the modal survives the sidebar itself being a mobile
- * Sheet. Bodies have no description, so `aria-describedby={undefined}`
+ * (Radix default). Bodies have no description, so `aria-describedby={undefined}`
  * suppresses Radix's warning explicitly.
  */
 export function ResponsiveModal({

@@ -28,8 +28,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 
 /**
- * The single hoisted modal state for sidebar feed/folder management. Rows
- * fire callbacks that set this at the sidebar level — no per-row modal
+ * The single hoisted modal state for feed/folder management. Rows fire
+ * callbacks that set this at the list level — no per-row modal
  * instances (see the performance rule in `.claude/rules/frontend.md`).
  */
 export type ManageModal =

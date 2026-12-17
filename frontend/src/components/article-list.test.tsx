@@ -13,8 +13,8 @@ import {
 } from "@/test/utils";
 
 /**
- * Render ArticleList directly (no sidebar tree) with its own QueryClient so we
- * keep the tree small and avoid the matchMedia stub the sidebar would need.
+ * Render ArticleList directly, without the home shell, with its own QueryClient
+ * so the tree stays small.
  */
 function renderList({
   readerOpen = false,
