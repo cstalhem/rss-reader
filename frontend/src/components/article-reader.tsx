@@ -110,9 +110,7 @@ export function ArticleReader({
                 )}
               </div>
 
-              <h1 className="type-heading mt-space-sm leading-tight">
-                {article.title}
-              </h1>
+              <h1 className="type-heading mt-space-sm">{article.title}</h1>
 
               <div className="mt-space-md gap-space-sm flex items-center">
                 {article.author && (

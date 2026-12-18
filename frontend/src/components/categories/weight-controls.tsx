@@ -14,7 +14,7 @@ const WEIGHT_TONE: Record<CategoryWeight, string> = {
   reduce: "text-ink-soft",
   normal: "text-ink-soft",
   boost: "text-accent",
-  max: "text-accent font-medium",
+  max: "text-accent",
 };
 
 /** Read-only current-weight pill — used in triage rows. */
@@ -23,7 +23,7 @@ export function WeightIndicator({ weight }: { weight: CategoryWeight }) {
     <Badge
       variant="secondary"
       className={cn(
-        "rounded-corner type-control px-space-2xs font-medium normal-case",
+        "rounded-corner type-control px-space-2xs weight-chip normal-case",
         WEIGHT_TONE[weight],
       )}
     >

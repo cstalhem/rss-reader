@@ -240,6 +240,25 @@
   --type-excerpt-weight: 350;
 }
 
+/* Weights that sit on top of a text role: the weight chip, an unread title and the current tab or section. */
+:root {
+  --weight-chip: 500;
+  --weight-unread: 600;
+  --weight-active: 500;
+}
+
+@utility weight-chip {
+  font-weight: var(--weight-chip);
+}
+
+@utility weight-active {
+  font-weight: var(--weight-active);
+}
+
+@utility weight-unread {
+  font-weight: var(--weight-unread);
+}
+
 /* A line that scrolls sideways: a thin scrollbar under a mouse, none on touch. */
 @utility scrollbar-line {
   scrollbar-width: none;

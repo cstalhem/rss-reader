@@ -83,7 +83,7 @@ describe("chips that set the meta role", () => {
     );
     for (const name of ["Normal"]) {
       expect(classes(name)).toContain("normal-case");
-      expect(classes(name)).toContain("font-medium");
+      expect(classes(name)).toContain("weight-chip");
       expect(classes(name)).toContain("type-control");
       expect(classes(name)).not.toContain("type-meta");
     }
