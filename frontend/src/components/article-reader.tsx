@@ -44,7 +44,7 @@ export function ArticleReader({
   // falling back to the list item until the detail query resolves.
   const rating = detailQuery.data?.rating ?? article.rating;
 
-  // A blocked article has no match band.
+  // A blocked article has no match band and no reasoning.
   const isBlocked = article.scoring_state === "blocked";
 
   const categories = article.categories ?? [];
@@ -128,7 +128,7 @@ export function ArticleReader({
                 />
               </div>
 
-              {article.score_reasoning !== null && (
+              {article.score_reasoning !== null && !isBlocked && (
                 <section className="border-rule mt-space-md py-space-sm border-y">
                   <h2 className="text-ink-soft type-kicker">Why it is here</h2>
                   <p className="type-meta mt-space-2xs">
