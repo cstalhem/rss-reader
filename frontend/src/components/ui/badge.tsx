@@ -5,15 +5,15 @@ import { Slot } from "radix-ui";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-danger [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-corner border border-transparent whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-danger [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
         default: "type-kicker text-ink-soft",
         secondary:
-          "type-control bg-tint px-2 py-0.5 font-medium text-ink [a&]:hover:bg-tint/90",
+          "type-kicker bg-tint px-2 py-0.5 text-ink [a&]:hover:bg-tint/90",
         outline:
-          "type-control border-ink-soft px-2 py-0.5 font-medium text-ink [a&]:hover:bg-tint",
+          "type-kicker border-ink-soft px-2 py-0.5 text-ink [a&]:hover:bg-tint",
         count:
           "type-kicker h-5 min-w-5 bg-ink px-1 leading-none tabular-nums text-paper",
       },
