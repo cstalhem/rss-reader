@@ -244,7 +244,7 @@ def fake_llm_fixture(monkeypatch):
 def test_client_fixture(test_engine, monkeypatch):
     """Create a TestClient with dependency override for database session.
 
-    Patches lifespan side-effects (production DB, scheduler, Ollama client)
+    Patches lifespan side-effects (production DB, scheduler, LLM client)
     to no-ops so TestClient startup doesn't touch real resources.
     """
     monkeypatch.setattr("backend.main.create_db_and_tables", lambda: None)

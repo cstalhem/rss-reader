@@ -190,7 +190,7 @@ return { updateCategory };
 
 ### `useQuery` Without `queryFn` on Shared Cache Keys
 
-**What went wrong:** `ModelSelector` used `useQuery<DownloadStatus>({ queryKey: queryKeys.ollama.downloadStatus })` without a `queryFn`, assuming the cache would already be populated by `useModelPull` (which writes via `setQueryData`) or `SettingsSidebar` (which polls with its own `queryFn`). On first render — before either of those components populated the cache — TanStack Query tried to fetch, found no `queryFn`, and threw a runtime error.
+**What went wrong:** A read-only component called `useQuery<JobStatus>({ queryKey: queryKeys.jobs.status })` without a `queryFn`, assuming the cache would already be populated by another hook (which wrote via `setQueryData`) or a sidebar (which polled with its own `queryFn`). On first render — before either of those components populated the cache — TanStack Query tried to fetch, found no `queryFn`, and threw a runtime error.
 
 **Why it's tempting:** When using `setQueryData` to share state across components via the cache, it feels redundant to also provide a `queryFn` on read-only consumers. The cache "should" already have data. But component mount order is not guaranteed, and the cache starts empty on page load.
 
@@ -198,18 +198,18 @@ return { updateCategory };
 
 ```typescript
 // BAD — assumes cache is already warm
-const { data } = useQuery<DownloadStatus>({
-  queryKey: queryKeys.ollama.downloadStatus,
+const { data } = useQuery<JobStatus>({
+  queryKey: queryKeys.jobs.status,
 });
 
 // GOOD — self-sufficient, works on cold cache
-const { data } = useQuery<DownloadStatus>({
-  queryKey: queryKeys.ollama.downloadStatus,
-  queryFn: fetchDownloadStatus,
+const { data } = useQuery<JobStatus>({
+  queryKey: queryKeys.jobs.status,
+  queryFn: fetchJobStatus,
 });
 ```
 
-**Note:** `bun run build` does NOT catch this — it's a runtime-only error. The types are satisfied because `queryFn` is optional in TanStack Query's type definitions.
+**Note:** `bun run build` doesn't catch this — it's a runtime-only error. The types are satisfied because `queryFn` is optional in TanStack Query's type definitions.
 
 ### Optimistic `setQueriesData` on a Broad Key Prefix
 

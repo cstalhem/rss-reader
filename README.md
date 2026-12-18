@@ -254,9 +254,8 @@ rss-reader/
 │   └── Dockerfile
 ├── config/
 │   └── app.yaml           # Example configuration
-├── docs/
-│   └── *.png              # README screenshots
-└── spec/                   # Product requirements and milestone plans
+└── docs/
+    └── *.png              # README screenshots
 ```
 
 ---

@@ -17,7 +17,7 @@ Three entry points depending on what you're testing:
 - **`createWrapper()`** — For hook tests via `renderHook(() => useMyHook(), { wrapper: createWrapper() })`. Same provider nesting.
 - **`render(ui)`** (plain RTL) — Only for components that don't need providers (rare).
 
-The test `QueryClient` uses `retry: false` and `gcTime: Infinity`. It does NOT use the production singleton from `lib/queryClient.ts` because that one has a `MutationCache.onError` handler coupled to sonner's `toast.error()`.
+The test `QueryClient` uses `retry: false` and `gcTime: Infinity`. It doesn't use the production singleton from `lib/queryClient.ts` because that one has a `MutationCache.onError` handler coupled to sonner's `toast.error()`.
 
 ### MSW Handler Structure
 
@@ -41,7 +41,7 @@ Provides globally for every test:
 - MSW lifecycle (`server.listen({ onUnhandledRequest: "error" })`, `server.resetHandlers`, `server.close`) — unhandled requests fail loudly
 - RTL `cleanup` in `afterEach`
 
-Does NOT provide: `next/navigation` mock, `next-themes` mock, or browser-API polyfills — these are per-file. Components that reach `useIsMobile` need a per-file `matchMedia` stub.
+Does not provide: `next/navigation` mock, `next-themes` mock, or browser-API polyfills — these are per-file. Components that reach `useIsMobile` need a per-file `matchMedia` stub.
 
 ### Testing Hooks
 
