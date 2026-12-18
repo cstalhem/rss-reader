@@ -9,7 +9,9 @@ import { BlockedView } from "@/components/blocked-view";
 import { SectionLine } from "@/components/section-line";
 import { useFeeds } from "@/hooks/useFeeds";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
+import { useArticle } from "@/hooks/useArticle";
 import {
+  articleFromSearch,
   resolveSelection,
   selectionFromSearch,
   selectionToHref,
@@ -31,8 +33,20 @@ export function HomeShell() {
   const feeds = feedsQuery.data ?? [];
   const folders = foldersQuery.data ?? [];
 
-  // The open article is shell-level UI state (URL state is a later milestone).
-  const [openArticle, setOpenArticle] = useState<ArticleListItem | null>(null);
+  // The open article lives in the address as `article=<id>` and nowhere else.
+  const articleId = articleFromSearch(searchParams);
+  const detailQuery = useArticle(articleId);
+  const feedTitle = (feedId: number) =>
+    feeds.find((f) => f.id === feedId)?.title ?? "";
+  // The reader wants a list item (it carries the feed's name); the detail
+  // supplies the rest, so a reload has no list to take it from.
+  const openArticle: ArticleListItem | null = detailQuery.data
+    ? {
+        ...detailQuery.data,
+        feed_title: feedTitle(detailQuery.data.feed_id),
+        summary_preview: null,
+      }
+    : null;
 
   // Ephemeral read-state filter — resets to "unread" on every fresh load
   // (never persisted) and deliberately carries across scope switches within
@@ -52,15 +66,29 @@ export function HomeShell() {
   // so it runs once per heal, never in a loop.
   const query = searchParams.toString();
   const currentHref = query ? `/?${query}` : "/";
-  const canonicalHref = selectionToHref(selection);
+  // An article that does not load is dropped from the address, the same way.
+  const articleMissing = detailQuery.isError;
+  const canonicalHref = selectionToHref(
+    selection,
+    articleMissing ? null : articleId,
+  );
   useEffect(() => {
     if (currentHref !== canonicalHref) {
       router.replace(canonicalHref);
     }
   }, [currentHref, canonicalHref, router]);
 
-  // A change of scope is a new step in Back.
-  const select = (next: FeedSelection) => router.push(selectionToHref(next));
+  // A change of scope is a new step in Back, and the open article stays open.
+  const select = (next: FeedSelection) =>
+    router.push(selectionToHref(next, articleId));
+  // Opening an article is a step in Back; choosing another beside it replaces
+  // it. Closing adds no step.
+  const open = (article: ArticleListItem) => {
+    const href = selectionToHref(selection, article.id);
+    if (articleId === null) router.push(href);
+    else router.replace(href);
+  };
+  const close = () => router.replace(selectionToHref(selection));
 
   return (
     // The h-svh/min-h-0 constrained-height chain is the #93 shell decision.
@@ -73,7 +101,7 @@ export function HomeShell() {
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
-            openArticle !== null
+            articleId !== null
               ? "md:w-[380px] md:shrink-0 md:border-r"
               : "md:w-full",
           )}
@@ -89,16 +117,13 @@ export function HomeShell() {
             {(secondLine) => (
               <div className="min-h-0 flex-1">
                 {selection.type === "blocked" ? (
-                  <BlockedView
-                    onOpen={setOpenArticle}
-                    secondLine={secondLine}
-                  />
+                  <BlockedView onOpen={open} secondLine={secondLine} />
                 ) : (
                   <ArticleList
                     selection={selection}
                     filter={readFilter}
-                    onOpen={setOpenArticle}
-                    readerOpen={openArticle !== null}
+                    onOpen={open}
+                    readerOpen={articleId !== null}
                     secondLine={secondLine}
                   />
                 )}
@@ -107,10 +132,7 @@ export function HomeShell() {
           </SectionLine>
         </div>
         {openArticle !== null && (
-          <ArticleReader
-            article={openArticle}
-            onClose={() => setOpenArticle(null)}
-          />
+          <ArticleReader article={openArticle} onClose={close} />
         )}
       </main>
     </div>
