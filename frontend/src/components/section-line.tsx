@@ -122,14 +122,18 @@ export function SectionLine({
         activate: () => choose(scope, { type: "folder", id: folder.id }),
       };
     }),
-    {
-      key: "other",
-      name: "Other",
-      count: 0,
-      marked: false,
-      activate: () =>
-        setOpened({ section: { type: "other" }, forKey: markedKey }),
-    },
+    ...(feeds.some((feed) => feed.folder_id === null)
+      ? [
+          {
+            key: "other",
+            name: "Other",
+            count: 0,
+            marked: false,
+            activate: () =>
+              setOpened({ section: { type: "other" }, forKey: markedKey }),
+          },
+        ]
+      : []),
   ];
 
   const openFeeds =
@@ -208,7 +212,7 @@ export function SectionLine({
   return (
     <>
       <div ref={barRef} className="bg-paper sticky top-0 z-10 border-b">
-        <div className="gap-space-xs px-space-md flex items-center">
+        <div className="gap-space-2xs px-space-md flex items-center">
           {showFeed || blocked ? (
             <div className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center">
               <span className="type-control px-space-sm truncate">
@@ -261,7 +265,12 @@ export function SectionLine({
               className="shrink-0"
             />
           )}
-          <Button variant="ghost" size="sm" asChild className="shrink-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="px-space-2xs! shrink-0"
+          >
             <Link href={selectionToHref(selection).replace(/^\//, "/index")}>
               Index
             </Link>
