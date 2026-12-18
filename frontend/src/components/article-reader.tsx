@@ -44,6 +44,11 @@ export function ArticleReader({
   // falling back to the list item until the detail query resolves.
   const rating = detailQuery.data?.rating ?? article.rating;
 
+  // A blocked article scores 0 with reasoning that starts "Blocked"; it has no match band.
+  const isBlocked =
+    article.composite_score === 0 &&
+    (article.score_reasoning ?? "").startsWith("Blocked");
+
   const categories = article.categories ?? [];
   const rawBody = detailQuery.data
     ? (detailQuery.data.content ?? detailQuery.data.summary)
@@ -89,7 +94,7 @@ export function ArticleReader({
                 <span>
                   {article.feed_title} · {formatAge(article.published_at)}
                 </span>
-                {article.composite_score !== null && (
+                {article.composite_score !== null && !isBlocked && (
                   <>
                     <span aria-hidden>·</span>
                     <MatchBand score={article.composite_score} />

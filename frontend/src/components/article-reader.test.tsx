@@ -104,6 +104,14 @@ describe("ArticleReader", () => {
     expect(reasoning.closest("blockquote")).toBeNull();
   });
 
+  it("shows no match band for a blocked article", () => {
+    renderReader(
+      listItem({ composite_score: 0, score_reasoning: "Blocked: Crypto" }),
+    );
+
+    expect(screen.queryByText(/match/)).not.toBeInTheDocument();
+  });
+
   it("shows no 'Why it is here' for an article without reasoning", () => {
     renderReader(listItem({ score_reasoning: null }));
 
