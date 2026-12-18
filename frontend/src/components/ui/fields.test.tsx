@@ -97,7 +97,10 @@ describe("text fields", () => {
     expect(c).toContain(
       "group-data-[orientation=horizontal]/field:type-control",
     );
-    expect(c).not.toContain("uppercase");
+    // type-kicker uppercases through CSS, so sentence case is the class that undoes it
+    expect(c).toContain(
+      "group-data-[orientation=horizontal]/field:normal-case",
+    );
   });
 
   it("no page file sets a height on a field", () => {
