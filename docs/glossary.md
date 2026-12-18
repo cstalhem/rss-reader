@@ -62,3 +62,6 @@ _Avoid_: feeds page, feed management, sidebar
 
 **Match band**: An article's composite score shown as words (strong, good or loose match) in the list and the Reader; the number itself is never shown, and a blocked article has no band.
 _Avoid_: score chip, relevance number, rating
+
+**Lead group**: The first three articles of the list, set across the full width above the rows on a window of 640 px or more when no article is open. It is a way of showing the top of the list, never a selection of its own.
+_Avoid_: featured, hero, top stories

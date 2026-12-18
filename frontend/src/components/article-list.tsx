@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useArticles } from "@/hooks/useArticles";
+import { useMinWidth } from "@/hooks/use-min-width";
 import { useMarkRead } from "@/hooks/useMarkRead";
 import { cn, formatAge } from "@/lib/utils";
 import type { ArticleListItem, FeedSelection, ReadFilter } from "@/lib/types";
@@ -22,10 +23,18 @@ import type { ArticleListItem, FeedSelection, ReadFilter } from "@/lib/types";
 /** How many skeleton rows to show while the first page loads. */
 const SKELETON_ROW_COUNT = 6;
 
+/** How many articles at the top of the list make up the lead group. */
+const LEAD_COUNT = 3;
+/** Window widths (px) from which the lead group shows and its reasoning is whole. */
+const LEAD_MIN_WIDTH = 640;
+const LEAD_WHOLE_MIN_WIDTH = 1024;
+
 function ArticleRow({
   article,
   isLast,
   dense,
+  lead,
+  leadWhole,
   onOpen,
   onToggleRead,
 }: {
@@ -33,6 +42,10 @@ function ArticleRow({
   isLast: boolean;
   /** Desktop split-view density: `true` when the reader pane is open. */
   dense: boolean;
+  /** One of the first articles, shown larger across the full width. */
+  lead: boolean;
+  /** A lead's reasoning is shown whole rather than cut after six lines. */
+  leadWhole: boolean;
   onOpen: (article: ArticleListItem) => void;
   onToggleRead: (article: ArticleListItem) => void;
 }) {
@@ -41,9 +54,11 @@ function ArticleRow({
   const body = article.score_reasoning ?? article.summary_preview;
   return (
     <article
+      data-lead={lead ? "" : undefined}
       onClick={() => onOpen(article)}
       className={cn(
         "px-space-md py-space-md cursor-pointer",
+        lead && "py-space-lg",
         read && "opacity-60",
         !isLast && "border-rule/50 border-b",
       )}
@@ -74,17 +89,25 @@ function ArticleRow({
       <div className="min-w-0">
         <h3
           className={cn(
-            "type-title mt-space-2xs leading-tight",
+            "mt-space-2xs leading-tight",
+            lead ? "type-heading" : "type-title",
             !read && "font-semibold",
             // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
-            dense ? "md:type-title md:line-clamp-2" : "md:truncate",
+            // A lead's title always wraps.
+            !lead && (dense ? "md:type-title md:line-clamp-2" : "md:truncate"),
           )}
         >
           {article.title}
         </h3>
 
         {body && (
-          <p className="text-ink-soft type-meta mt-space-2xs line-clamp-2">
+          <p
+            className={cn(
+              "text-ink-soft mt-space-2xs",
+              lead ? "type-excerpt" : "type-meta line-clamp-2",
+              lead && !leadWhole && "line-clamp-6",
+            )}
+          >
             {body}
           </p>
         )}
@@ -129,6 +152,10 @@ export function ArticleList({
     fetchNextPage,
   } = useArticles(selection, filter);
   const markRead = useMarkRead();
+  // One listener for the whole list, never one per row.
+  const wide = useMinWidth(LEAD_MIN_WIDTH);
+  const leadWhole = useMinWidth(LEAD_WHOLE_MIN_WIDTH);
+  const leadCount = wide && !readerOpen ? LEAD_COUNT : 0;
 
   const toggleRead = (article: ArticleListItem) => {
     markRead.mutate({ id: article.id, isRead: !article.is_read });
@@ -196,6 +223,8 @@ export function ArticleList({
           article={article}
           isLast={i === articles.length - 1}
           dense={readerOpen}
+          lead={i < leadCount}
+          leadWhole={leadWhole}
           onOpen={onOpen}
           onToggleRead={toggleRead}
         />
