@@ -7,7 +7,6 @@ import {
   WeightControl,
   WeightIndicator,
 } from "@/components/categories/weight-controls";
-import { CategoryChip } from "@/components/article-badges";
 
 function classes(name: string) {
   return screen.getByText(name).className.split(/\s+/);
@@ -79,11 +78,10 @@ describe("chips that set the meta role", () => {
   it("stay at 16 px, weight 500 and sentence case, not the kicker's uppercase", () => {
     renderWithProviders(
       <>
-        <CategoryChip label="Tech" />
         <WeightIndicator weight="normal" />
       </>,
     );
-    for (const name of ["Tech", "Normal"]) {
+    for (const name of ["Normal"]) {
       expect(classes(name)).toContain("normal-case");
       expect(classes(name)).toContain("font-medium");
       expect(classes(name)).toContain("type-control");

@@ -36,7 +36,7 @@ _Avoid_: seen, archived, done
 **Scope**: Where the reader is looking: All articles, a single feed, a folder, or the blocked view, one choice at a time, kept in the address so that Back and a reload return to it. Blocked is a scope because blocking is system-wide, while the Unread/Read filter only qualifies a scope already chosen.
 _Avoid_: view, section, selection (in prose)
 
-**Rating**: The explicit feedback signal: a single thumbs up or down on an article, from the list or the Reader. It is binary by design, with no stars or scales.
+**Rating**: The explicit feedback signal: a single thumbs up or down on an article, given in the Reader. It is binary by design, with no stars or scales.
 _Avoid_: stars, score (that's the LLM's number)
 
 **Feedback event**: An append-only, timestamped record of a fact about user behavior, emitted on each genuine state transition: rated, marked read, or rescued. Events record facts only; interpreting them into preference signals is the learning layer's job.

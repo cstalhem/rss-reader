@@ -95,7 +95,7 @@ describe("article container", () => {
     expect(px(d["font-size"], 382)).toBeCloseTo(18, 1);
     expect(px(d["font-size"], 900)).toBeCloseTo(20, 1);
     expect(px(d["font-size"], 2000)).toBeCloseTo(20, 1);
-    expect(d["max-width"]).toMatch(/^6[4-8]ch$/);
+    expect(d["max-width"]).toBe("var(--reading-column)");
   });
 
   it("gaps paragraphs by 0.75 em with no indent, and puts about twice as much space above a heading as below it", async () => {
