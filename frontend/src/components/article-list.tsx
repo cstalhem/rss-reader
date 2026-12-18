@@ -74,7 +74,7 @@ function ArticleRow({
         <button
           type="button"
           aria-label={read ? "Mark as unread" : "Mark as read"}
-          className="-m-space-sm flex size-11 shrink-0 items-center justify-center"
+          className="-m-space-sm relative flex size-11 shrink-0 items-center justify-center"
           onClick={(e) => {
             e.stopPropagation();
             onToggleRead(article);

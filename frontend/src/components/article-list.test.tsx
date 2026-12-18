@@ -222,6 +222,9 @@ describe("ArticleList", () => {
     });
     // jsdom has no layout: the size class is the 44 px (2.75rem) target.
     expect(dot).toHaveClass("size-11");
+    // Positioned, so it paints over the source text and title that its
+    // negative margin overlaps and takes the taps there.
+    expect(dot).toHaveClass("relative");
   });
 
   it("marks a row read via the dot toggle and dims the row", async () => {
