@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { ArticleList } from "@/components/article-list";
+import type { ArticleCategory } from "@/lib/types";
 import { mockArticles } from "@/test/mocks/handlers/articles";
 import { server } from "@/test/mocks/server";
 import {
@@ -10,7 +11,21 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@/test/utils";
+
+const cat = (
+  id: number,
+  display_name: string,
+  needs_triage: boolean,
+): ArticleCategory => ({
+  id,
+  display_name,
+  slug: display_name.toLowerCase(),
+  effective_weight: "normal",
+  parent_display_name: null,
+  needs_triage,
+});
 
 /**
  * Render ArticleList directly, without the home shell, with its own QueryClient
@@ -47,14 +62,11 @@ function renderList({
 }
 
 describe("ArticleList", () => {
-  it("renders article rows from the API grouped by date", async () => {
+  it("renders article rows from the API as one stream with no day headings", async () => {
     renderList();
 
-    // All 32 fixtures share published_at 2026-07-01, which is "Earlier".
     expect(await screen.findByText("Article 2")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Earlier" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
     // First page is 25 items — Article 25 is present, Article 26 is not yet.
     expect(screen.getByText("Article 25")).toBeInTheDocument();
     expect(screen.queryByText("Article 26")).not.toBeInTheDocument();
@@ -106,22 +118,80 @@ describe("ArticleList", () => {
     );
   });
 
-  it("shows the rating control per row, but hides it while the reader is open", async () => {
-    const { setReaderOpen } = renderList();
-
-    // Reader closed: each row exposes a thumbs-up rating toggle.
+  it("has no rating control in its rows", async () => {
+    renderList();
     await screen.findByText("Article 2");
-    expect(
-      screen.getAllByRole("radio", { name: "Thumbs up" }).length,
-    ).toBeGreaterThan(0);
+    expect(screen.queryByRole("radio", { name: "Thumbs up" })).toBeNull();
+  });
 
-    // Reader open: the reader owns the rating control, so the list drops it.
-    setReaderOpen(true);
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("radio", { name: "Thumbs up" }),
-      ).not.toBeInTheDocument(),
+  it("shows the source, date, match band, title, reasoning and one category label in a row", async () => {
+    server.use(
+      http.get("/api/articles", () =>
+        HttpResponse.json({
+          items: [
+            {
+              ...mockArticles[0],
+              composite_score: 13.2,
+              score_reasoning: "Directly relevant to your interests.",
+              categories: [cat(1, "Rust", false), cat(2, "Compilers", true)],
+            },
+          ],
+          has_more: false,
+        }),
+      ),
     );
+    renderList();
+
+    const row = (await screen.findByText("Article 1")).closest("article")!;
+    expect(row).toHaveTextContent("Feed B");
+    expect(row).toHaveTextContent("Strong match");
+    expect(row).not.toHaveTextContent("13.2");
+    expect(row).toHaveTextContent("Directly relevant to your interests.");
+    expect(row).not.toHaveTextContent("Preview of article 1");
+    expect(row).toHaveTextContent("Rust · Compilers");
+    expect(
+      within(row).getByRole("button", { name: "Mark as read" }),
+    ).toBeTruthy();
+    expect(row.querySelectorAll("[data-triage-dot]")).toHaveLength(1);
+  });
+
+  it("shows the excerpt when an article has no reasoning, and no band when it has no score", async () => {
+    renderList();
+
+    const row = (await screen.findByText("Article 1")).closest("article")!;
+    const excerpt = within(row).getByText("Preview of article 1");
+    expect(excerpt).not.toHaveClass("hidden");
+    expect(row).not.toHaveTextContent(/match/i);
+  });
+
+  it("opens the article when a row is tapped, but a read-dot tap only changes the read state", async () => {
+    const user = userEvent.setup();
+    let patchedRead: boolean | null = null;
+    server.use(
+      http.patch("/api/articles/:id", async ({ params, request }) => {
+        const body = (await request.json()) as { is_read: boolean };
+        patchedRead = body.is_read;
+        return HttpResponse.json({
+          ...mockArticles[0],
+          id: Number(params.id),
+          is_read: body.is_read,
+          summary: null,
+          content: null,
+        });
+      }),
+    );
+    const { onOpen } = renderList();
+
+    await user.click(await screen.findByText("Article 1"));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    onOpen.mockClear();
+    const [dot] = await screen.findAllByRole("button", {
+      name: "Mark as read",
+    });
+    await user.click(dot);
+    await waitFor(() => expect(patchedRead).toBe(true));
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it("marks a row read via the dot toggle and dims the row", async () => {
