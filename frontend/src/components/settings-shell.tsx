@@ -73,7 +73,7 @@ function DesktopRail({
                   className={cn(
                     "rounded-corner type-meta gap-space-xs py-space-xs pr-space-xs pl-space-md relative flex w-full items-center text-left transition-colors",
                     isActive
-                      ? "bg-tint text-ink font-medium"
+                      ? "bg-tint text-ink weight-active"
                       : "text-ink-soft hover:bg-tint/50 hover:text-ink",
                   )}
                 >

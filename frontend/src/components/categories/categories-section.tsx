@@ -44,7 +44,7 @@ export function CategoriesSection() {
               className={cn(
                 "type-meta gap-space-2xs px-space-sm py-space-xs -mb-px flex items-center border-b-2 transition-colors",
                 active
-                  ? "border-accent text-ink font-medium"
+                  ? "border-accent text-ink weight-active"
                   : "text-ink-soft hover:text-ink border-transparent",
               )}
             >

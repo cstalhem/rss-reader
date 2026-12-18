@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useArticle } from "@/hooks/useArticle";
 import { useMarkRead } from "@/hooks/useMarkRead";
 import { usePreferences } from "@/hooks/usePreferences";
+import { HIT_AREA } from "@/lib/constants";
 import { formatAge } from "@/lib/utils";
 import type { ArticleListItem } from "@/lib/types";
 
@@ -110,9 +111,7 @@ export function ArticleReader({
                 )}
               </div>
 
-              <h1 className="type-heading mt-space-sm leading-tight">
-                {article.title}
-              </h1>
+              <h1 className="type-heading mt-space-sm">{article.title}</h1>
 
               <div className="mt-space-md gap-space-sm flex items-center">
                 {article.author && (
@@ -144,7 +143,7 @@ export function ArticleReader({
                   href={article.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline"
+                  className={`underline ${HIT_AREA}`}
                 >
                   Open the original
                 </a>
@@ -167,7 +166,7 @@ export function ArticleReader({
                   href={article.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline"
+                  className={`underline ${HIT_AREA}`}
                 >
                   Open the original
                 </a>
@@ -190,14 +189,14 @@ export function ArticleReader({
                   href={article.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-accent underline"
+                  className={`text-accent underline ${HIT_AREA}`}
                 >
                   Read at the source
                 </a>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="text-accent ml-auto"
+                  className={`text-accent ml-auto ${HIT_AREA}`}
                 >
                   ← Contents
                 </button>
