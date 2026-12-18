@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -48,9 +49,10 @@ function byDisplayOrder(
 }
 
 /**
- * The line that names the scopes (All, each folder, Blocked), marks the
- * current one and holds the Unread/Read filter at its end. The sections scroll
- * sideways inside the line; the marked one is kept in view. Under it, a second
+ * The line that names the scopes (All, each folder), marks the current one and
+ * ends with the Unread/Read filter and "Index", which opens the index page. The
+ * sections scroll sideways inside the line; the marked one is kept in view.
+ * With Blocked as the scope it shows "Blocked" and a ×, and no filter. Under it, a second
  * line lists the feeds of the opened folder, or of Other (the feeds outside
  * folders), which is no scope and never takes the mark.
  */
@@ -120,21 +122,18 @@ export function SectionLine({
         activate: () => choose(scope, { type: "folder", id: folder.id }),
       };
     }),
-    {
-      key: "other",
-      name: "Other",
-      count: 0,
-      marked: false,
-      activate: () =>
-        setOpened({ section: { type: "other" }, forKey: markedKey }),
-    },
-    {
-      key: "blocked",
-      name: "Blocked",
-      count: 0,
-      marked: isBlockedSelected(selection),
-      activate: () => choose({ type: "blocked" }, null),
-    },
+    ...(feeds.some((feed) => feed.folder_id === null)
+      ? [
+          {
+            key: "other",
+            name: "Other",
+            count: 0,
+            marked: false,
+            activate: () =>
+              setOpened({ section: { type: "other" }, forKey: markedKey }),
+          },
+        ]
+      : []),
   ];
 
   const openFeeds =
@@ -155,6 +154,7 @@ export function SectionLine({
   // that feed instead of the sections.
   const [secondLineInView, setSecondLineInView] = useState(true);
   const showFeed = selectedFeed !== undefined && !secondLineInView;
+  const blocked = isBlockedSelected(selection);
 
   // Keep the marked section in view, also when the line's width changes
   // (external system sync: layout). Re-runs when the mark moves or its
@@ -212,18 +212,18 @@ export function SectionLine({
   return (
     <>
       <div ref={barRef} className="bg-paper sticky top-0 z-10 border-b">
-        <div className="gap-space-xs px-space-md flex items-center">
-          {showFeed ? (
+        <div className="gap-space-2xs px-space-md flex items-center">
+          {showFeed || blocked ? (
             <div className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center">
               <span className="type-control px-space-sm truncate">
-                {selectedFeed.title}
+                {blocked ? "Blocked" : selectedFeed?.title}
               </span>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Clear feed"
+                aria-label={blocked ? "Clear blocked" : "Clear feed"}
                 onClick={() =>
-                  selectedFeed.folder_id === null
+                  blocked || selectedFeed?.folder_id == null
                     ? choose(ALL_ARTICLES_SELECTION, null)
                     : choose(
                         { type: "folder", id: selectedFeed.folder_id },
@@ -258,13 +258,23 @@ export function SectionLine({
               ))}
             </nav>
           )}
-          {!isBlockedSelected(selection) && (
+          {!blocked && (
             <ReadFilterToggle
               value={filter}
               onChange={onFilterChange}
               className="shrink-0"
             />
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="px-space-2xs! shrink-0"
+          >
+            <Link href={selectionToHref(selection).replace(/^\//, "/index")}>
+              Index
+            </Link>
+          </Button>
         </div>
       </div>
       {children(secondLine)}
