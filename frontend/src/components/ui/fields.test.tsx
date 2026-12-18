@@ -101,6 +101,8 @@ describe("text fields", () => {
     expect(c).toContain(
       "group-data-[orientation=horizontal]/field:normal-case",
     );
+    expect(c).toContain("text-ink-soft");
+    expect(c.filter((x) => /(^|:)text-ink$/.test(x))).toEqual([]);
   });
 
   it("no page file sets a height on a field", () => {

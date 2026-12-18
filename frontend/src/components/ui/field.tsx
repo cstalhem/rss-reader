@@ -116,7 +116,7 @@ function FieldLabel({
       data-slot="field-label"
       className={cn(
         "group/field-label peer/field-label flex w-fit gap-2 leading-snug group-data-[disabled=true]/field:opacity-50",
-        "group-data-[orientation=horizontal]/field:type-control group-data-[orientation=horizontal]/field:text-ink group-data-[orientation=horizontal]/field:normal-case",
+        "group-data-[orientation=horizontal]/field:type-control group-data-[orientation=horizontal]/field:normal-case",
         "has-[>[data-slot=field]]:rounded-corner has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:flex-col has-[>[data-slot=field]]:border [&>*]:data-[slot=field]:p-4",
         "has-data-[state=checked]:border-accent has-data-[state=checked]:bg-accent-strong/5 dark:has-data-[state=checked]:bg-accent-strong/10",
         className,
