@@ -166,6 +166,20 @@ describe("ArticleList", () => {
 
   it("opens the article when a row is tapped, but a read-dot tap only changes the read state", async () => {
     const user = userEvent.setup();
+    let patchedRead: boolean | null = null;
+    server.use(
+      http.patch("/api/articles/:id", async ({ params, request }) => {
+        const body = (await request.json()) as { is_read: boolean };
+        patchedRead = body.is_read;
+        return HttpResponse.json({
+          ...mockArticles[0],
+          id: Number(params.id),
+          is_read: body.is_read,
+          summary: null,
+          content: null,
+        });
+      }),
+    );
     const { onOpen } = renderList();
 
     await user.click(await screen.findByText("Article 1"));
@@ -176,6 +190,7 @@ describe("ArticleList", () => {
       name: "Mark as read",
     });
     await user.click(dot);
+    await waitFor(() => expect(patchedRead).toBe(true));
     expect(onOpen).not.toHaveBeenCalled();
   });
 
