@@ -1,6 +1,10 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { http, HttpResponse } from "msw";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { IndexPage } from "@/components/index-page";
+import { SettingsShell } from "@/components/settings-shell";
+import { ThemeProvider } from "@/components/theme-provider";
 import { server } from "@/test/mocks/server";
 import {
   renderWithProviders,
@@ -9,12 +13,16 @@ import {
   waitFor,
   within,
 } from "@/test/utils";
-import type { Feed, FeedFolder } from "@/lib/types";
+import type { Feed, FeedFolder, ScoringStatus } from "@/lib/types";
 
 const search = vi.hoisted(() => ({ current: "" }));
+const view = vi.hoisted(() => ({ pathname: "/settings", mobile: false }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search.current),
+  usePathname: () => view.pathname,
+  useRouter: () => ({ push: vi.fn() }),
 }));
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => view.mobile }));
 
 const folders: FeedFolder[] = [
   {
@@ -76,6 +84,9 @@ beforeAll(() => {
 
 beforeEach(() => {
   search.current = "";
+  view.pathname = "/settings";
+  view.mobile = false;
+  document.documentElement.className = "";
   server.use(
     http.get("/api/feeds", () => HttpResponse.json(feeds)),
     http.get("/api/feed-folders", () => HttpResponse.json(folders)),
@@ -126,6 +137,83 @@ describe("IndexPage", () => {
       "href",
       "/?scope=feed-10&article=42",
     );
+  });
+
+  it("offers Light, System and Dark, and choosing one changes the theme", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <IndexPage />
+      </ThemeProvider>,
+    );
+    const choice = (name: string) => screen.findByRole("radio", { name });
+    expect(await choice("Light")).toBeInTheDocument();
+    expect(await choice("System")).toBeInTheDocument();
+    await user.click(await choice("Dark"));
+    await waitFor(() => expect(document.documentElement).toHaveClass("dark"));
+    await user.click(await choice("Light"));
+    await waitFor(() =>
+      expect(document.documentElement).not.toHaveClass("dark"),
+    );
+  });
+
+  it('opens the settings pages from "Settings" and returns to the index page from them', async () => {
+    renderWithProviders(<IndexPage />);
+    expect(await row("Settings")).toHaveAttribute("href", "/settings");
+
+    for (const mobile of [false, true]) {
+      view.mobile = mobile;
+      const { unmount } = renderWithProviders(
+        <SettingsShell>settings</SettingsShell>,
+      );
+      expect(
+        await screen.findByRole("link", { name: /Index/ }),
+      ).toHaveAttribute("href", "/index");
+      unmount();
+    }
+  });
+
+  it("shows how many articles are being scored, and nothing when none are", async () => {
+    const status = (queued: number): ScoringStatus => ({
+      unscored: 0,
+      queued,
+      scoring: 0,
+      scored: 50,
+      failed: 0,
+      blocked: 0,
+      phase: queued ? "scoring" : "idle",
+    });
+    server.use(
+      http.get("/api/scoring/status", () => HttpResponse.json(status(3))),
+    );
+    const busy = renderWithProviders(<IndexPage />);
+    await waitFor(() =>
+      expect(screen.getByText(/Processing/)).toHaveTextContent(
+        "Processing 3 articles",
+      ),
+    );
+    busy.unmount();
+
+    server.use(
+      http.get("/api/scoring/status", () => HttpResponse.json(status(0))),
+    );
+    renderWithProviders(<IndexPage />);
+    await row(/^All articles/);
+    await waitFor(() =>
+      expect(screen.queryByRole("status")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("has no theme-toggle.tsx, and the scoring chip is called from the page", () => {
+    expect(
+      existsSync(resolve(process.cwd(), "src/components/theme-toggle.tsx")),
+    ).toBe(false);
+    expect(
+      readFileSync(
+        resolve(process.cwd(), "src/components/index-page.tsx"),
+        "utf8",
+      ),
+    ).toContain("<ScoringStatusChip />");
   });
 
   it("adds a submitted feed address and lists the new feed", async () => {
