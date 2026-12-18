@@ -15,12 +15,12 @@ import {
 function renderBlockedView() {
   const queryClient = createTestQueryClient();
   const onOpen = vi.fn();
-  render(
+  const { container } = render(
     <QueryClientProvider client={queryClient}>
       <BlockedView onOpen={onOpen} />
     </QueryClientProvider>,
   );
-  return { onOpen };
+  return { onOpen, container };
 }
 
 describe("BlockedView", () => {
@@ -101,5 +101,64 @@ describe("BlockedView", () => {
         screen.queryByText(mockBlockedArticles[0].title),
       ).not.toBeInTheDocument(),
     );
+  });
+
+  it("labels each group with its category name as plain text, with no status colour", async () => {
+    const { container } = renderBlockedView();
+
+    const label = await screen.findByText("Crypto");
+    expect(label.className).not.toMatch(/danger/);
+    expect(
+      screen.getByText(/also blocked by Celebrity Gossip/).className,
+    ).not.toMatch(/danger/);
+    expect(container.querySelector("[class*='danger']")).toBeNull();
+  });
+
+  it("shows a blocked row with no match band, no reasoning and no read dot", async () => {
+    const { container } = renderBlockedView();
+
+    await screen.findByText("Bitcoin ETF inflows hit record highs");
+
+    expect(screen.queryByText(/match/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Blocked:/)).not.toBeInTheDocument();
+    expect(
+      container.querySelector(".lucide-circle, .lucide-circle-check-big"),
+    ).toBeNull();
+  });
+
+  it("does not open the article when its Rescue button is pressed", async () => {
+    const user = userEvent.setup();
+    const { onOpen } = renderBlockedView();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: `Rescue "${mockBlockedArticles[0].title}"`,
+      }),
+    );
+
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('lists the "No longer blocked" group last even when its article is the newest', async () => {
+    const reweighted = {
+      ...mockBlockedArticles[2],
+      published_at: "2026-07-09T09:00:00",
+    };
+    server.use(
+      http.get("/api/articles", () =>
+        HttpResponse.json({
+          items: [reweighted, mockBlockedArticles[0], mockBlockedArticles[1]],
+          has_more: false,
+        }),
+      ),
+    );
+    renderBlockedView();
+
+    await screen.findByText("No longer blocked");
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent ?? "");
+
+    expect(headings[headings.length - 1]).toMatch(/^No longer blocked/);
   });
 });

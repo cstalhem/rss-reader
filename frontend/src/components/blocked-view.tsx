@@ -50,12 +50,7 @@ function BlockedRow({
         <h3 className="type-control truncate leading-snug">{article.title}</h3>
         <p className="text-ink-soft type-meta truncate">
           {meta}
-          {also.length > 0 && (
-            <span className="text-danger/70">
-              {" "}
-              · also blocked by {also.join(", ")}
-            </span>
-          )}
+          {also.length > 0 && <> · also blocked by {also.join(", ")}</>}
         </p>
       </div>
       <Button
@@ -148,7 +143,7 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
       {groups.map((group) => (
         <section key={group.name}>
           <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs flex items-baseline">
-            <span className="text-danger/80 type-kicker">{group.name}</span>
+            <span className="text-ink type-kicker">{group.name}</span>
             <span className="text-ink-soft type-meta">
               {group.articles.length} article
               {group.articles.length === 1 ? "" : "s"}

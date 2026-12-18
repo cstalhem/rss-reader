@@ -117,6 +117,20 @@ describe("ArticleReader", () => {
     expect(screen.queryByText(/match/)).not.toBeInTheDocument();
   });
 
+  it("shows no match band and no reasoning for a blocked article", () => {
+    renderReader(
+      listItem({
+        composite_score: 0,
+        scoring_state: "blocked",
+        score_reasoning: 'Blocked: category "Crypto" is blocked',
+      }),
+    );
+
+    expect(screen.queryByText(/match/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Why it is here")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Blocked:/)).not.toBeInTheDocument();
+  });
+
   it("shows no 'Why it is here' for an article without reasoning", () => {
     renderReader(listItem({ score_reasoning: null }));
 
