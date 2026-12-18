@@ -1,6 +1,8 @@
 import { Circle, CircleCheckBig } from "lucide-react";
+import { Fragment } from "react";
 
-import { cn } from "@/lib/utils";
+import { cn, matchBandWords } from "@/lib/utils";
+import type { ArticleCategory } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 
 /**
@@ -17,14 +19,32 @@ export function ReadDot({ read }: { read: boolean }) {
   );
 }
 
-export function ScoreChip({ score }: { score: number }) {
+export function MatchBand({ score }: { score: number }) {
+  return <span>{matchBandWords(score)}</span>;
+}
+
+/** The categories of a list row as one label, a dot before each one that needs triage. */
+export function CategoryLabel({
+  categories,
+}: {
+  categories: ArticleCategory[];
+}) {
   return (
-    <Badge
-      variant="secondary"
-      className="rounded-corner type-control px-space-2xs font-medium normal-case"
-    >
-      {score.toFixed(1)}
-    </Badge>
+    <span className="truncate">
+      {categories.map((category, i) => (
+        <Fragment key={category.id}>
+          {i > 0 && " · "}
+          {category.needs_triage && (
+            <span
+              data-triage-dot
+              className="bg-accent-strong mr-space-2xs inline-block size-1.5 rounded-full align-middle"
+              aria-hidden
+            />
+          )}
+          {category.display_name}
+        </Fragment>
+      ))}
+    </span>
   );
 }
 
