@@ -7,7 +7,7 @@ paths: ["frontend/**"]
 ## Next.js
 
 - After creating a new worktree, run `cd frontend && bun install` — `node_modules` is not shared across worktrees.
-- `suppressHydrationWarning` on `<html>` in `layout.tsx` is required (next-themes). Do NOT remove.
+- `suppressHydrationWarning` on `<html>` in `layout.tsx` is required (next-themes); keep it.
 - Server Components cannot pass functions to Client Components. Only serializable data crosses the boundary.
 - API URLs are relative everywhere (same-origin). Dev uses a phase-gated `rewrites()` proxy (`/api` → `localhost:8912`) in `next.config.ts`; prod uses the reverse proxy. No `NEXT_PUBLIC_*` API URL.
 - `"use client"` on interactive components only. `layout.tsx` and `page.tsx` are Server Components.
@@ -20,7 +20,7 @@ paths: ["frontend/**"]
 - Every `useMutation` sets `meta.errorTitle`, or `meta.handlesOwnErrors: true` when it shows its own error. (see skill: tanstack-query)
 - Every fetch function in `lib/api.ts` checks `response.ok` and fails through `throwApiError`.
 - A changed or new endpoint also updates its hand-written type in `lib/types.ts` and its MSW handler in `test/mocks/handlers/`.
-- Return mutation objects directly from hooks. Do NOT wrap in thin functions that hide `isPending`/`mutateAsync`.
+- Return mutation objects directly from hooks. Don't wrap in thin functions that hide `isPending`/`mutateAsync`.
 - Query keys centralized in `lib/queryKeys.ts`. No inline string literals.
 - Use named interval constants per app state for polling. No bare numeric literals.
 - No unnecessary `useEffect` — not for derived state, event responses, or prop-change resets.

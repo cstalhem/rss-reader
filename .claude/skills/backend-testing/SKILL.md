@@ -39,7 +39,7 @@ def test_session_fixture(test_engine):
 
 ### 2. Lifespan Handling
 
-`test_client` patches four lifespan side-effects to no-ops BEFORE entering `TestClient(app)`:
+`test_client` patches four lifespan side-effects to no-ops before entering `TestClient(app)`:
 
 ```python
 @pytest.fixture(name="test_client")
@@ -51,7 +51,7 @@ def test_client_fixture(test_engine, monkeypatch):
     async def _noop_close():
         pass
 
-    monkeypatch.setattr("backend.main.close_ollama_client", _noop_close)
+    monkeypatch.setattr("backend.main.llm_client.close", _noop_close)
 
     def get_test_session():
         with Session(test_engine) as session:
@@ -65,7 +65,7 @@ def test_client_fixture(test_engine, monkeypatch):
     app.dependency_overrides.clear()
 ```
 
-Why: without these patches, `TestClient(app)` triggers the real lifespan, which would create the production database, start APScheduler cron jobs, and initialize the Ollama client.
+Why: without these patches, `TestClient(app)` triggers the real lifespan, which would create the production database, start APScheduler cron jobs, and close the real LLM client on shutdown.
 
 The dependency override replaces `get_session` (imported from `backend.deps`) so every API route gets a session backed by the in-memory test engine instead of the production one.
 
@@ -172,7 +172,7 @@ async def test_evaluate_task_readiness_model_missing(test_session, monkeypatch):
     assert runtime.ready is False
 ```
 
-NOT needed for tests using `TestClient` -- it's synchronous even when calling async endpoints:
+Not needed for tests using `TestClient` -- it's synchronous even when calling async endpoints:
 
 ```python
 # No @pytest.mark.asyncio needed here

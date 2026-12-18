@@ -8,7 +8,7 @@ A personal RSS reader with LLM-powered relevance scoring. Self-hosted, simple, m
 
 **Stack (v2 target):** FastAPI + SQLModel (backend) | Next.js + shadcn/ui (frontend) | SQLite | Azure AI Foundry
 
-> **v2 rewrite in progress** — plan of record: [issue #87](https://github.com/cstalhem/rss-reader/issues/87). The v1 Chakra frontend has been replaced by the v2 stack (Next.js App Router + Tailwind v4 + shadcn/ui + TanStack Query). v1 is preserved at tag `v1.1.2`.
+> **v2 rewrite in progress** — plan of record: [issue #87](https://github.com/cstalhem/rss-reader/issues/87). The frontend is built on Next.js App Router + Tailwind v4 + shadcn/ui + TanStack Query. v1 is preserved at tag `v1.1.2`.
 
 ---
 
@@ -19,7 +19,6 @@ A personal RSS reader with LLM-powered relevance scoring. Self-hosted, simple, m
 | `backend/`           | Python/FastAPI API server with SQLModel models               |
 | `frontend/`          | Next.js App Router frontend (v2: shadcn/ui + Tailwind v4 + TanStack Query) |
 | `config/`            | Production YAML configuration (`app.yaml`)                   |
-| `spec/`              | PRD and milestone implementation plans                       |
 | `docs/agents/`       | Agent process config: issue tracker, triage labels, domain docs |
 | `.claude/rules/`     | Concise do/don't rules, loaded by file path context          |
 | `.claude/skills/`    | Deep reference: examples, anti-patterns, decision aids       |
@@ -82,7 +81,7 @@ Frontend Prettier uses `prettier-plugin-tailwindcss` to auto-sort Tailwind class
 ## Design Assumptions
 
 - **Single-user app** — No authentication, no multi-tenancy. One UserPreferences row, one SQLite database.
-- **Self-hosted, cloud LLM** — All data lives on the user's machine (SQLite, Docker volume). LLM scoring/categorization calls Azure AI Foundry (v2 decision — supersedes v1's "no external APIs" rule). No telemetry.
+- **Self-hosted, cloud LLM** — All data lives on the user's machine (SQLite, Docker volume). LLM scoring/categorization calls Azure AI Foundry. No telemetry.
 
 ---
 

@@ -11,7 +11,7 @@ Deep reference for where frontend code lives. For concise rules, see `.claude/ru
 
 ### `lib/` File Boundaries
 
-| File             | Contains                                      | Does NOT contain                        |
+| File             | Contains                                      | Does not contain                        |
 | ---------------- | --------------------------------------------- | --------------------------------------- |
 | `types.ts`       | Interfaces, type aliases, enums               | Runtime functions, API calls            |
 | `api.ts`         | Fetch functions (relative URLs)               | Type definitions (import from types.ts) |

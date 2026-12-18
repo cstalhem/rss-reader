@@ -38,14 +38,15 @@ const WeightPresetStripComponent = ({ value, onChange }: Props) => {
   const [isExpanded, setIsExpanded] = React.useState(false); // only UI state
 
   return (
-    <Flex>
+    <div className="flex">
       {WEIGHT_OPTIONS.map((option) => (
-        <IconButton
+        <Button
+          size="icon"
           variant={value === option.value ? "outline" : "ghost"} // reads prop directly
           onClick={() => onChange(option.value)} // parent updates cache optimistically
         />
       ))}
-    </Flex>
+    </div>
   );
 };
 ```
@@ -163,7 +164,7 @@ const handleRename = useCallback(
 
 **When to use:** Deep component trees (3+ levels) where many row components need identical action callbacks. The CategoriesSection went from 15 props on CategoryTree to 5.
 
-**When NOT to use:** Shallow trees (parent → child, no intermediary). Props are more explicit and easier to trace. Don't reach for context just to avoid passing 3-4 callbacks one level down.
+**When not to use:** Shallow trees (parent → child, no intermediary). Props are more explicit and easier to trace. Don't reach for context just to avoid passing 3-4 callbacks one level down.
 
 **Key:** Always `useMemo` the context value object. Without it, every parent re-render creates a new object reference, causing all context consumers to re-render — even `React.memo`'d ones (memo checks props, but context bypasses it).
 
@@ -190,13 +191,13 @@ function CategoriesSection() {
   }, [startTransition]);
 
   return (
-    <Stack>
+    <div className="flex flex-col">
       {/* Shell renders instantly — real title, badge, action bar, search */}
       <Header />
       <ActionBar />
       <SearchInput />
       {isLoading || !treeReady ? <Skeleton /> : <ExpensiveTree />}
-    </Stack>
+    </div>
   );
 }
 
@@ -231,15 +232,15 @@ When switching between views (tabs, accordion panels, mobile/desktop layouts), p
 {activeSection === "categories" && <CategoriesSection />}
 
 // BAD — all sections mounted, each with hooks, portals, event listeners
-<Box display={activeSection === "feeds" ? "block" : "none"}><FeedsSection /></Box>
-<Box display={activeSection === "categories" ? "block" : "none"}><CategoriesSection /></Box>
+<div className={activeSection === "feeds" ? "block" : "hidden"}><FeedsSection /></div>
+<div className={activeSection === "categories" ? "block" : "hidden"}><CategoriesSection /></div>
 ```
 
 **Why it matters:** `display: none` hides visually but keeps the full React subtree alive — hooks run, context subscriptions fire, portals mount. In a list of N items where each has tooltips/menus/buttons, this means N hidden subtrees contributing to DOM size and re-render cost.
 
 **Real impact:** Settings page went from 8131 → 4215 DOM nodes (48% reduction) by switching desktop sections from display-toggle to conditional rendering.
 
-**Applies to Chakra `Collapsible` too:** `Collapsible.Content` renders children to DOM even when `data-state="closed"` (CSS hidden). For lists where collapsed groups have many children, use `{isExpanded && <children>}` instead. Trade-off: no expand/collapse CSS animation.
+**Radix `Collapsible` (`components/ui/collapsible.tsx`):** `CollapsibleContent` unmounts its children while closed unless `forceMount` is set. Adding `forceMount` (for an exit animation, say) brings back the hidden-subtree cost, so avoid it on groups with many children.
 
 **When `display: none` is fine:** Single static elements, or components with no hooks/portals (pure layout wrappers). The problem is mounted *component trees*, not hidden *DOM nodes*.
 

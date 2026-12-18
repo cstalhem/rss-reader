@@ -12,27 +12,27 @@ Architecture and implementation reference for the backend. For concise rules, se
 | Module | Purpose |
 |--------|---------|
 | `main.py` | App entry point: FastAPI creation, CORS, lifespan, router registration, health endpoint |
-| `routers/` | 6 APIRouter modules: articles, feeds, categories, preferences, ollama, scoring |
-| `models.py` | SQLModel table definitions (Feed, Article, Category, ArticleCategoryLink, UserPreferences) |
+| `routers/` | 6 APIRouter modules: articles, feeds, feed_folders, categories, preferences, scoring |
+| `models.py` | SQLModel table definitions (FeedFolder, Feed, Article, Category, CategoryAlias, ArticleCategoryLink, FeedbackEvent, UserPreferences) |
 | `schemas.py` | Pydantic request/response models — dual schemas: `ArticleListItem` (lightweight, no content) for list endpoints, `ArticleResponse` (full) for detail |
-| `deps.py` | Shared FastAPI dependencies: get_session, get_or_create_preferences, resolve_ollama_models |
-| `database.py` | Engine, schema versioning (schema_version table), startup migrations |
-| `scoring.py` | LLM scoring functions, pure scoring helpers (compute_composite_score, is_blocked, get_effective_weight) |
-| `scoring_queue.py` | ScoringQueue class: enqueue, rescore, process_next_batch pipeline |
-| `scheduler.py` | APScheduler setup: feed refresh + scoring queue processing jobs |
-| `ollama_service.py` | Ollama client wrapper: health, models, pull, delete |
+| `deps.py` | Shared FastAPI dependencies: get_session, get_or_create_preferences, article-state conditions (visible, unread, read, blocked, scoring pending), task names |
+| `database.py` | Engine, SQLite pragmas, Alembic startup migrations, stuck-state recovery |
+| `scoring.py` | Pure scoring helpers (compute_composite_score, is_blocked, should_block) and category lookups |
+| `scoring_queue.py` | CategorizationWorker and ScoringWorker, each with a process_next_batch pipeline |
+| `scheduler.py` | APScheduler setup: feed refresh + queue processing jobs |
+| `llm_client.py` | Azure OpenAI wrapper: structured-output `complete()`, per-task deployment routing, typed LLM errors |
 | `config.py` | Pydantic Settings with @lru_cache |
 | `feeds.py` | Feed fetching and article saving logic |
-| `prompts.py` | LLM prompt templates and response models |
+| `prompts/` | LLM prompt templates: categorization, content, grouping, scoring |
 
 ## Scoring Pipeline (Two-Step)
 
-Articles are scored in two stages using separate Ollama models (configurable independently):
+Articles go through two queued tasks, each run by its own worker in `scoring_queue.py` and each calling the Azure wrapper in `llm_client.py` under its own task route (`TASK_CATEGORIZATION`, `TASK_SCORING`):
 
-1. **`categorize_article()`** -- assigns up to 4 kebab-case English categories using `categorization_model`
-2. **`score_article()`** -- evaluates interest (0-10) and quality (0-10) using `scoring_model`
+1. **Categorization** (`CategorizationWorker`) -- assigns kebab-case English categories
+2. **Scoring** (`ScoringWorker`) -- evaluates interest and quality
 
-The scoring queue in `scoring_queue.py` processes articles via `ScoringQueue.process_next_batch()`, called every 30 seconds by the scheduler. The per-article loop uses three short atomic commits to avoid holding SQLite write locks across LLM calls:
+Workers are rate-limit-ignorant (ADR-0004): the wrapper owns pause state and raises typed errors; `LLMUnavailable` leaves work queued without counting an attempt, `LLMCallFailed` counts toward `MAX_TASK_RETRIES`. The scheduler calls each worker's `process_next_batch()` on an interval. The per-article loop uses three short atomic commits to avoid holding SQLite write locks across LLM calls:
 
 - **Phase A**: Resolve/create categories under `session.no_autoflush`, then commit (~1ms)
 - **Phase B**: Write `ArticleCategoryLink` rows + unhide mutations, then commit (~1ms)
@@ -50,13 +50,9 @@ unscored -> queued -> scoring -> scored (or failed)
 - Articles with score 0 (all categories blocked) appear only in the Blocked tab
 - `database.py` resets articles stuck in `scoring_state='scoring'` back to `queued` on startup, handling cases where the process was killed mid-scoring
 
-## Schema Versioning (Dual-Layer)
+## Schema Migrations
 
-Migrations run in two layers during `create_db_and_tables()` in `database.py`:
-
-**Layer 1 — schema_version bootstrap:** A hand-rolled `schema_version` table gates v0→v1→v2 migrations (seed default categories, add `feed_refresh_interval`). Each version check runs once, not every startup. This layer is frozen — no new versions will be added.
-
-**Layer 2 — Alembic:** All schema changes after v2 are managed by Alembic (`_run_alembic_migrations()`). The function locates `alembic.ini` via `Path(__file__).resolve().parents[2]` (project root) and runs `alembic upgrade head`.
+Migrations run during `create_db_and_tables()` in `database.py`, through Alembic (`_run_alembic_migrations()`). The function locates `alembic.ini` via `Path(__file__).resolve().parents[2]` (project root) and runs `alembic upgrade head`.
 
 **Docker caveat:** The Dockerfile runtime stage must explicitly COPY `alembic.ini` and `alembic/` from the builder — if missing, `_run_alembic_migrations()` logs a warning and silently skips, leaving the database schema behind the ORM models.
 
@@ -80,6 +76,6 @@ Config loads in order (first match wins):
 3. YAML config file (`CONFIG_FILE` env var)
 4. Defaults in `config.py`
 
-Nested env vars use double-underscore notation: `OLLAMA__HOST` maps to `settings.ollama.host`.
+Nested env vars use double-underscore notation: `DATABASE__PATH` maps to `settings.database.path`.
 
 Settings are cached via `@lru_cache` -- requires process restart to pick up changes.
