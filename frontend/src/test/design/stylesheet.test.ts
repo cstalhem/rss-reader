@@ -67,8 +67,15 @@ describe("no raw styles in page code", () => {
     "Zbg-[color:#Zfff]",
     "Z[background:rgZb(0,0,0)]",
     "Zbg-[Zred]",
-    "Ztext-[transparent]",
-    "Zborder-[currentColor]",
+    "Ztext-[Ztransparent]",
+    "Zborder-[ZcurrentColor]",
+    "Zbg-[Zcrimson]",
+    "Zstroke-[Znavy]",
+    "Zoutline-[Zcyan]",
+    "Ztext-[ZRed]",
+    "Zbg-[linear-gradient(Zred,Zblue)]",
+    "Zbg-[linear-gradient(to_right,Zred,Zblue)]",
+    "Zring-[#Z000]",
   ])("flags a colour in brackets: %s", async (c) => {
     const code = clean(`export const a = <div className="flex ${c}" />;`);
     expect(await lint(code, page)).toHaveLength(1);
@@ -77,6 +84,19 @@ describe("no raw styles in page code", () => {
   it("passes a bracket value that is not a colour", async () => {
     const code =
       'export const a = <div className="w-[10px] bg-[var(--x)] bg-[url(#a)] [&>svg]:size-4" />;';
+    expect(await lint(code, page)).toHaveLength(0);
+  });
+
+  it.each([
+    "bg-[url(/img#abc)]",
+    "bg-[url(#abc)]",
+    "[&>#fade]:flex",
+    "[&:has(#abc)]:flex",
+    "data-[state=open]:flex",
+    "grid-cols-[1fr_2fr]",
+    "bg-[length:auto]",
+  ])("passes %s, which has no colour", async (c) => {
+    const code = `export const a = <div className="flex ${c}" />;`;
     expect(await lint(code, page)).toHaveLength(0);
   });
 
