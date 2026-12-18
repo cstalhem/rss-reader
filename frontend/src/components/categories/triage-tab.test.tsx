@@ -113,6 +113,28 @@ describe("TriageTab row", () => {
   });
 });
 
+describe("TriageTab overflow menu", () => {
+  it.each(["Rename", "Merge"])(
+    "closes before the %s dialog shows",
+    async (item) => {
+      useTriageList([triageCategory, secondTriage]);
+      const user = userEvent.setup();
+      renderTriage();
+
+      await screen.findAllByText("Crypto");
+      await user.click(await firstButton(/more actions for crypto/i));
+      await user.click(
+        await screen.findByRole("menuitem", { name: new RegExp(item, "i") }),
+      );
+
+      await screen.findByRole("dialog");
+      await waitFor(() =>
+        expect(screen.queryByRole("menu", { hidden: true })).toBeNull(),
+      );
+    },
+  );
+});
+
 describe("TriageTab deferred-commit undo", () => {
   it("Keep fires PATCH { needs_triage: false } after the timer elapses", async () => {
     useTriageList([triageCategory]);

@@ -230,6 +230,18 @@ describe("ArticleReader", () => {
     expect(reader).toHaveClass("md:static");
   });
 
+  it("gives the foot's link and button a 44 px hit area", () => {
+    renderReader(listItem());
+
+    const foot = within(screen.getByRole("contentinfo"));
+    for (const el of [
+      foot.getByRole("link", { name: "Read at the source" }),
+      foot.getByRole("button", { name: "← Contents" }),
+    ]) {
+      expect(el).toHaveClass("after:min-h-11", "after:min-w-11");
+    }
+  });
+
   it("closes on '← Contents' in the foot and on Escape", async () => {
     const user = userEvent.setup();
     const { onClose } = renderReader(listItem());

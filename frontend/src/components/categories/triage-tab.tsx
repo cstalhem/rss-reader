@@ -41,6 +41,47 @@ import { cn } from "@/lib/utils";
 import { CategoryActionModals, type CategoryModal } from "./category-modals";
 import { WeightIndicator } from "./weight-controls";
 
+function OverflowMenu({
+  category,
+  onRename,
+  onMerge,
+}: {
+  category: Category;
+  onRename: (category: Category) => void;
+  onMerge: (category: Category) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  // Opening a dialog closes the menu first, so no menu stays open behind it.
+  const openDialog = (event: Event, action: (category: Category) => void) => {
+    event.preventDefault();
+    setOpen(false);
+    action(category);
+  };
+
+  return (
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={`More actions for ${category.display_name}`}
+        >
+          <MoreHorizontal />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={(event) => openDialog(event, onRename)}>
+          <Pencil /> Rename
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={(event) => openDialog(event, onMerge)}>
+          <Merge /> Merge
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function TriageRow({
   category,
   onKeep,
@@ -55,39 +96,6 @@ function TriageRow({
   onMerge: (category: Category) => void;
 }) {
   const [open, setOpen] = useState(false);
-
-  const overflow = (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          size="icon-sm"
-          variant="ghost"
-          aria-label={`More actions for ${category.display_name}`}
-        >
-          <MoreHorizontal />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          onSelect={(event) => {
-            event.preventDefault();
-            onRename(category);
-          }}
-        >
-          <Pencil /> Rename
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onSelect={(event) => {
-            event.preventDefault();
-            onMerge(category);
-          }}
-        >
-          <Merge /> Merge
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
       <div className="border-rule rounded-corner p-space-sm border">
@@ -119,7 +127,11 @@ function TriageRow({
             >
               <ShieldOff /> Block
             </Button>
-            {overflow}
+            <OverflowMenu
+              category={category}
+              onRename={onRename}
+              onMerge={onMerge}
+            />
           </div>
         </div>
 
@@ -145,7 +157,11 @@ function TriageRow({
             >
               <ShieldOff /> Block
             </Button>
-            {overflow}
+            <OverflowMenu
+              category={category}
+              onRename={onRename}
+              onMerge={onMerge}
+            />
           </div>
         </div>
 
