@@ -1,7 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { http, HttpResponse } from "msw";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { IndexPage } from "@/components/index-page";
 import { SettingsShell } from "@/components/settings-shell";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -16,7 +24,11 @@ import {
 import type { Feed, FeedFolder, ScoringStatus } from "@/lib/types";
 
 const search = vi.hoisted(() => ({ current: "" }));
-const view = vi.hoisted(() => ({ pathname: "/settings", mobile: false }));
+const view = vi.hoisted(() => ({
+  pathname: "/settings",
+  mobile: false,
+  mouse: false,
+}));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search.current),
   usePathname: () => view.pathname,
@@ -71,7 +83,7 @@ const feeds: Feed[] = [
 
 beforeAll(() => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
+    matches: view.mouse && query.includes("hover: hover"),
     media: query,
     onchange: null,
     addEventListener: vi.fn(),
@@ -86,6 +98,7 @@ beforeEach(() => {
   search.current = "";
   view.pathname = "/settings";
   view.mobile = false;
+  view.mouse = false;
   document.documentElement.className = "";
   server.use(
     http.get("/api/feeds", () => HttpResponse.json(feeds)),
@@ -284,5 +297,122 @@ describe("IndexPage", () => {
     await user.type(await screen.findByLabelText("Folder name"), "Reading");
     await user.click(screen.getByRole("button", { name: "Create folder" }));
     expect(await row(/^Reading/)).toBeInTheDocument();
+  });
+
+  describe("managing a feed or a folder from its row", () => {
+    const calls: string[] = [];
+    beforeEach(() => {
+      calls.length = 0;
+      server.use(
+        http.patch("/api/feeds/:id", async ({ request, params }) => {
+          calls.push(`PATCH feed ${params.id}`);
+          const body = (await request.json()) as Partial<Feed>;
+          const i = feeds.findIndex((f) => f.id === Number(params.id));
+          feeds[i] = { ...feeds[i], ...body };
+          return HttpResponse.json(feeds[i]);
+        }),
+        http.delete("/api/feeds/:id", ({ params }) => {
+          calls.push(`DELETE feed ${params.id}`);
+          return new HttpResponse(null, { status: 204 });
+        }),
+        http.patch("/api/feed-folders/:id", async ({ request, params }) => {
+          calls.push(`PATCH folder ${params.id}`);
+          const body = (await request.json()) as { name: string };
+          folders[0] = { ...folders[0], ...body };
+          return HttpResponse.json(folders[0]);
+        }),
+        http.delete("/api/feed-folders/:id", ({ params }) => {
+          calls.push(`DELETE folder ${params.id}`);
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+    });
+    const originalFeeds = structuredClone(feeds);
+    const originalFolders = structuredClone(folders);
+    afterEach(() => {
+      feeds.splice(0, feeds.length, ...structuredClone(originalFeeds));
+      folders.splice(0, folders.length, ...structuredClone(originalFolders));
+    });
+
+    it("puts edit and delete beside a feed's and a folder's row on a touch screen, with no menu button", async () => {
+      renderWithProviders(<IndexPage />);
+      await row(/^Ars/);
+      for (const name of ["Ars", "Tech"]) {
+        expect(
+          screen.getByRole("button", { name: `Edit ${name}` }),
+        ).toBeInTheDocument();
+        expect(
+          screen.getByRole("button", { name: `Delete ${name}` }),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByRole("button", { name: `Manage ${name}` }),
+        ).not.toBeInTheDocument();
+      }
+      expect(
+        screen.queryByRole("button", { name: /Manage All articles/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('shows a "…" menu with edit and delete when the device reports a mouse', async () => {
+      view.mouse = true;
+      const user = userEvent.setup();
+      renderWithProviders(<IndexPage />);
+      await row(/^Ars/);
+      expect(
+        screen.queryByRole("button", { name: "Edit Ars" }),
+      ).not.toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Manage Ars" }));
+      expect(
+        await screen.findByRole("menuitem", { name: "Edit" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("menuitem", { name: "Delete" }),
+      ).toBeInTheDocument();
+    });
+
+    it("saves an edited feed's name and folder, and the menu is closed behind the form", async () => {
+      view.mouse = true;
+      const user = userEvent.setup();
+      renderWithProviders(<IndexPage />);
+      await row(/^Ars/);
+      await user.click(screen.getByRole("button", { name: "Manage Ars" }));
+      await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+      const title = await screen.findByLabelText("Title");
+      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      await user.clear(title);
+      await user.type(title, "Ars Technica");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+      expect(await row(/^Ars Technica/)).toBeInTheDocument();
+      expect(calls).toEqual(["PATCH feed 10"]);
+    });
+
+    it("changes a folder's name", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<IndexPage />);
+      await row(/^Tech/);
+      await user.click(screen.getByRole("button", { name: "Edit Tech" }));
+      const name = await screen.findByLabelText("Folder name");
+      await user.clear(name);
+      await user.type(name, "Science");
+      await user.click(screen.getByRole("button", { name: "Rename" }));
+      expect(await row(/^Science/)).toBeInTheDocument();
+    });
+
+    it("asks before deleting a feed or a folder, and deletes nothing until confirmed", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<IndexPage />);
+      await row(/^Solo/);
+      await user.click(screen.getByRole("button", { name: "Delete Solo" }));
+      await screen.findByRole("button", { name: "Delete feed" });
+      expect(calls).toEqual([]);
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(calls).toEqual([]);
+
+      await user.click(screen.getByRole("button", { name: "Delete Empty" }));
+      await user.click(
+        await screen.findByRole("button", { name: "Delete folder" }),
+      );
+      await waitFor(() => expect(calls).toEqual(["DELETE folder 2"]));
+    });
   });
 });
