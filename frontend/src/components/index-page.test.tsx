@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IndexPage } from "@/components/index-page";
@@ -195,5 +197,17 @@ describe("IndexPage", () => {
     await waitFor(() =>
       expect(screen.queryByRole("status")).not.toBeInTheDocument(),
     );
+  });
+
+  it("has no theme-toggle.tsx, and the scoring chip is called from the page", () => {
+    expect(
+      existsSync(resolve(process.cwd(), "src/components/theme-toggle.tsx")),
+    ).toBe(false);
+    expect(
+      readFileSync(
+        resolve(process.cwd(), "src/components/index-page.tsx"),
+        "utf8",
+      ),
+    ).toContain("<ScoringStatusChip />");
   });
 });
