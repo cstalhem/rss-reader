@@ -1,8 +1,14 @@
 import { http, HttpResponse } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { IndexPage } from "@/components/index-page";
 import { server } from "@/test/mocks/server";
-import { renderWithProviders, screen, waitFor, within } from "@/test/utils";
+import {
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@/test/utils";
 import type { Feed, FeedFolder } from "@/lib/types";
 
 const search = vi.hoisted(() => ({ current: "" }));
@@ -54,6 +60,19 @@ const feeds: Feed[] = [
   feed(10, "Ars", 1, 2, twoHoursAgo),
   feed(13, "Solo", null, 0, twoHoursAgo),
 ];
+
+beforeAll(() => {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }));
+});
 
 beforeEach(() => {
   search.current = "";
@@ -107,5 +126,75 @@ describe("IndexPage", () => {
       "href",
       "/?scope=feed-10&article=42",
     );
+  });
+
+  it("adds a submitted feed address and lists the new feed", async () => {
+    const list = [...feeds];
+    let posted: { url: string; is_aggregator?: boolean } | undefined;
+    server.use(
+      http.get("/api/feeds", () => HttpResponse.json(list)),
+      http.post("/api/feeds", async ({ request }) => {
+        posted = (await request.json()) as typeof posted;
+        list.push(feed(20, "Fresh Feed", null, 0, null));
+        return HttpResponse.json(list[list.length - 1], { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<IndexPage />);
+    await user.type(
+      await screen.findByLabelText("Feed URL"),
+      "https://fresh.example/feed.xml",
+    );
+    await user.click(screen.getByRole("button", { name: "Add feed" }));
+    expect(await row(/^Fresh Feed/)).toBeInTheDocument();
+    expect(posted).toEqual({
+      url: "https://fresh.example/feed.xml",
+      is_aggregator: false,
+    });
+  });
+
+  it("adds the feed as an aggregator feed when the switch is on", async () => {
+    let posted: { is_aggregator?: boolean } | undefined;
+    server.use(
+      http.post("/api/feeds", async ({ request }) => {
+        posted = (await request.json()) as typeof posted;
+        return HttpResponse.json(feed(21, "Agg", null, 0, null), {
+          status: 201,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<IndexPage />);
+    await user.type(
+      await screen.findByLabelText("Feed URL"),
+      "https://agg.example/rss",
+    );
+    await user.click(screen.getByRole("switch", { name: "Aggregator feed" }));
+    await user.click(screen.getByRole("button", { name: "Add feed" }));
+    await waitFor(() => expect(posted?.is_aggregator).toBe(true));
+  });
+
+  it("creates a folder from New folder and lists it", async () => {
+    const list = [...folders];
+    server.use(
+      http.get("/api/feed-folders", () => HttpResponse.json(list)),
+      http.post("/api/feed-folders", async ({ request }) => {
+        const body = (await request.json()) as { name: string };
+        list.push({
+          id: 3,
+          name: body.name,
+          display_order: 3,
+          created_at: "2026-02-20T00:00:00",
+          unread_count: 0,
+        });
+        return HttpResponse.json(list[list.length - 1], { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<IndexPage />);
+    await user.click(await screen.findByRole("button", { name: "New folder" }));
+    await user.type(await screen.findByLabelText("Folder name"), "Reading");
+    await user.click(screen.getByRole("button", { name: "Create folder" }));
+    expect(await row(/^Reading/)).toBeInTheDocument();
   });
 });

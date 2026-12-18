@@ -55,14 +55,16 @@ function FormFooter({
 }: {
   submitLabel: string;
   isPending: boolean;
-  onCancel: () => void;
+  onCancel?: () => void;
   destructive?: boolean;
 }) {
   return (
     <div className="gap-space-xs pt-space-xs flex flex-col-reverse sm:flex-row sm:justify-end">
-      <Button type="button" variant="secondary" onClick={onCancel}>
-        Cancel
-      </Button>
+      {onCancel && (
+        <Button type="button" variant="secondary" onClick={onCancel}>
+          Cancel
+        </Button>
+      )}
       <Button
         type="submit"
         variant={destructive ? "destructive" : "default"}
@@ -96,7 +98,14 @@ function AggregatorField({
   );
 }
 
-function AddFeedForm({ onClose }: { onClose: () => void }) {
+/** `onClose` runs after the feed is added; without `onCancel` the form has no Cancel button (the inline form on the index page). */
+export function AddFeedForm({
+  onClose,
+  onCancel,
+}: {
+  onClose: () => void;
+  onCancel?: () => void;
+}) {
   const addFeed = useAddFeed();
   const [url, setUrl] = useState("");
   const [isAggregator, setIsAggregator] = useState(false);
@@ -132,7 +141,7 @@ function AddFeedForm({ onClose }: { onClose: () => void }) {
       <FormFooter
         submitLabel="Add feed"
         isPending={addFeed.isPending}
-        onCancel={onClose}
+        onCancel={onCancel}
       />
     </form>
   );
@@ -424,7 +433,7 @@ export function FeedManagementModal({
   switch (active.kind) {
     case "add-feed":
       title = "Add feed";
-      body = <AddFeedForm onClose={onClose} />;
+      body = <AddFeedForm onClose={onClose} onCancel={onClose} />;
       break;
     case "new-folder":
       title = "New folder";
