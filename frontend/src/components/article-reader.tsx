@@ -1,12 +1,10 @@
 "use client";
 
 import DOMPurify from "dompurify";
-import { X } from "lucide-react";
 import { useEffect, useMemo } from "react";
 
 import { CategoryLabel, MatchBand } from "@/components/article-badges";
 import { RatingControl } from "@/components/rating-control";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useArticle } from "@/hooks/useArticle";
 import { useMarkRead } from "@/hooks/useMarkRead";
@@ -84,6 +82,18 @@ export function ArticleReader({
 
   return (
     <div className="bg-paper animate-in fade-in duration-settle fixed inset-0 z-40 flex flex-col md:sticky md:top-0 md:z-auto md:h-svh md:min-w-0 md:flex-1">
+      {/* On a narrow window the reader takes the window under one line with the
+          name and the way back to the list. */}
+      <header className="border-rule px-space-md flex h-11 shrink-0 items-center justify-between border-b md:hidden">
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-accent type-meta h-full"
+        >
+          ← Contents
+        </button>
+        <span className="type-control font-masthead">The Daily Reader</span>
+      </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="px-space-md pt-space-xl pb-space-3xl">
           <div className="max-w-reading mx-auto">
@@ -98,17 +108,6 @@ export function ArticleReader({
                     <MatchBand score={article.composite_score} />
                   </>
                 )}
-                {/* Desktop close affordance; mobile uses the fixed bottom button below. */}
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="ml-auto hidden rounded-full md:flex"
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                >
-                  <X />
-                </Button>
               </div>
 
               <h1 className="type-heading mt-space-sm leading-tight">
@@ -207,13 +206,6 @@ export function ArticleReader({
           </div>
         </div>
       </div>
-      <Button
-        onClick={onClose}
-        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full md:hidden"
-      >
-        <X />
-        Close
-      </Button>
     </div>
   );
 }

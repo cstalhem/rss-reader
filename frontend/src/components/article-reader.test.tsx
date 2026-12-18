@@ -13,6 +13,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@/test/utils";
 
 /** A list item carrying the meta/score fields the reader renders from props. */
@@ -129,7 +130,9 @@ describe("ArticleReader", () => {
     const link = screen.getByRole("link", { name: "Read at the source" });
     expect(link).toHaveAttribute("href", "https://example.com/articles/1");
     expect(
-      screen.getByRole("button", { name: /Contents/ }),
+      within(screen.getByRole("contentinfo")).getByRole("button", {
+        name: "← Contents",
+      }),
     ).toBeInTheDocument();
   });
 
@@ -199,21 +202,40 @@ describe("ArticleReader", () => {
     expect(img?.getAttribute("onerror")).toBeNull();
   });
 
-  it("calls onClose on the Close button and on Escape", async () => {
+  it("takes the whole window on a narrow one, under one line with the name and '← Contents'", async () => {
     const user = userEvent.setup();
     const { onClose } = renderReader(listItem());
 
-    // The phone pill now reads "Close" (there is also a desktop-only icon-only
-    // Close button — both share the same aria-label).
-    const closeButtons = screen.getAllByRole("button", { name: /close/i });
-    expect(closeButtons.some((b) => b.textContent?.includes("Close"))).toBe(
-      true,
-    );
-    await user.click(closeButtons[0]);
+    const line = screen.getByText("The Daily Reader").closest("header")!;
+    expect(line).toHaveClass("md:hidden");
+    await user.click(within(line).getByRole("button", { name: "← Contents" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const reader = line.parentElement!;
+    expect(reader).toHaveClass("fixed", "inset-0");
+    expect(reader).toHaveClass("md:sticky");
+  });
+
+  it("closes on '← Contents' in the foot and on Escape", async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderReader(listItem());
+
+    const foot = screen.getByRole("contentinfo");
+    await user.click(within(foot).getByRole("button", { name: "← Contents" }));
     expect(onClose).toHaveBeenCalledTimes(1);
 
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("holds no fixed Close button and no rounded-full on a button", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/components/article-reader.tsx"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/rounded-full/);
+    expect(source).not.toMatch(/aria-label="Close"/);
+    expect(source).not.toMatch(/fixed bottom/);
   });
 
   it("auto-marks the article read after the dwell window", async () => {

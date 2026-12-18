@@ -236,13 +236,13 @@ describe("HomeShell section line", () => {
     renderWithProviders(<HomeShell />);
     const rows = await screen.findAllByRole("article");
     await user.click(rows[0]);
-    await screen.findAllByRole("button", { name: "Close" });
+    await screen.findAllByRole("button", { name: "← Contents" });
 
     // Another scope: the list changes, the article stays open.
     await user.click(await section(/^Tech/));
     expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "Close" }).length,
+      screen.getAllByRole("button", { name: "← Contents" }).length,
     ).toBeGreaterThan(0);
 
     // The other filter: the list changes again, the article stays open.
@@ -250,7 +250,7 @@ describe("HomeShell section line", () => {
     expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
     expect(screen.queryByText("Unread in Tech")).not.toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "Close" }).length,
+      screen.getAllByRole("button", { name: "← Contents" }).length,
     ).toBeGreaterThan(0);
   });
 
@@ -297,12 +297,13 @@ describe("HomeShell section line", () => {
 });
 
 describe("HomeShell open article in the address", () => {
-  const closeButtons = () => screen.queryAllByRole("button", { name: "Close" });
+  const closeButtons = () =>
+    screen.queryAllByRole("button", { name: "← Contents" });
 
   async function openFirst(user: ReturnType<typeof userEvent.setup>) {
     const rows = await screen.findAllByRole("article");
     await user.click(rows[0]);
-    await screen.findAllByRole("button", { name: "Close" });
+    await screen.findAllByRole("button", { name: "← Contents" });
   }
 
   it("puts the opened article beside the scope, and a reload shows it", async () => {
@@ -317,7 +318,7 @@ describe("HomeShell open article in the address", () => {
 
     renderWithProviders(<HomeShell />);
     expect(
-      (await screen.findAllByRole("button", { name: "Close" })).length,
+      (await screen.findAllByRole("button", { name: "← Contents" })).length,
     ).toBeGreaterThan(0);
   });
 
@@ -332,6 +333,30 @@ describe("HomeShell open article in the address", () => {
 
     await waitFor(() => expect(closeButtons()).toHaveLength(0));
     expect(currentUrl()).toBe("/?scope=folder-1");
+  });
+
+  it("closes the article from the top line's '← Contents', keeps the scope, and Back does not reopen it", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+    const stepsBefore = nav.state.entries.length;
+
+    // The masthead is a header too; the reader's line is the one that hides
+    // from 768 px.
+    const line = screen
+      .getAllByText("The Daily Reader")
+      .map((name) => name.closest("header")!)
+      .find((header) => header.classList.contains("md:hidden"))!;
+    await user.click(within(line).getByRole("button", { name: "← Contents" }));
+
+    await waitFor(() => expect(closeButtons()).toHaveLength(0));
+    expect(currentUrl()).toBe("/?scope=folder-1");
+    expect(nav.state.entries).toHaveLength(stepsBefore);
+
+    nav.back();
+    expect(closeButtons()).toHaveLength(0);
   });
 
   it("replaces the article in the address when another is chosen beside it", async () => {
@@ -392,7 +417,7 @@ describe("HomeShell open article in the address", () => {
 
     await waitFor(() => expect(currentUrl()).toBe("/?article=1"));
     expect(
-      (await screen.findAllByRole("button", { name: "Close" })).length,
+      (await screen.findAllByRole("button", { name: "← Contents" })).length,
     ).toBeGreaterThan(0);
     expect(nav.state.entries).toHaveLength(1);
   });

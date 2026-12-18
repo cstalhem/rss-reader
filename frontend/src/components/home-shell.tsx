@@ -106,10 +106,13 @@ export function HomeShell() {
   // it. Closing adds no step.
   const open = (article: ArticleListItem) => {
     const href = selectionToHref(selection, article.id);
-    if (articleId === null) router.push(href);
-    else router.replace(href);
+    if (articleId === null) router.push(href, { scroll: false });
+    else router.replace(href, { scroll: false });
   };
-  const close = () => router.replace(selectionToHref(selection));
+  // No scroll: the page behind the reader keeps its place, so the list is
+  // where it was left (Next scrolls to the top on a navigation otherwise).
+  const close = () =>
+    router.replace(selectionToHref(selection), { scroll: false });
 
   return (
     <div className="bg-paper min-h-svh">
