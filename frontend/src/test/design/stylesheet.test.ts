@@ -76,6 +76,15 @@ describe("no raw styles in page code", () => {
     "Zbg-[linear-gradient(Zred,Zblue)]",
     "Zbg-[linear-gradient(to_right,Zred,Zblue)]",
     "Zring-[#Z000]",
+    "Zborder-[1px_solid_Zred]",
+    "Zoutline-[2px_solid_Zred]",
+    "Z[border:1px_solid_Zred]",
+    "Zdecoration-[wavy_Zred]",
+    "Z[-webkit-text-stroke:1px_Zred]",
+    "Z[box-shadow:0_0_0_1px_Zred]",
+    "Zbg-[var(--x,Zred)]",
+    "Zbg-[linear-gradient(to_right,Zred_0%,Zblue_100%)]",
+    "Zmask-[linear-gradient(Zblack,Ztransparent)]",
   ])("flags a colour in brackets: %s", async (c) => {
     const code = clean(`export const a = <div className="flex ${c}" />;`);
     expect(await lint(code, page)).toHaveLength(1);
@@ -95,6 +104,14 @@ describe("no raw styles in page code", () => {
     "data-[state=open]:flex",
     "grid-cols-[1fr_2fr]",
     "bg-[length:auto]",
+    "bg-[url(/img.svg#red)]",
+    "fill-[url(#grad)]",
+    "has-[#fade]:flex",
+    "group-has-[#fade]:flex",
+    "data-[color=red]:flex",
+    "aria-[label=red]:flex",
+    "content-['red']",
+    "w-[calc(100%-2rem)]",
   ])("passes %s, which has no colour", async (c) => {
     const code = `export const a = <div className="flex ${c}" />;`;
     expect(await lint(code, page)).toHaveLength(0);

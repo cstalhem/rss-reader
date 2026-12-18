@@ -68,9 +68,10 @@ const layoutStylesheetSelector = {
   selector: `${STYLESHEET_IMPORT}:not([source.value="./globals.css"])`,
   message: stylesheetMessage,
 };
-// A colour in brackets (case-insensitive): a colour function, a hex colour where a
-// colour is meant (not in `url(...)` and not in a `[&...]` variant selector), a
-// CSS colour name as the whole value (`bg-[red]`, `[color:red]`) or in a gradient.
+// A colour in brackets (case-insensitive): inside any bracket value, a token (split
+// on `_ , ( ) : /`) that is a CSS colour name or a hex colour, or a colour function
+// name before `(`. Skipped: `url(...)`, `[&...]` variant selectors, and `data-`,
+// `aria-`, `has-` and other variant brackets, which hold conditions, not values.
 const CSS_COLOUR_NAMES = [
   "aliceblue",
   "antiquewhite",
@@ -223,11 +224,12 @@ const CSS_COLOUR_NAMES = [
   "transparent",
   "currentcolor",
 ].join("|");
-const COLOUR_FUNCTION = `\\[(?!&)[^\\]\\s]*\\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\\(`;
-const HEX_COLOUR = `\\[(?!&)(?:[^\\]\\s]*[:,(_])?(?<!url\\()#[0-9a-f]{3,8}(?![\\w-])`;
-const NAMED_COLOUR = `\\[(?!&)(?:[^\\]\\s]*:)?(?:${CSS_COLOUR_NAMES})\\]`;
-const GRADIENT_COLOUR = `-gradient\\((?:[^\\]\\s]*[,_])?(?:${CSS_COLOUR_NAMES})(?![\\w-])`;
-const BRACKET_COLOUR = `(?:${COLOUR_FUNCTION}|${HEX_COLOUR}|${NAMED_COLOUR}|${GRADIENT_COLOUR})`;
+const TOKEN_START = "(?<=[\\[_,():\\x2f])";
+const TOKEN_END = "(?=[_,():\\x2f\\]])";
+const COLOUR_TOKEN = `(?:(?:${CSS_COLOUR_NAMES})${TOKEN_END}|(?<!url\\()#[0-9a-f]{3,8}${TOKEN_END}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color)(?=\\())`;
+const VARIANT_BRACKET =
+  "(?:data|aria|has|supports|nth|nth-last|min|max|in|not)-";
+const BRACKET_COLOUR = `(?<!${VARIANT_BRACKET})\\[(?!&)[^\\]\\s]*?${TOKEN_START}${COLOUR_TOKEN}`;
 const rawStyleSelectors = [
   {
     selector: "JSXAttribute[name.name='style']",
