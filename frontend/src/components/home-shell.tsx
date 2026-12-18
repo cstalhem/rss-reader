@@ -121,7 +121,7 @@ export function HomeShell() {
             pinned to the top of the window. */}
         <div
           className={cn(
-            "flex min-w-0 flex-1 flex-col md:flex-none",
+            "flex min-w-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
             openDetail !== null
               ? "md:w-[380px] md:shrink-0 md:border-r"
               : "md:w-full",

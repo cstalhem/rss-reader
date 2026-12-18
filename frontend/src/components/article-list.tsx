@@ -210,7 +210,7 @@ export function ArticleList({
     return (
       <div className="flex flex-col">
         {secondLine}
-        <div className="min-h-0 flex-1">
+        <div className="min-h-96 flex-1">
           <ErrorState message="Couldn't load articles. Retrying…" />
         </div>
       </div>
@@ -221,7 +221,7 @@ export function ArticleList({
     return (
       <div className="flex flex-col">
         {secondLine}
-        <div className="p-space-xl flex min-h-0 flex-1 items-center justify-center">
+        <div className="p-space-xl flex min-h-96 flex-1 items-center justify-center">
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">

@@ -48,6 +48,13 @@ describe("typefaces", () => {
     expect(built).toMatch(/\.font-code\s*\{\s*font-family:\s*ui-monospace/);
   });
 
+  it("sets the masthead's name in Libre Caslon Display", async () => {
+    const built = (await compiler()).build(["type-masthead"]);
+    expect(built).toMatch(
+      /\.type-masthead\s*\{[^}]*font-family:\s*var\(--font-libre-caslon\)/,
+    );
+  });
+
   it("uses Public Sans when no typeface class is set", async () => {
     const built = (await compiler()).build([]);
     expect(built).toMatch(
