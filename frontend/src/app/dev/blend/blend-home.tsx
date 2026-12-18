@@ -158,8 +158,10 @@ function Row({
 function Reader({
   articleId,
   listItem,
+  contentsHref,
 }: {
   articleId: number;
+  contentsHref: string;
   listItem: ArticleListItem | undefined;
 }) {
   const { data: article, isPending, isError } = useArticle(articleId);
@@ -170,7 +172,10 @@ function Reader({
   );
   const band = article ? matchBand(article.composite_score) : null;
   return (
-    <article className="bp-reader">
+    <article
+      key={articleId}
+      className="bp-reader animate-in fade-in duration-settle ease-standard"
+    >
       {isPending && <p className="bp-status type-excerpt">Loading…</p>}
       {isError && (
         <p className="bp-status type-excerpt">Couldn&apos;t load this.</p>
@@ -215,6 +220,9 @@ function Reader({
               <a href={article.url} target="_blank" rel="noreferrer">
                 Read at the source
               </a>
+            </Button>
+            <Button variant="ghost" size="sm" asChild>
+              <Link href={contentsHref}>← Contents</Link>
             </Button>
           </footer>
         </div>
@@ -375,6 +383,7 @@ export function BlendHome() {
       {!reading && <div className="bp-list">{list}</div>}
       {reading && !spread && (
         <Reader
+          contentsHref={hrefWith({ article: null })}
           articleId={openId}
           listItem={articles.find((article) => article.id === openId)}
         />
@@ -383,6 +392,7 @@ export function BlendHome() {
         <div className="bp-spread">
           <div className="bp-list">{list}</div>
           <Reader
+            contentsHref={hrefWith({ article: null })}
             articleId={openId}
             listItem={articles.find((article) => article.id === openId)}
           />
