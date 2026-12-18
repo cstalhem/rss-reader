@@ -114,55 +114,80 @@ export function HomeShell() {
   const close = () =>
     router.replace(selectionToHref(selection), { scroll: false });
 
+  // The Spread: from 768 px an open article sits beside the list, each column
+  // scrolling by itself under one line across both; below 768 px the Reader
+  // covers the window, so none of these classes apply.
+  const spread = openDetail !== null;
+
   return (
-    <div className="bg-paper min-h-svh">
-      <Masthead />
-      <main className="flex min-w-0 flex-col md:flex-row md:items-start">
-        {/* List column: the section line over the list, full width by default;
-            a fixed 380px column at md: when the reader is open (the phone's
-            reader is full-bleed and covers it). The page scrolls; the line is
-            pinned to the top of the window. */}
-        <div
-          className={cn(
-            "flex min-w-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
-            openDetail !== null
-              ? "md:w-[380px] md:shrink-0 md:border-r"
-              : "md:w-full",
-          )}
-        >
-          <SectionLine
-            selection={selection}
-            onSelect={select}
-            folders={folders}
-            feeds={feeds}
-            filter={readFilter}
-            onFilterChange={setReadFilter}
-          >
-            {(secondLine) =>
-              selection.type === "blocked" ? (
-                <BlockedView onOpen={open} secondLine={secondLine} />
-              ) : (
-                <ArticleList
-                  selection={selection}
-                  filter={readFilter}
-                  onOpen={open}
-                  readerOpen={openDetail !== null}
-                  secondLine={secondLine}
-                />
-              )
-            }
-          </SectionLine>
-        </div>
-        {openDetail !== null && (
-          <OpenReader
-            key={openDetail.id}
-            detail={openDetail}
-            feedTitle={
-              feeds.find((f) => f.id === openDetail.feed_id)?.title ?? ""
-            }
-            onClose={close}
-          />
+    <div
+      className={cn(
+        "bg-paper min-h-svh",
+        spread && "md:flex md:h-svh md:flex-col",
+      )}
+    >
+      <div className={cn(spread && "md:hidden")}>
+        <Masthead />
+      </div>
+      <main
+        className={cn(
+          "flex min-w-0 flex-col",
+          spread && "md:min-h-0 md:flex-1",
         )}
+      >
+        <SectionLine
+          selection={selection}
+          onSelect={select}
+          folders={folders}
+          feeds={feeds}
+          filter={readFilter}
+          onFilterChange={setReadFilter}
+          onClose={spread ? close : undefined}
+        >
+          {(secondLine) => (
+            <div
+              className={cn(
+                "flex min-w-0 flex-col md:flex-row md:items-start",
+                spread && "md:min-h-0 md:flex-1 md:items-stretch",
+              )}
+            >
+              {/* List column: full width by default; the narrow list at md:
+                  when the Reader is open (the phone's Reader is full-bleed
+                  and covers it). */}
+              <div
+                className={cn(
+                  "flex min-w-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
+                  spread
+                    ? "md:w-list md:shrink-0 md:overflow-y-auto md:border-r"
+                    : "md:w-full",
+                )}
+              >
+                {selection.type === "blocked" ? (
+                  <BlockedView onOpen={open} secondLine={secondLine} />
+                ) : (
+                  <ArticleList
+                    selection={selection}
+                    filter={readFilter}
+                    onOpen={open}
+                    readerOpen={spread}
+                    openArticleId={openDetail?.id ?? null}
+                    secondLine={secondLine}
+                  />
+                )}
+              </div>
+              {openDetail !== null && (
+                <OpenReader
+                  key={openDetail.id}
+                  detail={openDetail}
+                  feedTitle={
+                    feeds.find((f) => f.id === openDetail.feed_id)?.title ?? ""
+                  }
+                  onClose={close}
+                />
+              )}
+            </div>
+          )}
+        </SectionLine>
       </main>
     </div>
   );

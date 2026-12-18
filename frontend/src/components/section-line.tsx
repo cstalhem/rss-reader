@@ -30,6 +30,8 @@ interface SectionLineProps {
   feeds: Feed[];
   filter: ReadFilter;
   onFilterChange: (filter: ReadFilter) => void;
+  /** The way back to the list: shown as "← Contents" from 768 px, when given. */
+  onClose?: () => void;
   /**
    * Renders the list. The second line is handed in to be placed as the first
    * thing in the list, so it scrolls away with the page.
@@ -50,7 +52,8 @@ function byDisplayOrder(
 
 /**
  * The line that names the scopes (All, each folder), marks the current one and
- * ends with the Unread/Read filter and "Index", which opens the index page. The
+ * ends with the Unread/Read filter, "Index", which opens the index page, and
+ * "← Contents" when an article is open beside the list (the Spread). The
  * sections scroll sideways inside the line; the marked one is kept in view.
  * With Blocked as the scope it shows "Blocked" and a ×, and no filter. Under it, a second
  * line lists the feeds of the opened folder, or of Other (the feeds outside
@@ -63,6 +66,7 @@ export function SectionLine({
   feeds,
   filter,
   onFilterChange,
+  onClose,
   children,
 }: SectionLineProps) {
   const navRef = useRef<HTMLElement>(null);
@@ -275,6 +279,16 @@ export function SectionLine({
               Index
             </Link>
           </Button>
+          {onClose && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="px-space-2xs! shrink-0 max-md:hidden"
+              onClick={onClose}
+            >
+              ← Contents
+            </Button>
+          )}
         </div>
       </div>
       {children(secondLine)}

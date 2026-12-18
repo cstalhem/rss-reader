@@ -385,3 +385,41 @@ describe("ArticleList", () => {
     });
   });
 });
+
+describe("ArticleList in the Spread", () => {
+  function renderSpread(openArticleId: number | null) {
+    setWindowWidth(768);
+    render(
+      <QueryClientProvider client={createTestQueryClient()}>
+        <ArticleList
+          selection={{ type: "all" }}
+          filter="unread"
+          onOpen={vi.fn()}
+          readerOpen
+          openArticleId={openArticleId}
+        />
+      </QueryClientProvider>,
+    );
+  }
+  const rowOf = async (title: string) =>
+    (await screen.findByText(title)).closest("article")!;
+
+  it("shows only the read dot, the source and the title in a row", async () => {
+    renderSpread(null);
+    const row = await rowOf("Article 2");
+
+    expect(
+      within(row).getByRole("button", { name: "Mark as read" }),
+    ).toBeTruthy();
+    expect(row).toHaveTextContent("Feed A");
+    expect(row).not.toHaveTextContent("Preview of article 2");
+    expect(row.textContent).not.toMatch(/\d+[mhd]\b/);
+  });
+
+  it("marks the open article's row and no other", async () => {
+    renderSpread(2);
+
+    expect(await rowOf("Article 2")).toHaveAttribute("aria-current", "true");
+    expect(await rowOf("Article 3")).not.toHaveAttribute("aria-current");
+  });
+});

@@ -101,6 +101,37 @@ describe("SectionLine", () => {
     expect(index.nextElementSibling).toBeNull();
   });
 
+  it("ends with '← Contents' after Index when it is given a way back, and calls it", async () => {
+    const onClose = vi.fn();
+    renderLine({ onClose });
+    const bar = screen.getByRole("navigation", {
+      name: "Sections",
+    }).parentElement!;
+    const names = within(bar)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+
+    expect(names.at(-1)).toBe("← Contents");
+    expect(
+      within(bar)
+        .getByRole("link", { name: "Index" })
+        .compareDocumentPosition(
+          within(bar).getByRole("button", { name: "← Contents" }),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await userEvent
+      .setup()
+      .click(within(bar).getByRole("button", { name: "← Contents" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("has no '← Contents' without a way back", () => {
+    renderLine();
+    expect(
+      screen.queryByRole("button", { name: "← Contents" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("opens the index page, carrying the scope, when Index is pressed", () => {
     renderLine({ selection: { type: "folder", id: 1 } });
 

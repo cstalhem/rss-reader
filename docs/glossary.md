@@ -24,7 +24,7 @@ _Avoid_: keywords, filters, rules
 **Anti-interests**: The counterpart prose describing what the reader wants to see less of, steering the scoring LLM toward a lower score. Unlike Weight and Blocked, which act on categories, it acts on prose.
 _Avoid_: blocklist, mute list, exclusions
 
-**Reader**: The article reading surface, full-screen on the phone (the primary device). It is one component tree across breakpoints, never parallel layouts.
+**Reader**: The article reading surface: it takes the whole window when the window is narrow and sits beside the list in the Spread. It is one component tree across breakpoints, never parallel layouts.
 _Avoid_: detail view, drawer, article page
 
 **Unread**: The state of a scored, non-blocked article that the reader hasn't read yet. Articles awaiting scoring aren't unread yet and blocked articles never are, and every unread count shares this one backend-computed definition.
@@ -65,3 +65,6 @@ _Avoid_: score chip, relevance number, rating
 
 **Lead group**: The first three articles of the list, set across the full width above the rows on a window of 640 px or more when no article is open. It is a way of showing the top of the list, never a selection of its own.
 _Avoid_: featured, hero, top stories
+
+**Spread**: The layout from 768 px wide with an article open: a narrow list of titles beside the Reader, each scrolling by itself.
+_Avoid_: split view, two-pane, master-detail

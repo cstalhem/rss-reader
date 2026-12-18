@@ -468,3 +468,71 @@ describe("HomeShell open article in the address", () => {
     );
   });
 });
+
+describe("HomeShell Spread", () => {
+  /** Answer `(min-width: Npx)` queries for a window `px` wide. */
+  const setWindowWidth = (px: number) => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: px >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  };
+  const masthead = () =>
+    screen.getByRole("heading", { level: 1, name: "The Daily Reader" });
+
+  it("puts a 240 px list column, scrolling by itself, beside the Reader when an article is open", async () => {
+    setWindowWidth(768);
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+
+    const rows = await screen.findAllByRole("article");
+    const column = rows[0].closest("[data-density]")!.parentElement!;
+    expect(column).toHaveClass("md:w-list", "md:overflow-y-auto");
+    expect(
+      (await screen.findAllByRole("button", { name: "← Contents" })).length,
+    ).toBeGreaterThan(0);
+    expect(column.parentElement).toContainElement(
+      screen.getAllByText("Full article content")[0],
+    );
+  });
+
+  it("holds the sections, the filter, Index and '← Contents' in one line across both columns, with no name", async () => {
+    setWindowWidth(768);
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+    const sections = await screen.findByRole("navigation", {
+      name: "Sections",
+    });
+    const bar = sections.parentElement!.parentElement!;
+    const main = bar.parentElement!;
+
+    await waitFor(() =>
+      expect(main).toContainElement(screen.getByText("Full article content")),
+    );
+    expect(within(bar).getByRole("radio", { name: /Read$/ })).toBeTruthy();
+    expect(within(bar).getByRole("link", { name: "Index" })).toBeTruthy();
+    expect(
+      within(bar).getByRole("button", { name: "← Contents" }),
+    ).toBeTruthy();
+    expect(masthead().closest(".md\\:hidden")).not.toBeNull();
+  });
+
+  it("keeps the name when no article is open", async () => {
+    setWindowWidth(768);
+    renderWithProviders(<HomeShell />);
+    await screen.findByRole("navigation", { name: "Sections" });
+
+    expect(masthead().closest(".md\\:hidden")).toBeNull();
+  });
+
+  it("puts a folder's feeds on a second line inside the narrow list", async () => {
+    setWindowWidth(768);
+    nav.reset("/?scope=folder-1&article=1");
+    renderWithProviders(<HomeShell />);
+
+    const feeds = await screen.findByRole("navigation", { name: "Feeds" });
+    await waitFor(() => expect(feeds.closest(".md\\:w-list")).not.toBeNull());
+  });
+});

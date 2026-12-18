@@ -28,6 +28,8 @@ const LEAD_COUNT = 3;
 /** Window widths (px) from which the lead group shows and its reasoning is whole. */
 const LEAD_MIN_WIDTH = 640;
 const LEAD_WHOLE_MIN_WIDTH = 1024;
+/** Window width (px) from which an open article sits beside the list (the Spread). */
+const SPREAD_MIN_WIDTH = 768;
 
 function ArticleRow({
   article,
@@ -35,17 +37,20 @@ function ArticleRow({
   dense,
   lead,
   leadWhole,
+  open,
   onOpen,
   onToggleRead,
 }: {
   article: ArticleListItem;
   isLast: boolean;
-  /** Desktop split-view density: `true` when the reader pane is open. */
+  /** In the Spread: the row shows the read dot, the source and the title only. */
   dense: boolean;
   /** One of the first articles, shown larger across the full width. */
   lead: boolean;
   /** A lead's reasoning is shown whole rather than cut after six lines. */
   leadWhole: boolean;
+  /** The article open in the Reader: its row is marked. */
+  open: boolean;
   onOpen: (article: ArticleListItem) => void;
   onToggleRead: (article: ArticleListItem) => void;
 }) {
@@ -55,10 +60,12 @@ function ArticleRow({
   return (
     <article
       data-lead={lead ? "" : undefined}
+      aria-current={open ? "true" : undefined}
       onClick={() => onOpen(article)}
       className={cn(
         "px-space-md py-space-md cursor-pointer",
         lead && "py-space-lg",
+        open && "bg-tint",
         read && "opacity-60",
         !isLast && "border-rule/50 border-b",
       )}
@@ -76,9 +83,11 @@ function ArticleRow({
           <ReadDot read={read} />
         </button>
         <span className="truncate">
-          {article.feed_title} · {formatAge(article.published_at)}
+          {dense
+            ? article.feed_title
+            : `${article.feed_title} · ${formatAge(article.published_at)}`}
         </span>
-        {article.composite_score !== null && (
+        {!dense && article.composite_score !== null && (
           <>
             <span aria-hidden>·</span>
             <MatchBand score={article.composite_score} />
@@ -94,13 +103,13 @@ function ArticleRow({
             !read && "font-semibold",
             // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
             // A lead's title always wraps.
-            !lead && (dense ? "md:type-title md:line-clamp-2" : "md:truncate"),
+            !lead && (dense ? "line-clamp-2" : "md:truncate"),
           )}
         >
           {article.title}
         </h3>
 
-        {body && (
+        {body && !dense && (
           <p
             className={cn(
               "text-ink-soft mt-space-2xs",
@@ -113,7 +122,7 @@ function ArticleRow({
         )}
       </div>
 
-      {categories.length > 0 && (
+      {categories.length > 0 && !dense && (
         <div className="text-ink-soft type-meta mt-space-xs flex">
           <CategoryLabel categories={categories} />
         </div>
@@ -132,6 +141,8 @@ interface ArticleListProps {
    * exposes the resolved value for tests.
    */
   readerOpen?: boolean;
+  /** The article open in the Reader, whose row is marked. */
+  openArticleId?: number | null;
   /** The section line's second line, placed first in the list. */
   secondLine?: ReactNode;
 }
@@ -141,6 +152,7 @@ export function ArticleList({
   filter,
   onOpen,
   readerOpen = false,
+  openArticleId = null,
   secondLine,
 }: ArticleListProps) {
   const {
@@ -155,6 +167,7 @@ export function ArticleList({
   // One listener for the whole list, never one per row.
   const wide = useMinWidth(LEAD_MIN_WIDTH);
   const leadWhole = useMinWidth(LEAD_WHOLE_MIN_WIDTH);
+  const spread = useMinWidth(SPREAD_MIN_WIDTH) && readerOpen;
   const leadCount = wide && !readerOpen ? LEAD_COUNT : 0;
 
   const toggleRead = (article: ArticleListItem) => {
@@ -222,7 +235,8 @@ export function ArticleList({
           key={article.id}
           article={article}
           isLast={i === articles.length - 1}
-          dense={readerOpen}
+          dense={spread}
+          open={article.id === openArticleId}
           lead={i < leadCount}
           leadWhole={leadWhole}
           onOpen={onOpen}
