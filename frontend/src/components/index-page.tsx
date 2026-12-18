@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
+import { AddFeedForm, FeedManagementModal } from "@/components/feed-management";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { useArticleCounts } from "@/hooks/useArticleCounts";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
 import { useFeeds } from "@/hooks/useFeeds";
@@ -77,6 +79,9 @@ export function IndexPage() {
   const feeds = [...(useFeeds().data ?? [])].sort(byDisplayOrder);
   const folders = [...(useFeedFolders().data ?? [])].sort(byDisplayOrder);
   const counts = useArticleCounts().data;
+  const [folderModalOpen, setFolderModalOpen] = useState(false);
+  // Bumped after each added feed so the form remounts empty.
+  const [formKey, setFormKey] = useState(0);
 
   return (
     <main className="bg-paper min-h-svh">
@@ -86,34 +91,53 @@ export function IndexPage() {
       >
         ← Contents
       </Link>
-      <ScopeRow
-        href={selectionToHref({ type: "all" })}
-        name="All articles"
-        count={counts?.unread ?? 0}
-      />
-      {feeds
-        .filter((feed) => feed.folder_id === null)
-        .map((feed) => (
-          <FeedRow key={feed.id} feed={feed} />
-        ))}
-      {folders.map((folder) => (
-        <section key={folder.id}>
+      <div className="sm:flex sm:items-start">
+        <div className="min-w-0 sm:flex-1">
           <ScopeRow
-            href={selectionToHref({ type: "folder", id: folder.id })}
-            name={folder.name}
-            count={folder.unread_count}
+            href={selectionToHref({ type: "all" })}
+            name="All articles"
+            count={counts?.unread ?? 0}
           />
           {feeds
-            .filter((feed) => feed.folder_id === folder.id)
+            .filter((feed) => feed.folder_id === null)
             .map((feed) => (
-              <FeedRow key={feed.id} feed={feed} indent />
+              <FeedRow key={feed.id} feed={feed} />
             ))}
-        </section>
-      ))}
-      <ScopeRow
-        href={selectionToHref({ type: "blocked" })}
-        name="Blocked"
-        count={counts?.blocked ?? 0}
+          {folders.map((folder) => (
+            <section key={folder.id}>
+              <ScopeRow
+                href={selectionToHref({ type: "folder", id: folder.id })}
+                name={folder.name}
+                count={folder.unread_count}
+              />
+              {feeds
+                .filter((feed) => feed.folder_id === folder.id)
+                .map((feed) => (
+                  <FeedRow key={feed.id} feed={feed} indent />
+                ))}
+            </section>
+          ))}
+          <ScopeRow
+            href={selectionToHref({ type: "blocked" })}
+            name="Blocked"
+            count={counts?.blocked ?? 0}
+          />
+        </div>
+        <aside className="gap-space-md p-space-md flex flex-col sm:w-80 sm:border-l">
+          <AddFeedForm key={formKey} onClose={() => setFormKey((k) => k + 1)} />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setFolderModalOpen(true)}
+          >
+            New folder
+          </Button>
+        </aside>
+      </div>
+      <FeedManagementModal
+        modal={folderModalOpen ? { kind: "new-folder" } : null}
+        folders={folders}
+        onClose={() => setFolderModalOpen(false)}
       />
     </main>
   );
