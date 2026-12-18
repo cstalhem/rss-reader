@@ -103,7 +103,7 @@ function ManagedRow({
       manage.setModal(modal);
     };
     return (
-      <div className="flex items-stretch border-b">
+      <div className="flex items-stretch">
         <div className="min-w-0 flex-1">{children}</div>
         <DropdownMenu
           open={manage.openMenu === id}
@@ -114,7 +114,7 @@ function ManagedRow({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-auto"
+              className="h-auto rounded-none border-b"
               aria-label={`Manage ${name}`}
             >
               <Ellipsis />
