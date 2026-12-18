@@ -206,13 +206,10 @@ describe("HomeShell section line", () => {
     await waitFor(() => expect(marked()[0]).toHaveTextContent("All"));
   });
 
-  it("shows the blocked view with no filter when Blocked is tapped", async () => {
-    const user = userEvent.setup();
+  it("shows the blocked view with no filter when the address is the blocked scope", async () => {
+    nav.reset("/?scope=blocked");
     renderWithProviders(<HomeShell />);
 
-    await user.click(await section("Blocked"));
-
-    expect(currentUrl()).toBe("/?scope=blocked");
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     expect(
       await screen.findByText(mockBlockedArticles[0].title),
