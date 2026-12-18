@@ -102,9 +102,11 @@ function AggregatorField({
 export function AddFeedForm({
   onClose,
   onCancel,
+  autoFocus = false,
 }: {
   onClose: () => void;
   onCancel?: () => void;
+  autoFocus?: boolean;
 }) {
   const addFeed = useAddFeed();
   const [url, setUrl] = useState("");
@@ -131,7 +133,7 @@ export function AddFeedForm({
           placeholder="https://example.com/feed.xml"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          autoFocus
+          autoFocus={autoFocus}
         />
       </Field>
       <AggregatorField
@@ -433,7 +435,7 @@ export function FeedManagementModal({
   switch (active.kind) {
     case "add-feed":
       title = "Add feed";
-      body = <AddFeedForm onClose={onClose} onCancel={onClose} />;
+      body = <AddFeedForm onClose={onClose} onCancel={onClose} autoFocus />;
       break;
     case "new-folder":
       title = "New folder";
