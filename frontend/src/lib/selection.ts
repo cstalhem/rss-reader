@@ -19,17 +19,26 @@ export function selectionFromSearch(params: URLSearchParams): FeedSelection {
   return ALL_ARTICLES_SELECTION;
 }
 
-/** The address (path and query) that names `selection`; All articles is the bare `/`. */
-export function selectionToHref(selection: FeedSelection): string {
-  switch (selection.type) {
-    case "feed":
-    case "folder":
-      return `/?scope=${selection.type}-${selection.id}`;
-    case "blocked":
-      return "/?scope=blocked";
-    default:
-      return "/";
-  }
+/** Read the open article's id from the address's `article` search param; anything but digits is none. */
+export function articleFromSearch(params: URLSearchParams): number | null {
+  const article = params.get("article");
+  return article !== null && /^\d+$/.test(article) ? Number(article) : null;
+}
+
+/**
+ * The address (path and query) that names `selection` and, when given, the
+ * open article beside it; All articles with no article is the bare `/`.
+ */
+export function selectionToHref(
+  selection: FeedSelection,
+  articleId: number | null = null,
+): string {
+  const parts: string[] = [];
+  if (selection.type === "feed" || selection.type === "folder")
+    parts.push(`scope=${selection.type}-${selection.id}`);
+  else if (selection.type === "blocked") parts.push("scope=blocked");
+  if (articleId !== null) parts.push(`article=${articleId}`);
+  return parts.length ? `/?${parts.join("&")}` : "/";
 }
 
 /** True when `selection` targets this feed. */

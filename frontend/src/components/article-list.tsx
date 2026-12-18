@@ -1,11 +1,10 @@
 "use client";
 
 import { Inbox } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import { CategoryChip, ReadDot, ScoreChip } from "@/components/article-badges";
+import { CategoryLabel, MatchBand, ReadDot } from "@/components/article-badges";
 import { LoadMoreButton } from "@/components/load-more-button";
-import { RatingControl } from "@/components/rating-control";
 import { ErrorState } from "@/components/list-states";
 import {
   Empty,
@@ -16,74 +15,66 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useArticles } from "@/hooks/useArticles";
+import { useMinWidth } from "@/hooks/use-min-width";
 import { useMarkRead } from "@/hooks/useMarkRead";
-import { cn, formatAge, parseServerDate } from "@/lib/utils";
+import { cn, formatAge } from "@/lib/utils";
 import type { ArticleListItem, FeedSelection, ReadFilter } from "@/lib/types";
-
-type GroupLabel = "Today" | "Yesterday" | "Earlier";
-
-const GROUP_ORDER: GroupLabel[] = ["Today", "Yesterday", "Earlier"];
 
 /** How many skeleton rows to show while the first page loads. */
 const SKELETON_ROW_COUNT = 6;
 
-function startOfDay(d: Date): number {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-}
-
-/** Bucket by published date. Null/invalid dates fall into "Earlier". */
-function groupFor(publishedAt: string | null): GroupLabel {
-  if (!publishedAt) return "Earlier";
-  const published = parseServerDate(publishedAt);
-  if (Number.isNaN(published.getTime())) return "Earlier";
-  const now = new Date();
-  const todayStart = startOfDay(now);
-  // Date-field arithmetic, not a fixed 24h offset — DST days are 23/25h long.
-  const yesterdayStart = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate() - 1,
-  ).getTime();
-  const day = startOfDay(published);
-  if (day >= todayStart) return "Today";
-  if (day >= yesterdayStart) return "Yesterday";
-  return "Earlier";
-}
+/** How many articles at the top of the list make up the lead group. */
+const LEAD_COUNT = 3;
+/** Window widths (px) from which the lead group shows and its reasoning is whole. */
+const LEAD_MIN_WIDTH = 640;
+const LEAD_WHOLE_MIN_WIDTH = 1024;
+/** Window width (px) from which an open article sits beside the list (the Spread). */
+const SPREAD_MIN_WIDTH = 768;
 
 function ArticleRow({
   article,
   isLast,
   dense,
+  lead,
+  leadWhole,
+  open,
   onOpen,
   onToggleRead,
 }: {
   article: ArticleListItem;
   isLast: boolean;
-  /** Desktop split-view density: `true` when the reader pane is open. */
+  /** In the Spread: the row shows the read dot, the source and the title only. */
   dense: boolean;
+  /** One of the first articles, shown larger across the full width. */
+  lead: boolean;
+  /** A lead's reasoning is shown whole rather than cut after six lines. */
+  leadWhole: boolean;
+  /** The article open in the Reader: its row is marked. */
+  open: boolean;
   onOpen: (article: ArticleListItem) => void;
   onToggleRead: (article: ArticleListItem) => void;
 }) {
   const read = article.is_read;
   const categories = article.categories ?? [];
-  const excerpt = article.summary_preview;
-  const meta = `${article.feed_title} · ${formatAge(article.published_at)}`;
+  const body = article.score_reasoning ?? article.summary_preview;
   return (
     <article
+      data-lead={lead ? "" : undefined}
+      aria-current={open ? "true" : undefined}
       onClick={() => onOpen(article)}
       className={cn(
         "px-space-md py-space-md cursor-pointer",
+        lead && "py-space-lg",
+        open && "bg-tint",
         read && "opacity-60",
         !isLast && "border-rule/50 border-b",
       )}
     >
-      {/* Overline meta row — the dot is the read toggle. The meta stays here
-          at every density and breakpoint (phone, dense, and desktop rest). */}
       <div className="text-ink-soft type-meta gap-space-2xs flex items-center">
         <button
           type="button"
           aria-label={read ? "Mark as unread" : "Mark as read"}
-          className="-m-space-sm flex size-10 shrink-0 items-center justify-center"
+          className="-m-space-sm relative flex size-11 shrink-0 items-center justify-center"
           onClick={(e) => {
             e.stopPropagation();
             onToggleRead(article);
@@ -91,54 +82,51 @@ function ArticleRow({
         >
           <ReadDot read={read} />
         </button>
-        <span className="truncate">{meta}</span>
+        <span className="truncate">
+          {dense
+            ? article.feed_title
+            : `${article.feed_title} · ${formatAge(article.published_at)}`}
+        </span>
+        {!dense && article.composite_score !== null && (
+          <>
+            <span aria-hidden>·</span>
+            <MatchBand score={article.composite_score} />
+          </>
+        )}
       </div>
 
       <div className="min-w-0">
         <h3
           className={cn(
-            "type-title mt-space-2xs leading-tight",
-            !read && "font-semibold",
+            "mt-space-2xs",
+            lead ? "type-heading" : "type-title",
+            !read && "weight-unread",
             // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
-            dense ? "md:type-title md:line-clamp-2" : "md:truncate",
+            // A lead's title always wraps.
+            !lead && (dense ? "line-clamp-2" : "md:truncate"),
           )}
         >
           {article.title}
         </h3>
 
-        {/* Excerpt is desktop-only and rest-state-only. */}
-        {!dense && excerpt && (
-          <p className="text-ink-soft type-meta mt-space-2xs hidden truncate md:block">
-            {excerpt}
+        {body && !dense && (
+          <p
+            className={cn(
+              "text-ink-soft mt-space-2xs",
+              lead ? "type-excerpt" : "type-meta line-clamp-2",
+              lead && !leadWhole && "line-clamp-6",
+            )}
+          >
+            {body}
           </p>
         )}
       </div>
 
-      <div className="mt-space-xs gap-space-2xs flex flex-wrap items-center">
-        {article.composite_score !== null && (
-          <ScoreChip score={article.composite_score} />
-        )}
-        {categories.map((category) => (
-          <CategoryChip
-            key={category.id}
-            label={category.display_name}
-            needsTriage={category.needs_triage}
-          />
-        ))}
-        {/* Rating toggles live inside the clickable row — stop propagation so a
-            thumbs tap rates without also opening the reader. Hidden while the
-            reader is open (dense): the reader owns the rating control then, so
-            the list shouldn't duplicate it. */}
-        {!dense && (
-          <div
-            className="ml-auto"
-            onClick={(e) => e.stopPropagation()}
-            role="presentation"
-          >
-            <RatingControl articleId={article.id} rating={article.rating} />
-          </div>
-        )}
-      </div>
+      {categories.length > 0 && !dense && (
+        <div className="text-ink-soft type-meta mt-space-xs flex">
+          <CategoryLabel categories={categories} />
+        </div>
+      )}
     </article>
   );
 }
@@ -153,7 +141,9 @@ interface ArticleListProps {
    * exposes the resolved value for tests.
    */
   readerOpen?: boolean;
-  /** The section line's second line, placed first inside the scrolling box. */
+  /** The article open in the Reader, whose row is marked. */
+  openArticleId?: number | null;
+  /** The section line's second line, placed first in the list. */
   secondLine?: ReactNode;
 }
 
@@ -162,6 +152,7 @@ export function ArticleList({
   filter,
   onOpen,
   readerOpen = false,
+  openArticleId = null,
   secondLine,
 }: ArticleListProps) {
   const {
@@ -173,25 +164,19 @@ export function ArticleList({
     fetchNextPage,
   } = useArticles(selection, filter);
   const markRead = useMarkRead();
+  // One listener for the whole list, never one per row.
+  const wide = useMinWidth(LEAD_MIN_WIDTH);
+  const leadWhole = useMinWidth(LEAD_WHOLE_MIN_WIDTH);
+  const spread = useMinWidth(SPREAD_MIN_WIDTH) && readerOpen;
+  const leadCount = wide && !readerOpen ? LEAD_COUNT : 0;
 
   const toggleRead = (article: ArticleListItem) => {
     markRead.mutate({ id: article.id, isRead: !article.is_read });
   };
 
-  // Recompute buckets only when the article set changes — not on every
-  // mark-read re-render of a long loaded list.
-  const groups = useMemo(
-    () =>
-      GROUP_ORDER.map((label) => ({
-        label,
-        items: articles.filter((a) => groupFor(a.published_at) === label),
-      })).filter((g) => g.items.length > 0),
-    [articles],
-  );
-
   if (isPending) {
     return (
-      <div className="h-full overflow-y-auto">
+      <div>
         {secondLine}
         <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
@@ -208,9 +193,9 @@ export function ArticleList({
 
   if (isError) {
     return (
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex flex-col">
         {secondLine}
-        <div className="min-h-0 flex-1">
+        <div className="min-h-96 flex-1">
           <ErrorState message="Couldn't load articles. Retrying…" />
         </div>
       </div>
@@ -219,9 +204,9 @@ export function ArticleList({
 
   if (articles.length === 0) {
     return (
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex flex-col">
         {secondLine}
-        <div className="p-space-xl flex min-h-0 flex-1 items-center justify-center">
+        <div className="p-space-xl flex min-h-96 flex-1 items-center justify-center">
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -243,27 +228,20 @@ export function ArticleList({
   }
 
   return (
-    <div
-      className="h-full overflow-y-auto"
-      data-density={readerOpen ? "dense" : "rest"}
-    >
+    <div data-density={readerOpen ? "dense" : "rest"}>
       {secondLine}
-      {groups.map((group) => (
-        <section key={group.label}>
-          <h2 className="bg-paper text-ink-soft type-kicker px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1]">
-            {group.label}
-          </h2>
-          {group.items.map((article, i) => (
-            <ArticleRow
-              key={article.id}
-              article={article}
-              isLast={i === group.items.length - 1}
-              dense={readerOpen}
-              onOpen={onOpen}
-              onToggleRead={toggleRead}
-            />
-          ))}
-        </section>
+      {articles.map((article, i) => (
+        <ArticleRow
+          key={article.id}
+          article={article}
+          isLast={i === articles.length - 1}
+          dense={spread}
+          open={article.id === openArticleId}
+          lead={i < leadCount}
+          leadWhole={leadWhole}
+          onOpen={onOpen}
+          onToggleRead={toggleRead}
+        />
       ))}
 
       {hasNextPage && (

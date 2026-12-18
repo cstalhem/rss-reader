@@ -1,20 +1,15 @@
 "use client";
 
 import DOMPurify from "dompurify";
-import { X } from "lucide-react";
 import { useEffect, useMemo } from "react";
 
-import {
-  CategoryChip,
-  ReadDot,
-  ReaderScores,
-} from "@/components/article-badges";
+import { CategoryLabel, MatchBand } from "@/components/article-badges";
 import { RatingControl } from "@/components/rating-control";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useArticle } from "@/hooks/useArticle";
 import { useMarkRead } from "@/hooks/useMarkRead";
 import { usePreferences } from "@/hooks/usePreferences";
+import { HIT_AREA } from "@/lib/constants";
 import { formatAge } from "@/lib/utils";
 import type { ArticleListItem } from "@/lib/types";
 
@@ -48,9 +43,8 @@ export function ArticleReader({
   // falling back to the list item until the detail query resolves.
   const rating = detailQuery.data?.rating ?? article.rating;
 
-  // Live read status tracks the cached detail (the mark-read mutation flips it),
-  // falling back to the list item until the detail query resolves.
-  const isRead = detailQuery.data?.is_read ?? article.is_read;
+  // A blocked article has no match band and no reasoning.
+  const isBlocked = article.scoring_state === "blocked";
 
   const categories = article.categories ?? [];
   const rawBody = detailQuery.data
@@ -88,61 +82,58 @@ export function ArticleReader({
   }, [articleId, wasUnreadAtOpen, contentLoaded, resolvedDwellMs, markMutate]);
 
   return (
-    <div className="bg-paper animate-in fade-in md:slide-in-from-right duration-settle fixed inset-0 z-40 flex flex-col md:static md:z-auto md:min-w-0 md:flex-1">
+    <div className="bg-paper animate-in fade-in duration-settle fixed inset-0 z-40 flex flex-col md:static md:z-auto md:min-h-0 md:min-w-0 md:flex-1">
+      {/* On a narrow window the reader takes the window under one line with the
+          name and the way back to the list. */}
+      <header className="border-rule px-space-md flex h-11 shrink-0 items-center justify-between border-b md:hidden">
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-accent type-meta h-full"
+        >
+          ← Contents
+        </button>
+        <span className="type-control font-masthead">The Daily Reader</span>
+      </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="px-space-md pt-space-xl pb-space-3xl">
-          <div className="mx-auto max-w-[68ch]">
+          <div className="max-w-reading mx-auto">
             <div>
-              {/* Overline: live read status + category chips, above the headline */}
-              <div className="mb-space-sm gap-space-2xs flex flex-wrap items-center">
-                <span className="text-ink-soft type-meta mr-space-2xs gap-space-2xs flex items-center">
-                  <ReadDot read={isRead} />
-                  {isRead ? "Read" : "Unread"}
+              <div className="text-ink-soft type-meta gap-space-xs flex flex-wrap items-center">
+                <span>
+                  {article.feed_title} · {formatAge(article.published_at)}
                 </span>
-                {categories.map((category) => (
-                  <CategoryChip
-                    key={category.id}
-                    label={category.display_name}
-                    needsTriage={category.needs_triage}
-                  />
-                ))}
-                {/* Desktop close affordance — sits in the overline; mobile uses
-                    the fixed bottom button below. */}
-                <Button
-                  variant="secondary"
-                  size="icon"
-                  className="ml-auto hidden rounded-full md:flex"
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close"
-                >
-                  <X />
-                </Button>
-              </div>
-
-              <h1 className="type-heading leading-tight">{article.title}</h1>
-              <p className="text-ink-soft type-meta mt-space-xs">
-                {article.feed_title} · {formatAge(article.published_at)}
-              </p>
-
-              <div className="mt-space-md space-y-space-md">
-                <div className="gap-space-sm flex items-center">
-                  <ReaderScores
-                    relevance={article.composite_score}
-                    quality={article.quality_score}
-                  />
-                  <RatingControl
-                    articleId={article.id}
-                    rating={rating}
-                    className="ml-auto"
-                  />
-                </div>
-                {article.score_reasoning !== null && (
-                  <blockquote className="text-ink-soft type-meta pl-space-sm border-l-2 italic">
-                    {article.score_reasoning}
-                  </blockquote>
+                {article.composite_score !== null && !isBlocked && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <MatchBand score={article.composite_score} />
+                  </>
                 )}
               </div>
+
+              <h1 className="type-heading mt-space-sm">{article.title}</h1>
+
+              <div className="mt-space-md gap-space-sm flex items-center">
+                {article.author && (
+                  <span className="text-ink-soft type-meta">
+                    {article.author}
+                  </span>
+                )}
+                <RatingControl
+                  articleId={article.id}
+                  rating={rating}
+                  className="ml-auto"
+                />
+              </div>
+
+              {article.score_reasoning !== null && !isBlocked && (
+                <section className="border-rule mt-space-md py-space-sm border-y">
+                  <h2 className="text-ink-soft type-kicker">Why it is here</h2>
+                  <p className="type-meta mt-space-2xs">
+                    {article.score_reasoning}
+                  </p>
+                </section>
+              )}
             </div>
 
             {detailQuery.isError ? (
@@ -152,7 +143,7 @@ export function ArticleReader({
                   href={article.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline"
+                  className={`underline ${HIT_AREA}`}
                 >
                   Open the original
                 </a>
@@ -175,7 +166,7 @@ export function ArticleReader({
                   href={article.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="underline"
+                  className={`underline ${HIT_AREA}`}
                 >
                   Open the original
                 </a>
@@ -186,16 +177,34 @@ export function ArticleReader({
                 dangerouslySetInnerHTML={{ __html: bodyHtml }}
               />
             )}
+
+            <footer className="border-rule mt-space-xl pt-space-md gap-space-sm type-meta flex flex-col border-t">
+              {categories.length > 0 && (
+                <div className="text-ink-soft">
+                  <CategoryLabel categories={categories} />
+                </div>
+              )}
+              <div className="gap-space-md flex items-center">
+                <a
+                  href={article.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`text-accent underline ${HIT_AREA}`}
+                >
+                  Read at the source
+                </a>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className={`text-accent ml-auto ${HIT_AREA}`}
+                >
+                  ← Contents
+                </button>
+              </div>
+            </footer>
           </div>
         </div>
       </div>
-      <Button
-        onClick={onClose}
-        className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full md:hidden"
-      >
-        <X />
-        Close
-      </Button>
     </div>
   );
 }

@@ -47,9 +47,204 @@ const RAW_SPACING = `(?<![\\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|
 const spacingMessage =
   "Raw spacing: use a spacing step (space-2xs, space-xs, space-sm, space-md, space-lg, space-xl, space-2xl, space-3xl or gutter); 0, px and auto are fine.";
 
-const literalAndTemplate = (re, message) => [
-  { selector: `Literal[value=/${re}/]`, message },
-  { selector: `TemplateElement[value.raw=/${re}/]`, message },
+const literalAndTemplate = (re, message, flags = "") => [
+  { selector: `Literal[value=/${re}/${flags}]`, message },
+  { selector: `TemplateElement[value.raw=/${re}/${flags}]`, message },
+];
+
+// One stylesheet and no raw styles in page code (design system, #179 D23):
+// `globals.css` is the only stylesheet and only the root layout imports it; a
+// style element, an inline style attribute and a colour in brackets stay in
+// `components/ui/` or in the tokens.
+const STYLESHEET_IMPORT =
+  "ImportDeclaration[source.value=/\\.(?:css|scss|sass|less)$/]";
+const stylesheetMessage =
+  "One stylesheet: globals.css is the only stylesheet, and only src/app/layout.tsx imports it.";
+const stylesheetSelector = {
+  selector: STYLESHEET_IMPORT,
+  message: stylesheetMessage,
+};
+const layoutStylesheetSelector = {
+  selector: `${STYLESHEET_IMPORT}:not([source.value="./globals.css"])`,
+  message: stylesheetMessage,
+};
+// A colour in brackets (case-insensitive): inside any bracket value, a token (split
+// on `_ , ( ) : /`) that is a CSS colour name or a hex colour, or a colour function
+// name before `(`. Skipped: `url(...)`, `[&...]` variant selectors, and `data-`,
+// `aria-`, `has-` and other variant brackets, which hold conditions, not values.
+const CSS_COLOUR_NAMES = [
+  "aliceblue",
+  "antiquewhite",
+  "aqua",
+  "aquamarine",
+  "azure",
+  "beige",
+  "bisque",
+  "black",
+  "blanchedalmond",
+  "blue",
+  "blueviolet",
+  "brown",
+  "burlywood",
+  "cadetblue",
+  "chartreuse",
+  "chocolate",
+  "coral",
+  "cornflowerblue",
+  "cornsilk",
+  "crimson",
+  "cyan",
+  "darkblue",
+  "darkcyan",
+  "darkgoldenrod",
+  "darkgray",
+  "darkgreen",
+  "darkgrey",
+  "darkkhaki",
+  "darkmagenta",
+  "darkolivegreen",
+  "darkorange",
+  "darkorchid",
+  "darkred",
+  "darksalmon",
+  "darkseagreen",
+  "darkslateblue",
+  "darkslategray",
+  "darkslategrey",
+  "darkturquoise",
+  "darkviolet",
+  "deeppink",
+  "deepskyblue",
+  "dimgray",
+  "dimgrey",
+  "dodgerblue",
+  "firebrick",
+  "floralwhite",
+  "forestgreen",
+  "fuchsia",
+  "gainsboro",
+  "ghostwhite",
+  "gold",
+  "goldenrod",
+  "gray",
+  "green",
+  "greenyellow",
+  "grey",
+  "honeydew",
+  "hotpink",
+  "indianred",
+  "indigo",
+  "ivory",
+  "khaki",
+  "lavender",
+  "lavenderblush",
+  "lawngreen",
+  "lemonchiffon",
+  "lightblue",
+  "lightcoral",
+  "lightcyan",
+  "lightgoldenrodyellow",
+  "lightgray",
+  "lightgreen",
+  "lightgrey",
+  "lightpink",
+  "lightsalmon",
+  "lightseagreen",
+  "lightskyblue",
+  "lightslategray",
+  "lightslategrey",
+  "lightsteelblue",
+  "lightyellow",
+  "lime",
+  "limegreen",
+  "linen",
+  "magenta",
+  "maroon",
+  "mediumaquamarine",
+  "mediumblue",
+  "mediumorchid",
+  "mediumpurple",
+  "mediumseagreen",
+  "mediumslateblue",
+  "mediumspringgreen",
+  "mediumturquoise",
+  "mediumvioletred",
+  "midnightblue",
+  "mintcream",
+  "mistyrose",
+  "moccasin",
+  "navajowhite",
+  "navy",
+  "oldlace",
+  "olive",
+  "olivedrab",
+  "orange",
+  "orangered",
+  "orchid",
+  "palegoldenrod",
+  "palegreen",
+  "paleturquoise",
+  "palevioletred",
+  "papayawhip",
+  "peachpuff",
+  "peru",
+  "pink",
+  "plum",
+  "powderblue",
+  "purple",
+  "rebeccapurple",
+  "red",
+  "rosybrown",
+  "royalblue",
+  "saddlebrown",
+  "salmon",
+  "sandybrown",
+  "seagreen",
+  "seashell",
+  "sienna",
+  "silver",
+  "skyblue",
+  "slateblue",
+  "slategray",
+  "slategrey",
+  "snow",
+  "springgreen",
+  "steelblue",
+  "tan",
+  "teal",
+  "thistle",
+  "tomato",
+  "turquoise",
+  "violet",
+  "wheat",
+  "white",
+  "whitesmoke",
+  "yellow",
+  "yellowgreen",
+  "transparent",
+  "currentcolor",
+].join("|");
+const TOKEN_START = "(?<=[\\[_,():\\x2f])";
+const TOKEN_END = "(?=[_,():\\x2f\\]])";
+const COLOUR_TOKEN = `(?:(?:${CSS_COLOUR_NAMES})${TOKEN_END}|#[0-9a-f]{3,8}${TOKEN_END}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color)(?=\\())`;
+const VARIANT_BRACKET =
+  "(?:data|aria|has|supports|nth|nth-last|min|max|in|not)-";
+const BRACKET_COLOUR = `(?<!${VARIANT_BRACKET})\\[(?!&)(?:url\\([^)\\s]*\\)|(?!url\\()[^\\]\\s])*?${TOKEN_START}${COLOUR_TOKEN}`;
+const rawStyleSelectors = [
+  {
+    selector: "JSXAttribute[name.name='style']",
+    message:
+      "Inline style attribute: use a token or a primitive in components/ui/.",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='style']",
+    message: "Style element: the one stylesheet is globals.css.",
+  },
+  ...literalAndTemplate(
+    BRACKET_COLOUR,
+    "Bracket colour: use a colour role (see the design-system skill).",
+    "i",
+  ),
 ];
 
 const designSelectors = [
@@ -67,7 +262,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-syntax": ["error", ...designSelectors],
+      "no-restricted-syntax": ["error", ...designSelectors, stylesheetSelector],
     },
   },
   // A later block replaces the rule's options, so it repeats the shared list.
@@ -78,6 +273,23 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": [
         "error",
         ...designSelectors,
+        stylesheetSelector,
+        ...rawStyleSelectors,
+        ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
+        ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
+        ...literalAndTemplate(RAW_SPACING, spacingMessage),
+      ],
+    },
+  },
+  // The root layout is the one file that imports the stylesheet.
+  {
+    files: ["src/app/layout.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...designSelectors,
+        layoutStylesheetSelector,
+        ...rawStyleSelectors,
         ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(RAW_SPACING, spacingMessage),

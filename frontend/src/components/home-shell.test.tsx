@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeShell } from "@/components/home-shell";
 import {
+  mockArticleDetail,
   mockArticles,
   mockBlockedArticles,
 } from "@/test/mocks/handlers/articles";
@@ -114,6 +115,18 @@ const section = (name: RegExp | string) =>
   screen.findByRole("button", { name });
 
 describe("HomeShell section line", () => {
+  it("shows the masthead's name above the section line", async () => {
+    renderWithProviders(<HomeShell />);
+    const sections = await screen.findByRole("navigation", {
+      name: "Sections",
+    });
+
+    expect(
+      screen.getByText("The Daily Reader").compareDocumentPosition(sections) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("marks All on a bare address, whatever an older visit stored, with the filter on Unread", async () => {
     // The scope used to live in local storage; the address is now the only home.
     const store = new Map([
@@ -193,13 +206,10 @@ describe("HomeShell section line", () => {
     await waitFor(() => expect(marked()[0]).toHaveTextContent("All"));
   });
 
-  it("shows the blocked view with no filter when Blocked is tapped", async () => {
-    const user = userEvent.setup();
+  it("shows the blocked view with no filter when the address is the blocked scope", async () => {
+    nav.reset("/?scope=blocked");
     renderWithProviders(<HomeShell />);
 
-    await user.click(await section("Blocked"));
-
-    expect(currentUrl()).toBe("/?scope=blocked");
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     expect(
       await screen.findByText(mockBlockedArticles[0].title),
@@ -226,13 +236,13 @@ describe("HomeShell section line", () => {
     renderWithProviders(<HomeShell />);
     const rows = await screen.findAllByRole("article");
     await user.click(rows[0]);
-    await screen.findAllByRole("button", { name: "Close" });
+    await screen.findAllByRole("button", { name: "← Contents" });
 
     // Another scope: the list changes, the article stays open.
     await user.click(await section(/^Tech/));
     expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "Close" }).length,
+      screen.getAllByRole("button", { name: "← Contents" }).length,
     ).toBeGreaterThan(0);
 
     // The other filter: the list changes again, the article stays open.
@@ -240,7 +250,7 @@ describe("HomeShell section line", () => {
     expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
     expect(screen.queryByText("Unread in Tech")).not.toBeInTheDocument();
     expect(
-      screen.getAllByRole("button", { name: "Close" }).length,
+      screen.getAllByRole("button", { name: "← Contents" }).length,
     ).toBeGreaterThan(0);
   });
 
@@ -283,5 +293,246 @@ describe("HomeShell section line", () => {
 
     await waitFor(() => expect(currentUrl()).toBe("/"));
     expect(nav.state.entries).toHaveLength(1);
+  });
+});
+
+describe("HomeShell open article in the address", () => {
+  const closeButtons = () =>
+    screen.queryAllByRole("button", { name: "← Contents" });
+
+  async function openFirst(user: ReturnType<typeof userEvent.setup>) {
+    const rows = await screen.findAllByRole("article");
+    await user.click(rows[0]);
+    await screen.findAllByRole("button", { name: "← Contents" });
+  }
+
+  it("puts the opened article beside the scope, and a reload shows it", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    const first = renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    expect(currentUrl()).toMatch(/^\/\?scope=folder-1&article=\d+$/);
+    first.unmount();
+
+    renderWithProviders(<HomeShell />);
+    expect(
+      (await screen.findAllByRole("button", { name: "← Contents" })).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("closes the article and keeps the scope when Back is pressed", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    nav.back();
+
+    await waitFor(() => expect(closeButtons()).toHaveLength(0));
+    expect(currentUrl()).toBe("/?scope=folder-1");
+  });
+
+  it("closes the article from the top line's '← Contents', keeps the scope, and Back does not reopen it", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+    const stepsBefore = nav.state.entries.length;
+
+    // The masthead is a header too; the reader's line is the one that hides
+    // from 768 px.
+    const line = screen
+      .getAllByText("The Daily Reader")
+      .map((name) => name.closest("header")!)
+      .find((header) => header.classList.contains("md:hidden"))!;
+    await user.click(within(line).getByRole("button", { name: "← Contents" }));
+
+    await waitFor(() => expect(closeButtons()).toHaveLength(0));
+    expect(currentUrl()).toBe("/?scope=folder-1");
+    expect(nav.state.entries).toHaveLength(stepsBefore);
+
+    nav.back();
+    expect(closeButtons()).toHaveLength(0);
+  });
+
+  it("replaces the article in the address when another is chosen beside it", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+    const before = currentUrl();
+    const stepsBefore = nav.state.entries.length;
+
+    await user.click((await screen.findAllByRole("article"))[1]);
+
+    await waitFor(() => expect(currentUrl()).not.toBe(before));
+    expect(currentUrl()).toMatch(/^\/\?article=\d+$/);
+    expect(nav.state.entries).toHaveLength(stepsBefore);
+  });
+
+  it("keeps the article open and in the address when the scope or the filter changes", async () => {
+    folderHasArticles();
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+    const id = currentUrl().split("article=")[1];
+
+    await user.click(await section(/^Tech/));
+
+    expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
+    expect(currentUrl()).toBe(`/?scope=folder-1&article=${id}`);
+    expect(closeButtons().length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("radio", { name: /Read$/ }));
+
+    expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
+    expect(currentUrl()).toBe(`/?scope=folder-1&article=${id}`);
+    expect(closeButtons().length).toBeGreaterThan(0);
+  });
+
+  it("shows the list with no article and replaces the address when the article does not load", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get("/api/articles/:id", ({ params }) => {
+        asked.push(String(params.id));
+        return HttpResponse.json({ detail: "Not found" }, { status: 404 });
+      }),
+    );
+    nav.reset("/?scope=folder-1&article=999");
+    renderWithProviders(<HomeShell />);
+
+    // The address is honoured (the article is requested) before it is dropped.
+    await waitFor(() => expect(currentUrl()).toBe("/?scope=folder-1"));
+    expect(asked).toEqual(["999"]);
+    expect(closeButtons()).toHaveLength(0);
+    expect(nav.state.entries).toHaveLength(1);
+  });
+
+  it("keeps the article when the address is corrected for a missing scope", async () => {
+    nav.reset("/?scope=feed-999&article=1");
+    renderWithProviders(<HomeShell />);
+
+    await waitFor(() => expect(currentUrl()).toBe("/?article=1"));
+    expect(
+      (await screen.findAllByRole("button", { name: "← Contents" })).length,
+    ).toBeGreaterThan(0);
+    expect(nav.state.entries).toHaveLength(1);
+  });
+
+  it("does not mark an article read again after the reader was told it is unread", async () => {
+    const patches: boolean[] = [];
+    server.use(
+      http.get("/api/preferences", () =>
+        HttpResponse.json({ mark_read_dwell_seconds: 0 }),
+      ),
+      http.patch("/api/articles/:id", async ({ params, request }) => {
+        const body = (await request.json()) as { is_read: boolean };
+        patches.push(body.is_read);
+        return HttpResponse.json({
+          ...mockArticleDetail,
+          id: Number(params.id),
+          is_read: body.is_read,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    // The dwell marks the open article read ...
+    await waitFor(() => expect(patches).toEqual([true]));
+    // ... and the reader's own list row marks it unread again.
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Mark as unread" }))[0],
+    );
+    await waitFor(() => expect(patches).toEqual([true, false]));
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(patches).toEqual([true, false]);
+  });
+
+  it("keeps the list column full width until the article has loaded", async () => {
+    server.use(
+      http.get("/api/articles/:id", () => new Promise<never>(() => {})),
+    );
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+
+    await screen.findAllByRole("article");
+    expect(document.querySelector("[data-density]")).toHaveAttribute(
+      "data-density",
+      "rest",
+    );
+  });
+});
+
+describe("HomeShell Spread", () => {
+  /** Answer `(min-width: Npx)` queries for a window `px` wide. */
+  const setWindowWidth = (px: number) => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: px >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+  };
+  const masthead = () =>
+    screen.getByRole("heading", { level: 1, name: "The Daily Reader" });
+
+  it("puts a 240 px list column, scrolling by itself, beside the Reader when an article is open", async () => {
+    setWindowWidth(768);
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+
+    const rows = await screen.findAllByRole("article");
+    const column = rows[0].closest("[data-density]")!.parentElement!;
+    expect(column).toHaveClass("md:w-list", "md:overflow-y-auto");
+    expect(
+      (await screen.findAllByRole("button", { name: "← Contents" })).length,
+    ).toBeGreaterThan(0);
+    expect(column.parentElement).toContainElement(
+      screen.getAllByText("Full article content")[0],
+    );
+  });
+
+  it("holds the sections, the filter, Index and '← Contents' in one line across both columns, with no name", async () => {
+    setWindowWidth(768);
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+    const sections = await screen.findByRole("navigation", {
+      name: "Sections",
+    });
+    const bar = sections.parentElement!.parentElement!;
+    const main = bar.parentElement!;
+
+    await waitFor(() =>
+      expect(main).toContainElement(screen.getByText("Full article content")),
+    );
+    expect(within(bar).getByRole("radio", { name: /Read$/ })).toBeTruthy();
+    expect(within(bar).getByRole("link", { name: "Index" })).toBeTruthy();
+    expect(
+      within(bar).getByRole("button", { name: "← Contents" }),
+    ).toBeTruthy();
+    expect(masthead().closest(".md\\:hidden")).not.toBeNull();
+  });
+
+  it("keeps the name when no article is open", async () => {
+    setWindowWidth(768);
+    renderWithProviders(<HomeShell />);
+    await screen.findByRole("navigation", { name: "Sections" });
+
+    expect(masthead().closest(".md\\:hidden")).toBeNull();
+  });
+
+  it("puts a folder's feeds on a second line inside the narrow list", async () => {
+    setWindowWidth(768);
+    nav.reset("/?scope=folder-1&article=1");
+    renderWithProviders(<HomeShell />);
+
+    const feeds = await screen.findByRole("navigation", { name: "Feeds" });
+    await waitFor(() => expect(feeds.closest(".md\\:w-list")).not.toBeNull());
   });
 });

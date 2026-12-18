@@ -1,7 +1,5 @@
 "use client";
 
-import { Circle, CircleCheckBig } from "lucide-react";
-
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { ReadFilter } from "@/lib/types";
 
@@ -31,14 +29,8 @@ export function ReadFilterToggle({
       aria-label="Filter articles by read state"
       className={className}
     >
-      <ToggleGroupItem value="unread">
-        <Circle className="fill-accent text-accent size-3.5" />
-        Unread
-      </ToggleGroupItem>
-      <ToggleGroupItem value="read">
-        <CircleCheckBig className="size-3.5" />
-        Read
-      </ToggleGroupItem>
+      <ToggleGroupItem value="unread">Unread</ToggleGroupItem>
+      <ToggleGroupItem value="read">Read</ToggleGroupItem>
     </ToggleGroup>
   );
 }

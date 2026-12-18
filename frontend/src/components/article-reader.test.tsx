@@ -13,6 +13,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@/test/utils";
 
 /** A list item carrying the meta/score fields the reader renders from props. */
@@ -79,23 +80,99 @@ describe("ArticleReader", () => {
     expect(source).not.toMatch(/duration-\d/);
   });
 
-  it("renders title, meta, scores, reasoning, and the sanitized body", async () => {
+  it("renders the source, date and match band, then the headline, then the author and rating control", async () => {
+    renderReader(listItem({ author: "Ada Lovelace" }));
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    const meta = screen.getByText(/Feed B/);
+    const band = screen.getByText("Strong match");
+    const author = screen.getByText("Ada Lovelace");
+    const rating = screen.getByRole("radio", { name: "Thumbs up" });
+    const before = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(meta.compareDocumentPosition(band) & before).toBeTruthy();
+    expect(band.compareDocumentPosition(heading) & before).toBeTruthy();
+    expect(heading.compareDocumentPosition(author) & before).toBeTruthy();
+    expect(author.compareDocumentPosition(rating) & before).toBeTruthy();
+    expect(await screen.findByText("Full article content")).toBeInTheDocument();
+  });
+
+  it("sets the reasoning apart under 'Why it is here', upright", () => {
     renderReader(listItem());
 
-    expect(
-      screen.getByRole("heading", { name: "Article 1" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Feed B/)).toBeInTheDocument();
-    expect(screen.getByText("Relevance")).toBeInTheDocument();
-    expect(screen.getByText("17.4")).toBeInTheDocument();
-    expect(screen.getByText("Quality")).toBeInTheDocument();
-    expect(
-      screen.getByText("Directly relevant to your interests."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Machine Learning")).toBeInTheDocument();
+    const reasoning = screen.getByText("Directly relevant to your interests.");
+    expect(screen.getByText("Why it is here")).toBeInTheDocument();
+    expect(reasoning.closest("[class*='italic']")).toBeNull();
+    expect(reasoning.closest("blockquote")).toBeNull();
+  });
 
-    // Body arrives from the detail query (content = "<p>Full article content</p>").
-    expect(await screen.findByText("Full article content")).toBeInTheDocument();
+  it("shows no match band for a blocked article", () => {
+    renderReader(
+      listItem({
+        composite_score: 0,
+        scoring_state: "blocked",
+        score_reasoning: "Directly relevant to your interests.",
+      }),
+    );
+
+    expect(screen.queryByText(/match/)).not.toBeInTheDocument();
+  });
+
+  it("shows no match band and no reasoning for a blocked article", () => {
+    renderReader(
+      listItem({
+        composite_score: 0,
+        scoring_state: "blocked",
+        score_reasoning: 'Blocked: category "Crypto" is blocked',
+      }),
+    );
+
+    expect(screen.queryByText(/match/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Why it is here")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Blocked:/)).not.toBeInTheDocument();
+  });
+
+  it("shows no 'Why it is here' for an article without reasoning", () => {
+    renderReader(listItem({ score_reasoning: null }));
+
+    expect(screen.queryByText("Why it is here")).not.toBeInTheDocument();
+  });
+
+  it("shows the categories and 'Read at the source' in the foot", async () => {
+    renderReader(listItem());
+
+    expect(await screen.findByText("Machine Learning")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Read at the source" });
+    expect(link).toHaveAttribute("href", "https://example.com/articles/1");
+    expect(
+      within(screen.getByRole("contentinfo")).getByRole("button", {
+        name: "← Contents",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("fades in over settle with no slide, in one reading column of 66ch", () => {
+    renderReader(listItem({ composite_score: 17.4, quality_score: 8 }));
+
+    expect(screen.getByText("Strong match")).toBeInTheDocument();
+    expect(screen.queryByText(/17\.4/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Relevance")).not.toBeInTheDocument();
+    expect(screen.queryByText("Quality")).not.toBeInTheDocument();
+
+    const container = screen
+      .getByRole("heading", { name: "Article 1" })
+      .closest(".animate-in")!;
+    expect(container.className).toContain("fade-in");
+    expect(container.className).toContain("duration-settle");
+    expect(container.className).not.toContain("slide-in");
+
+    const read = (path: string) =>
+      readFileSync(join(process.cwd(), path), "utf8");
+    const reader = read("src/components/article-reader.tsx");
+    const badges = read("src/components/article-badges.tsx");
+    const css = read("src/app/globals.css");
+    expect(reader + badges).not.toMatch(/ReaderScores|68ch|66ch/);
+    expect(css).not.toContain("68ch");
+    expect(css.match(/66ch/g)).toHaveLength(1);
   });
 
   it("styles the feed HTML through the article container, with no per-element class", async () => {
@@ -139,30 +216,52 @@ describe("ArticleReader", () => {
     expect(img?.getAttribute("onerror")).toBeNull();
   });
 
-  it("calls onClose on the Close button and on Escape", async () => {
+  it("takes the whole window on a narrow one, under one line with the name and '← Contents'", async () => {
     const user = userEvent.setup();
     const { onClose } = renderReader(listItem());
 
-    // The phone pill now reads "Close" (there is also a desktop-only icon-only
-    // Close button — both share the same aria-label).
-    const closeButtons = screen.getAllByRole("button", { name: /close/i });
-    expect(closeButtons.some((b) => b.textContent?.includes("Close"))).toBe(
-      true,
-    );
-    await user.click(closeButtons[0]);
+    const line = screen.getByText("The Daily Reader").closest("header")!;
+    expect(line).toHaveClass("md:hidden");
+    await user.click(within(line).getByRole("button", { name: "← Contents" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const reader = line.parentElement!;
+    expect(reader).toHaveClass("fixed", "inset-0");
+    expect(reader).toHaveClass("md:static");
+  });
+
+  it("gives the foot's link and button a 44 px hit area", () => {
+    renderReader(listItem());
+
+    const foot = within(screen.getByRole("contentinfo"));
+    for (const el of [
+      foot.getByRole("link", { name: "Read at the source" }),
+      foot.getByRole("button", { name: "← Contents" }),
+    ]) {
+      expect(el).toHaveClass("after:min-h-11", "after:min-w-11");
+    }
+  });
+
+  it("closes on '← Contents' in the foot and on Escape", async () => {
+    const user = userEvent.setup();
+    const { onClose } = renderReader(listItem());
+
+    const foot = screen.getByRole("contentinfo");
+    await user.click(within(foot).getByRole("button", { name: "← Contents" }));
     expect(onClose).toHaveBeenCalledTimes(1);
 
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it("shows the interest and quality scores in the editorial readout", () => {
-    renderReader(listItem({ composite_score: 17.4, quality_score: 8 }));
-
-    expect(screen.getByText("Relevance")).toBeInTheDocument();
-    expect(screen.getByText("17.4")).toBeInTheDocument();
-    expect(screen.getByText("Quality")).toBeInTheDocument();
-    expect(screen.getByText("8")).toBeInTheDocument();
+  it("holds no fixed Close button and no rounded-full on a button", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/components/article-reader.tsx"),
+      "utf8",
+    );
+    expect(source).not.toMatch(/rounded-full/);
+    expect(source).not.toMatch(/aria-label="Close"/);
+    expect(source).not.toMatch(/fixed bottom/);
   });
 
   it("auto-marks the article read after the dwell window", async () => {

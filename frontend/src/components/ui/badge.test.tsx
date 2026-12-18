@@ -3,7 +3,10 @@ import { renderWithProviders } from "@/test/utils";
 import { describe, expect, it } from "vitest";
 import { Badge } from "@/components/ui/badge";
 import { SettingsNavBadge } from "@/components/settings-nav-badge";
-import { WeightControl } from "@/components/categories/weight-controls";
+import {
+  WeightControl,
+  WeightIndicator,
+} from "@/components/categories/weight-controls";
 
 function classes(name: string) {
   return screen.getByText(name).className.split(/\s+/);
@@ -37,12 +40,53 @@ describe("Badge", () => {
     expect(c).toContain("tabular-nums");
   });
 
+  it("count: a 20 px ink box with the 1 px corner in the kicker's letter spacing", () => {
+    renderWithProviders(<Badge variant="count">12</Badge>);
+    const c = classes("12");
+    expect(c).toContain("h-5");
+    expect(c).toContain("rounded-corner");
+    expect(c).not.toContain("rounded-full");
+    expect(c).toContain("type-kicker");
+  });
+
+  it("tinted and outlined labels are 1 px corner boxes in the kicker role", () => {
+    renderWithProviders(
+      <>
+        <Badge variant="secondary">Sec</Badge>
+        <Badge variant="outline">Out</Badge>
+      </>,
+    );
+    for (const name of ["Sec", "Out"]) {
+      const c = classes(name);
+      expect(c).toContain("rounded-corner");
+      expect(c).not.toContain("rounded-full");
+      expect(c).toContain("type-kicker");
+      expect(c).not.toContain("type-control");
+    }
+  });
+
   it("the settings count renders as the count look", () => {
     renderWithProviders(<SettingsNavBadge count={3} />);
     const c = classes("3");
     expect(c).toContain("bg-ink");
     expect(c).toContain("text-paper");
     expect(c).toContain("tabular-nums");
+  });
+});
+
+describe("chips that set the meta role", () => {
+  it("stay at 16 px, weight 500 and sentence case, not the kicker's uppercase", () => {
+    renderWithProviders(
+      <>
+        <WeightIndicator weight="normal" />
+      </>,
+    );
+    for (const name of ["Normal"]) {
+      expect(classes(name)).toContain("normal-case");
+      expect(classes(name)).toContain("weight-chip");
+      expect(classes(name)).toContain("type-control");
+      expect(classes(name)).not.toContain("type-meta");
+    }
   });
 });
 

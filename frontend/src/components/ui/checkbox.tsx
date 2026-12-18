@@ -16,7 +16,7 @@ function Checkbox({
       data-slot="checkbox"
       className={cn(
         HIT_AREA,
-        "peer border-ink-soft aria-invalid:border-danger data-[state=checked]:border-checked data-[state=checked]:bg-checked data-[state=checked]:text-paper rounded-corner duration-quick size-4 shrink-0 border transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "peer border-ink-soft aria-invalid:border-danger data-[state=checked]:border-checked data-[state=checked]:bg-checked data-[state=checked]:text-paper rounded-corner duration-quick size-[18px] shrink-0 border transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}

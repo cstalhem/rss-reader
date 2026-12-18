@@ -42,6 +42,7 @@
   --font-display: var(--font-newsreader);
   --font-text: var(--font-source-serif);
   --font-label: var(--font-public-sans);
+  --font-masthead: var(--font-libre-caslon);
   --font-code:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --radius-*: initial;
@@ -56,6 +57,8 @@
   --spacing-space-2xl: var(--space-2xl);
   --spacing-space-3xl: var(--space-3xl);
   --spacing-gutter: var(--gutter);
+  --container-reading: var(--reading-column);
+  --container-list: var(--list-column);
   --transition-duration-quick: var(--motion-quick);
   --transition-duration-settle: var(--motion-settle);
   --ease-standard: var(--motion-standard);
@@ -129,6 +132,8 @@
   --gutter: var(--space-md);
   --motion-quick: 100ms;
   --motion-settle: 200ms;
+  --reading-column: 66ch;
+  --list-column: 240px;
   --motion-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 @media (min-width: 640px) {
@@ -235,6 +240,25 @@
   --type-excerpt-weight: 350;
 }
 
+/* Weights that sit on top of a text role: the weight chip, an unread title and the current tab or section. */
+:root {
+  --weight-chip: 500;
+  --weight-unread: 600;
+  --weight-active: 500;
+}
+
+@utility weight-chip {
+  font-weight: var(--weight-chip);
+}
+
+@utility weight-active {
+  font-weight: var(--weight-active);
+}
+
+@utility weight-unread {
+  font-weight: var(--weight-unread);
+}
+
 /* A line that scrolls sideways: a thin scrollbar under a mouse, none on touch. */
 @utility scrollbar-line {
   scrollbar-width: none;
@@ -248,6 +272,16 @@
   font-size: var(--type-nameplate-size);
   line-height: var(--type-nameplate-line-height);
   font-weight: var(--type-nameplate-weight);
+  letter-spacing: var(--type-nameplate-tracking);
+  text-wrap: balance;
+}
+
+/* The masthead's name: the nameplate's size in Libre Caslon Display. */
+@utility type-masthead {
+  @apply font-masthead;
+  font-size: var(--type-nameplate-size);
+  line-height: var(--type-nameplate-line-height);
+  font-weight: 400;
   letter-spacing: var(--type-nameplate-tracking);
   text-wrap: balance;
 }
@@ -352,7 +386,7 @@
     line-height: var(--type-body-line-height);
     font-weight: var(--type-body-weight);
     letter-spacing: var(--type-body-tracking);
-    max-width: 66ch;
+    max-width: var(--reading-column);
     overflow-wrap: break-word;
   }
   :where(.article-container) > :where(* + *) {

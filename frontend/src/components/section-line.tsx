@@ -1,7 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { ReadFilterToggle } from "@/components/read-filter-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -23,9 +30,13 @@ interface SectionLineProps {
   feeds: Feed[];
   filter: ReadFilter;
   onFilterChange: (filter: ReadFilter) => void;
+  /** The open article, kept in the index page's address so "← Contents" returns to it. */
+  articleId?: number | null;
+  /** The way back to the list: shown as "← Contents" from 768 px, when given. */
+  onClose?: () => void;
   /**
    * Renders the list. The second line is handed in to be placed as the first
-   * thing inside the list's scrolling box, so it scrolls away with the list.
+   * thing in the list, so it scrolls away with the page.
    */
   children: (secondLine: ReactNode) => ReactNode;
 }
@@ -42,9 +53,11 @@ function byDisplayOrder(
 }
 
 /**
- * The line that names the scopes (All, each folder, Blocked), marks the
- * current one and holds the Unread/Read filter at its end. The sections scroll
- * sideways inside the line; the marked one is kept in view. Under it, a second
+ * The line that names the scopes (All, each folder), marks the current one and
+ * ends with the Unread/Read filter, "Index", which opens the index page, and
+ * "← Contents" when an article is open beside the list (the Spread). The
+ * sections scroll sideways inside the line; the marked one is kept in view.
+ * With Blocked as the scope it shows "Blocked" and a ×, and no filter. Under it, a second
  * line lists the feeds of the opened folder, or of Other (the feeds outside
  * folders), which is no scope and never takes the mark.
  */
@@ -55,9 +68,12 @@ export function SectionLine({
   feeds,
   filter,
   onFilterChange,
+  articleId = null,
+  onClose,
   children,
 }: SectionLineProps) {
   const navRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const markedRef = useRef<HTMLButtonElement>(null);
   const markedKey = selectionToHref(selection);
 
@@ -113,21 +129,18 @@ export function SectionLine({
         activate: () => choose(scope, { type: "folder", id: folder.id }),
       };
     }),
-    {
-      key: "other",
-      name: "Other",
-      count: 0,
-      marked: false,
-      activate: () =>
-        setOpened({ section: { type: "other" }, forKey: markedKey }),
-    },
-    {
-      key: "blocked",
-      name: "Blocked",
-      count: 0,
-      marked: isBlockedSelected(selection),
-      activate: () => choose({ type: "blocked" }, null),
-    },
+    ...(feeds.some((feed) => feed.folder_id === null)
+      ? [
+          {
+            key: "other",
+            name: "Other",
+            count: 0,
+            marked: false,
+            activate: () =>
+              setOpened({ section: { type: "other" }, forKey: markedKey }),
+          },
+        ]
+      : []),
   ];
 
   const openFeeds =
@@ -148,6 +161,7 @@ export function SectionLine({
   // that feed instead of the sections.
   const [secondLineInView, setSecondLineInView] = useState(true);
   const showFeed = selectedFeed !== undefined && !secondLineInView;
+  const blocked = isBlockedSelected(selection);
 
   // Keep the marked section in view, also when the line's width changes
   // (external system sync: layout). Re-runs when the mark moves or its
@@ -168,7 +182,7 @@ export function SectionLine({
 
   const secondLine =
     open === null ? null : (
-      <SecondLine onInViewChange={setSecondLineInView}>
+      <SecondLine barRef={barRef} onInViewChange={setSecondLineInView}>
         {open.type === "folder" && (
           <Button
             variant="ghost"
@@ -204,19 +218,19 @@ export function SectionLine({
 
   return (
     <>
-      <div className="shrink-0 border-b">
-        <div className="gap-space-xs px-space-md flex items-center">
-          {showFeed ? (
+      <div ref={barRef} className="bg-paper sticky top-0 z-10 border-b">
+        <div className="gap-space-2xs px-space-md flex items-center">
+          {showFeed || blocked ? (
             <div className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center">
               <span className="type-control px-space-sm truncate">
-                {selectedFeed.title}
+                {blocked ? "Blocked" : selectedFeed?.title}
               </span>
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Clear feed"
+                aria-label={blocked ? "Clear blocked" : "Clear feed"}
                 onClick={() =>
-                  selectedFeed.folder_id === null
+                  blocked || selectedFeed?.folder_id == null
                     ? choose(ALL_ARTICLES_SELECTION, null)
                     : choose(
                         { type: "folder", id: selectedFeed.folder_id },
@@ -251,12 +265,37 @@ export function SectionLine({
               ))}
             </nav>
           )}
-          {!isBlockedSelected(selection) && (
+          {!blocked && (
             <ReadFilterToggle
               value={filter}
               onChange={onFilterChange}
               className="shrink-0"
             />
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="px-space-2xs! shrink-0"
+          >
+            <Link
+              href={selectionToHref(selection, articleId).replace(
+                /^\//,
+                "/index",
+              )}
+            >
+              Index
+            </Link>
+          </Button>
+          {onClose && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="px-space-2xs! shrink-0 max-md:hidden"
+              onClick={onClose}
+            >
+              ← Contents
+            </Button>
           )}
         </div>
       </div>
@@ -270,9 +309,12 @@ export function SectionLine({
  * in view, so the line above can name the single feed once it scrolls away.
  */
 function SecondLine({
+  barRef,
   onInViewChange,
   children,
 }: {
+  /** The pinned line: the second line counts as out of view behind it. */
+  barRef: RefObject<HTMLElement | null>;
   onInViewChange: (inView: boolean) => void;
   children: ReactNode;
 }) {
@@ -283,15 +325,17 @@ function SecondLine({
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      onInViewChange(entry.isIntersecting),
+    const pinned = barRef.current?.offsetHeight ?? 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => onInViewChange(entry.isIntersecting),
+      { rootMargin: `-${pinned}px 0px 0px 0px` },
     );
     observer.observe(element);
     return () => {
       observer.disconnect();
       onInViewChange(true);
     };
-  }, [onInViewChange]);
+  }, [barRef, onInViewChange]);
 
   return (
     <nav

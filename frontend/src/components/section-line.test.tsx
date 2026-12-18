@@ -74,13 +74,14 @@ afterEach(() => {
 });
 
 describe("SectionLine", () => {
-  it("names All, each folder, Other and Blocked, and marks the current scope", () => {
+  it("names All, each folder and Other, then the filter, then Index, and no Blocked", () => {
     renderLine({ selection: { type: "folder", id: 2 } });
 
     const names = within(screen.getByRole("navigation", { name: "Sections" }))
       .getAllByRole("button")
       .map((b) => b.textContent?.replace(/\d+$/, ""));
-    expect(names).toEqual(["All", "Tech", "News", "Other", "Blocked"]);
+    expect(names).toEqual(["All", "Tech", "News", "Other"]);
+    expect(screen.queryByText("Blocked")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^News/ })).toHaveAttribute(
       "aria-current",
       "true",
@@ -91,6 +92,80 @@ describe("SectionLine", () => {
         { name: "All" },
       ),
     ).not.toHaveAttribute("aria-current");
+
+    const filter = screen.getByLabelText("Filter articles by read state");
+    const index = screen.getByRole("link", { name: "Index" });
+    expect(
+      filter.compareDocumentPosition(index) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(index.nextElementSibling).toBeNull();
+  });
+
+  it("ends with '← Contents' after Index when it is given a way back, and calls it", async () => {
+    const onClose = vi.fn();
+    renderLine({ onClose });
+    const bar = screen.getByRole("navigation", {
+      name: "Sections",
+    }).parentElement!;
+    const names = within(bar)
+      .getAllByRole("button")
+      .map((b) => b.textContent);
+
+    expect(names.at(-1)).toBe("← Contents");
+    expect(
+      within(bar)
+        .getByRole("link", { name: "Index" })
+        .compareDocumentPosition(
+          within(bar).getByRole("button", { name: "← Contents" }),
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await userEvent
+      .setup()
+      .click(within(bar).getByRole("button", { name: "← Contents" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("has no '← Contents' without a way back", () => {
+    renderLine();
+    expect(
+      screen.queryByRole("button", { name: "← Contents" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens the index page, carrying the scope, when Index is pressed", () => {
+    renderLine({ selection: { type: "folder", id: 1 } });
+
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index?scope=folder-1",
+    );
+  });
+
+  it("carries the open article in the index page's address", () => {
+    renderLine({ selection: { type: "folder", id: 1 }, articleId: 7 });
+
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index?scope=folder-1&article=7",
+    );
+  });
+
+  it("carries the open article from All too", () => {
+    renderLine({ articleId: 7 });
+
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index?article=7",
+    );
+  });
+
+  it("opens the bare index page from All", () => {
+    renderLine();
+
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index",
+    );
   });
 
   it("selects the folder that is tapped", async () => {
@@ -104,14 +179,24 @@ describe("SectionLine", () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith({ type: "folder", id: 1 });
   });
 
-  it("shows no filter in the blocked scope", () => {
-    renderLine({ selection: { type: "blocked" } });
+  it("shows Blocked and a × in the blocked scope, with no filter, and the × returns to All", async () => {
+    const onSelect = vi.fn();
+    renderLine({ selection: { type: "blocked" }, onSelect });
 
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Blocked" })).toHaveAttribute(
-      "aria-current",
-      "true",
+    expect(
+      screen.queryByRole("navigation", { name: "Sections" }),
+    ).not.toBeInTheDocument();
+    const clear = screen.getByRole("button", { name: "Clear blocked" });
+    expect(clear.previousElementSibling).toHaveTextContent("Blocked");
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index?scope=blocked",
     );
+
+    await userEvent.setup().click(clear);
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(ALL_ARTICLES_SELECTION);
   });
 
   it("carries a folder's unread count as a count badge, and none at zero", () => {
@@ -267,7 +352,13 @@ describe("SectionLine", () => {
       vi.stubGlobal(
         "IntersectionObserver",
         class {
-          constructor(callback: IntersectionObserverCallback) {
+          constructor(
+            callback: IntersectionObserverCallback,
+            options?: IntersectionObserverInit,
+          ) {
+            // Only the second line's observer: its rootMargin is negative. The
+            // Index link's own (Next's prefetch) uses +200px.
+            if (!options?.rootMargin?.startsWith("-")) return;
             setSecondLineInView = (inView) =>
               act(() =>
                 callback(

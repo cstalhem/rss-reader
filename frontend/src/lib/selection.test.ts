@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  articleFromSearch,
   resolveSelection,
   selectionFromSearch,
   selectionToHref,
@@ -65,6 +66,26 @@ describe("selectionFromSearch / selectionToHref", () => {
       expect(selectionFromSearch(new URLSearchParams(search))).toEqual(scope);
     }
     expect(selectionToHref(ALL_ARTICLES_SELECTION)).toBe("/");
+  });
+});
+
+describe("articleFromSearch / selectionToHref with an article", () => {
+  it.each<[string, number | null]>([
+    ["", null],
+    ["article=12", 12],
+    ["scope=feed-3&article=12", 12],
+    ["article=abc", null],
+    ["article=", null],
+  ])("reads %j", (search, expected) => {
+    expect(articleFromSearch(new URLSearchParams(search))).toBe(expected);
+  });
+
+  it("writes the article beside the scope", () => {
+    expect(selectionToHref({ type: "feed", id: 3 }, 12)).toBe(
+      "/?scope=feed-3&article=12",
+    );
+    expect(selectionToHref(ALL_ARTICLES_SELECTION, 12)).toBe("/?article=12");
+    expect(selectionToHref({ type: "blocked" }, null)).toBe("/?scope=blocked");
   });
 });
 
