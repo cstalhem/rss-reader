@@ -58,18 +58,25 @@ describe("no raw styles in page code", () => {
   });
 
   it.each([
-    "Zbg-[#fff]",
-    "Ztext-[#a1b2c3]",
-    "Zborder-[rgb(0,0,0)]",
-    "Zfill-[oklch(0.5_0.1_20)]",
-    "md:Zbg-[hsl(10,20%,30%)]",
+    "Zbg-[#Zfff]",
+    "Ztext-[#Za1b2c3]",
+    "Zborder-[rgZb(0,0,0)]",
+    "Zfill-[oklZch(0.5_0.1_20)]",
+    "md:Zbg-[hsZl(10,20%,30%)]",
+    "Z[color:#Zfff]",
+    "Zbg-[color:#Zfff]",
+    "Z[background:rgZb(0,0,0)]",
+    "Zbg-[Zred]",
+    "Ztext-[transparent]",
+    "Zborder-[currentColor]",
   ])("flags a colour in brackets: %s", async (c) => {
     const code = clean(`export const a = <div className="flex ${c}" />;`);
     expect(await lint(code, page)).toHaveLength(1);
   });
 
   it("passes a bracket value that is not a colour", async () => {
-    const code = 'export const a = <div className="w-[10px] bg-[var(--x)]" />;';
+    const code =
+      'export const a = <div className="w-[10px] bg-[var(--x)] bg-[url(#a)] [&>svg]:size-4" />;';
     expect(await lint(code, page)).toHaveLength(0);
   });
 

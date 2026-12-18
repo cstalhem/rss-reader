@@ -68,7 +68,10 @@ const layoutStylesheetSelector = {
   selector: `${STYLESHEET_IMPORT}:not([source.value="./globals.css"])`,
   message: stylesheetMessage,
 };
-const BRACKET_COLOUR = `(?<![\\w-])[a-z-]+-\\[(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\\([^\\]\\s]*\\))\\]`;
+const COLOUR_VALUE = `(?:#[0-9a-fA-F]{3,8}\\b|\\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\\()`;
+const COLOUR_NAME =
+  "(?:transparent|current[cC]olor|white|black|red|green|blue|gray|grey|yellow|orange|purple|pink)";
+const BRACKET_COLOUR = `(?:(?<!url\\()\\[[^\\]\\s]*${COLOUR_VALUE}[^\\]\\s]*\\]|(?<![\\w-])(?:${COLOUR_PREFIXES})-\\[${COLOUR_NAME}\\])`;
 const rawStyleSelectors = [
   {
     selector: "JSXAttribute[name.name='style']",
