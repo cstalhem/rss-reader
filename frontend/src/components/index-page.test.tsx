@@ -378,7 +378,9 @@ describe("IndexPage", () => {
       await user.click(screen.getByRole("button", { name: "Manage Ars" }));
       await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
       const title = await screen.findByLabelText("Title");
-      expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("menu", { hidden: true }),
+      ).not.toBeInTheDocument();
       await user.clear(title);
       await user.type(title, "Ars Technica");
       await user.click(screen.getByRole("button", { name: "Save" }));
