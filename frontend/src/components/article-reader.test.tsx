@@ -122,7 +122,12 @@ describe("ArticleReader", () => {
   });
 
   it("fades in over settle with no slide, in one reading column of 66ch", () => {
-    renderReader(listItem());
+    renderReader(listItem({ composite_score: 17.4, quality_score: 8 }));
+
+    expect(screen.getByText("Strong match")).toBeInTheDocument();
+    expect(screen.queryByText(/17\.4/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Relevance")).not.toBeInTheDocument();
+    expect(screen.queryByText("Quality")).not.toBeInTheDocument();
 
     const container = screen
       .getByRole("heading", { name: "Article 1" })
