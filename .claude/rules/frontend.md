@@ -52,7 +52,7 @@ paths: ["frontend/**"]
 ## Theming
 
 - Token → utility mapping uses `@theme inline` (not plain `@theme`) — plain `@theme` inlines values at parse time and breaks `var()` references.
-- Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value; a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
+- Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, except widths and heights (below); a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
 - `globals.css` is the only stylesheet; only `layout.tsx` imports it, and outside `components/ui/` the lint also fails on an inline style, a style element and a colour in brackets. (see skill: design-system)
 - A width or height gets a name only where two places must agree (the reading column, the Spread's list column); other layout sizes are stated where they are used. (see skill: design-system)
 - A component added with `shadcn add` is reworked to the project's names before it is committed. (see skill: design-system)
