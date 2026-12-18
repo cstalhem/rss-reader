@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { MessageSquare, Rss, Settings, Sparkles, Tags } from "lucide-react";
+import { MessageSquare, Settings, Sparkles, Tags } from "lucide-react";
 
 /**
  * Settings section registry (issue #98). Adding a section later is one entry
@@ -19,12 +19,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
     label: "General",
     href: "/settings/general",
     icon: Settings,
-  },
-  {
-    id: "feed-management",
-    label: "Feed management",
-    href: "/settings/feed-management",
-    icon: Rss,
   },
   {
     id: "interests",
