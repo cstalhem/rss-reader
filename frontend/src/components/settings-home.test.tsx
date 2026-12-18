@@ -35,8 +35,8 @@ describe("SettingsHome", () => {
       "/settings/general",
     );
     expect(
-      screen.getByRole("link", { name: /Feed management/ }),
-    ).toHaveAttribute("href", "/settings/feed-management");
+      screen.queryByRole("link", { name: /Feed management/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders an empty-state prompt on desktop, without a redirect", () => {
