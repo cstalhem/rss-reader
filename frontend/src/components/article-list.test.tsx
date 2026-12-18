@@ -159,7 +159,8 @@ describe("ArticleList", () => {
     renderList();
 
     const row = (await screen.findByText("Article 1")).closest("article")!;
-    expect(row).toHaveTextContent("Preview of article 1");
+    const excerpt = within(row).getByText("Preview of article 1");
+    expect(excerpt).not.toHaveClass("hidden");
     expect(row).not.toHaveTextContent(/match/i);
   });
 
