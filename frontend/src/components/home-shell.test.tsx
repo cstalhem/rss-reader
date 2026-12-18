@@ -338,7 +338,7 @@ describe("HomeShell open article in the address", () => {
     expect(nav.state.entries).toHaveLength(stepsBefore);
   });
 
-  it("keeps the article in the address when the scope changes", async () => {
+  it("keeps the article open and in the address when the scope or the filter changes", async () => {
     folderHasArticles();
     const user = userEvent.setup();
     renderWithProviders(<HomeShell />);
@@ -347,7 +347,15 @@ describe("HomeShell open article in the address", () => {
 
     await user.click(await section(/^Tech/));
 
+    expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
     expect(currentUrl()).toBe(`/?scope=folder-1&article=${id}`);
+    expect(closeButtons().length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("radio", { name: /Read$/ }));
+
+    expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
+    expect(currentUrl()).toBe(`/?scope=folder-1&article=${id}`);
+    expect(closeButtons().length).toBeGreaterThan(0);
   });
 
   it("shows the list with no article and replaces the address when the article does not load", async () => {
