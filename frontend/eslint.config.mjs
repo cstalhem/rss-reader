@@ -52,6 +52,39 @@ const literalAndTemplate = (re, message) => [
   { selector: `TemplateElement[value.raw=/${re}/]`, message },
 ];
 
+// One stylesheet and no raw styles in page code (design system, #179 D23):
+// `globals.css` is the only stylesheet and only the root layout imports it; a
+// style element, an inline style attribute and a colour in brackets stay in
+// `components/ui/` or in the tokens.
+const STYLESHEET_IMPORT =
+  "ImportDeclaration[source.value=/\\.(?:css|scss|sass|less)$/]";
+const stylesheetMessage =
+  "One stylesheet: globals.css is the only stylesheet, and only src/app/layout.tsx imports it.";
+const stylesheetSelector = {
+  selector: STYLESHEET_IMPORT,
+  message: stylesheetMessage,
+};
+const layoutStylesheetSelector = {
+  selector: `${STYLESHEET_IMPORT}:not([source.value="./globals.css"])`,
+  message: stylesheetMessage,
+};
+const BRACKET_COLOUR = `(?<![\\w-])[a-z-]+-\\[(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color)\\([^\\]\\s]*\\))\\]`;
+const rawStyleSelectors = [
+  {
+    selector: "JSXAttribute[name.name='style']",
+    message:
+      "Inline style attribute: use a token or a primitive in components/ui/.",
+  },
+  {
+    selector: "JSXOpeningElement[name.name='style']",
+    message: "Style element: the one stylesheet is globals.css.",
+  },
+  ...literalAndTemplate(
+    BRACKET_COLOUR,
+    "Bracket colour: use a colour role (see the design-system skill).",
+  ),
+];
+
 const designSelectors = [
   ...literalAndTemplate(SHADCN_COLOUR, shadcnColourMessage),
   ...literalAndTemplate(RADIUS_STEP, cornerMessage),
@@ -67,7 +100,7 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-syntax": ["error", ...designSelectors],
+      "no-restricted-syntax": ["error", ...designSelectors, stylesheetSelector],
     },
   },
   // A later block replaces the rule's options, so it repeats the shared list.
@@ -78,6 +111,23 @@ const eslintConfig = defineConfig([
       "no-restricted-syntax": [
         "error",
         ...designSelectors,
+        stylesheetSelector,
+        ...rawStyleSelectors,
+        ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
+        ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
+        ...literalAndTemplate(RAW_SPACING, spacingMessage),
+      ],
+    },
+  },
+  // The root layout is the one file that imports the stylesheet.
+  {
+    files: ["src/app/layout.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...designSelectors,
+        layoutStylesheetSelector,
+        ...rawStyleSelectors,
         ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(RAW_SPACING, spacingMessage),
