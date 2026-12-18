@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ArticleList } from "@/components/article-list";
 import { ArticleReader } from "@/components/article-reader";
 import { BlockedView } from "@/components/blocked-view";
+import { Masthead } from "@/components/masthead";
 import { SectionLine } from "@/components/section-line";
 import { useFeeds } from "@/hooks/useFeeds";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
@@ -111,16 +112,16 @@ export function HomeShell() {
   const close = () => router.replace(selectionToHref(selection));
 
   return (
-    // The h-svh/min-h-0 constrained-height chain is the #93 shell decision.
-    <div className="bg-paper flex h-svh overflow-hidden">
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:flex-row">
+    <div className="bg-paper min-h-svh">
+      <Masthead />
+      <main className="flex min-w-0 flex-col md:flex-row md:items-start">
         {/* List column: the section line over the list, full width by default;
             a fixed 380px column at md: when the reader is open (the phone's
-            reader is full-bleed and covers it). The line sits outside the
-            list's scrolling box, so it stays in place. */}
+            reader is full-bleed and covers it). The page scrolls; the line is
+            pinned to the top of the window. */}
         <div
           className={cn(
-            "flex min-h-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
+            "flex min-w-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
             openDetail !== null
               ? "md:w-[380px] md:shrink-0 md:border-r"
               : "md:w-full",
@@ -134,21 +135,19 @@ export function HomeShell() {
             filter={readFilter}
             onFilterChange={setReadFilter}
           >
-            {(secondLine) => (
-              <div className="min-h-0 flex-1">
-                {selection.type === "blocked" ? (
-                  <BlockedView onOpen={open} secondLine={secondLine} />
-                ) : (
-                  <ArticleList
-                    selection={selection}
-                    filter={readFilter}
-                    onOpen={open}
-                    readerOpen={openDetail !== null}
-                    secondLine={secondLine}
-                  />
-                )}
-              </div>
-            )}
+            {(secondLine) =>
+              selection.type === "blocked" ? (
+                <BlockedView onOpen={open} secondLine={secondLine} />
+              ) : (
+                <ArticleList
+                  selection={selection}
+                  filter={readFilter}
+                  onOpen={open}
+                  readerOpen={openDetail !== null}
+                  secondLine={secondLine}
+                />
+              )
+            }
           </SectionLine>
         </div>
         {openDetail !== null && (

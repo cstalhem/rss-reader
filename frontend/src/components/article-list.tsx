@@ -153,7 +153,7 @@ interface ArticleListProps {
    * exposes the resolved value for tests.
    */
   readerOpen?: boolean;
-  /** The section line's second line, placed first inside the scrolling box. */
+  /** The section line's second line, placed first in the list. */
   secondLine?: ReactNode;
 }
 
@@ -191,7 +191,7 @@ export function ArticleList({
 
   if (isPending) {
     return (
-      <div className="h-full overflow-y-auto">
+      <div>
         {secondLine}
         <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
@@ -208,9 +208,9 @@ export function ArticleList({
 
   if (isError) {
     return (
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex flex-col">
         {secondLine}
-        <div className="min-h-0 flex-1">
+        <div className="min-h-96 flex-1">
           <ErrorState message="Couldn't load articles. Retrying…" />
         </div>
       </div>
@@ -219,9 +219,9 @@ export function ArticleList({
 
   if (articles.length === 0) {
     return (
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex flex-col">
         {secondLine}
-        <div className="p-space-xl flex min-h-0 flex-1 items-center justify-center">
+        <div className="p-space-xl flex min-h-96 flex-1 items-center justify-center">
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
@@ -243,14 +243,11 @@ export function ArticleList({
   }
 
   return (
-    <div
-      className="h-full overflow-y-auto"
-      data-density={readerOpen ? "dense" : "rest"}
-    >
+    <div data-density={readerOpen ? "dense" : "rest"}>
       {secondLine}
       {groups.map((group) => (
         <section key={group.label}>
-          <h2 className="bg-paper text-ink-soft type-kicker px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1]">
+          <h2 className="bg-paper text-ink-soft type-kicker px-space-md pt-space-md pb-space-2xs">
             {group.label}
           </h2>
           {group.items.map((article, i) => (

@@ -10,7 +10,7 @@ const compiler = () =>
   compile(css, { base: process.cwd(), onDependency: () => {} });
 
 describe("typefaces", () => {
-  it("loads Newsreader, Source Serif 4 and Public Sans, and not Source Sans 3, Inter or Lora", () => {
+  it("loads Newsreader, Source Serif 4 and Public Sans, Libre Caslon Display for the masthead name alone, and not Source Sans 3, Inter or Lora", () => {
     const layout = read("src/app/layout.tsx");
     const loaded = [
       ...layout.matchAll(/import\s*\{([^}]*)\}\s*from\s*"next\/font\/google"/g),
@@ -19,7 +19,12 @@ describe("typefaces", () => {
       .map((s) => s.trim())
       .filter(Boolean);
     expect(loaded.sort()).toEqual(
-      ["Newsreader", "Public_Sans", "Source_Serif_4"].sort(),
+      [
+        "Libre_Caslon_Display",
+        "Newsreader",
+        "Public_Sans",
+        "Source_Serif_4",
+      ].sort(),
     );
   });
 
@@ -41,6 +46,13 @@ describe("typefaces", () => {
       );
     }
     expect(built).toMatch(/\.font-code\s*\{\s*font-family:\s*ui-monospace/);
+  });
+
+  it("sets the masthead's name in Libre Caslon Display", async () => {
+    const built = (await compiler()).build(["type-masthead"]);
+    expect(built).toMatch(
+      /\.type-masthead\s*\{[^}]*font-family:\s*var\(--font-libre-caslon\)/,
+    );
   });
 
   it("uses Public Sans when no typeface class is set", async () => {

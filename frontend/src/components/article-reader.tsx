@@ -88,7 +88,7 @@ export function ArticleReader({
   }, [articleId, wasUnreadAtOpen, contentLoaded, resolvedDwellMs, markMutate]);
 
   return (
-    <div className="bg-paper animate-in fade-in md:slide-in-from-right duration-settle fixed inset-0 z-40 flex flex-col md:static md:z-auto md:min-w-0 md:flex-1">
+    <div className="bg-paper animate-in fade-in md:slide-in-from-right duration-settle fixed inset-0 z-40 flex flex-col md:sticky md:top-0 md:z-auto md:h-svh md:min-w-0 md:flex-1">
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="px-space-md pt-space-xl pb-space-3xl">
           <div className="mx-auto max-w-[68ch]">

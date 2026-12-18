@@ -42,6 +42,7 @@
   --font-display: var(--font-newsreader);
   --font-text: var(--font-source-serif);
   --font-label: var(--font-public-sans);
+  --font-masthead: var(--font-libre-caslon);
   --font-code:
     ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --radius-*: initial;
@@ -248,6 +249,16 @@
   font-size: var(--type-nameplate-size);
   line-height: var(--type-nameplate-line-height);
   font-weight: var(--type-nameplate-weight);
+  letter-spacing: var(--type-nameplate-tracking);
+  text-wrap: balance;
+}
+
+/* The masthead's name: the nameplate's size in Libre Caslon Display. */
+@utility type-masthead {
+  @apply font-masthead;
+  font-size: var(--type-nameplate-size);
+  line-height: var(--type-nameplate-line-height);
+  font-weight: 400;
   letter-spacing: var(--type-nameplate-tracking);
   text-wrap: balance;
 }

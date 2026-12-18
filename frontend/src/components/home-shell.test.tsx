@@ -115,6 +115,18 @@ const section = (name: RegExp | string) =>
   screen.findByRole("button", { name });
 
 describe("HomeShell section line", () => {
+  it("shows the masthead's name above the section line", async () => {
+    renderWithProviders(<HomeShell />);
+    const sections = await screen.findByRole("navigation", {
+      name: "Sections",
+    });
+
+    expect(
+      screen.getByText("The Daily Reader").compareDocumentPosition(sections) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("marks All on a bare address, whatever an older visit stored, with the filter on Unread", async () => {
     // The scope used to live in local storage; the address is now the only home.
     const store = new Map([
