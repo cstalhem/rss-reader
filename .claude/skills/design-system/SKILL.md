@@ -53,11 +53,15 @@ Labels are sentence case in `type-control` at weight 500. A red Cancel is wrong:
 
 **Button sizes** (`size`): `default` and `icon` are 44 px tall. `sm` and `icon-sm` look 32 px tall and keep a 44 px hit area from a pseudo-element, so neighbours' areas never overlap. There is no `xs`, `lg` or `link`.
 
-**Badge variants**: `default` (plain `ink-soft` kicker text), `secondary` (`tint` fill), `outline` (`ink-soft` edge) and `count` (`paper` text on an `ink` fill). There is no `link`, `ghost` or `destructive`.
+**Badge variants**: all use the `kicker` role and the 1 px corner. `default` is plain `ink-soft` text, `secondary` a `tint` fill, `outline` an `ink-soft` edge, and `count` is the count: `paper` text on an `ink` box 20 px tall and at least 20 px wide, with tabular figures. There is no `link`, `ghost` or `destructive`.
+
+**Labels**: a field's `Label` is `kicker` in `ink-soft` (uppercase). Beside a switch or checkbox (a horizontal `Field`) the label is sentence case in `type-control`.
+
+**Switch and checkbox**: a switch is 48 × 26 px with an 18 px square thumb (`sm`: 28 × 16 px); a checkbox is 18 px. Both have a 1 px corner, an `ink-soft` edge, and the `checked` fill with a check mark when on. Both keep a 44 px hit area.
 
 **Fields**: input, textarea and select trigger are a strip of `tint` at half strength with an `ink-soft` line under it, at least 44 px tall, with `type-control` text at every width. An invalid field turns the line `danger`; there is no ring.
 
-**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or focus-ring classes. Rows of menus, search lists and open selects, the panels of dialogs, sheets and drawers, and the command input keep `outline-hidden`; rows show the `tint` highlight instead.
+**Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or focus-ring classes. Rows of menus, search lists and open selects, the panels of dialogs and drawers, and the command input keep `outline-hidden`; rows show the `tint` highlight instead.
 
 ## Typefaces
 
@@ -102,6 +106,10 @@ No global styles by tag outside the article container; a heading's level and its
 
 Put `article-container` on the reader's content wrapper. It applies the roles to feed HTML by tag (headings, paragraphs, lists, quotes, code, tables, captions, links) with zero-specificity selectors, so no per-element class is needed and a utility can override. Column is at most 66ch. Spacing is relative to the text size: paragraph gap 0.75 em, no indent, about twice the space above a heading as below.
 
+## Layout names
+
+Two widths have names because two places must agree on them: `max-w-reading` (the reading column, 66ch, shared by the Reader and the article container) and `w-list` (the Spread's list column, 240 px). Other widths and heights are stated where they are used.
+
 ## Motion
 
 `duration-quick` (100 ms, feedback), `duration-settle` (200 ms, opening and closing), `ease-standard`. Reduced motion turns every transition and animation off globally; move things only where it helps the reader follow a change.
@@ -111,7 +119,7 @@ Put `article-container` on the reader's content wrapper. It applies the roles to
 1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `ink` (the default button) or `checked` (a switch or checkbox); `destructive` → `danger`.
 2. Replace `rounded-*` steps with `rounded-corner` (or `rounded-full`) and delete `shadow-*`.
 3. Replace `font-sans`/`serif`/`mono` with a typeface name.
-4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin, gap or space (`p-4`, `gap-1.5`, `space-y-2`; `0`, `px` and `auto` pass), and on a size in brackets. It does not fail on raw colours such as `text-zinc-500` or `bg-[#...]`, and not on widths and heights, which wait for the Composition layer.
+4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin, gap or space (`p-4`, `gap-1.5`, `space-y-2`; `0`, `px` and `auto` pass), and on a size in brackets. In every file it fails on a stylesheet import other than `layout.tsx`'s import of `globals.css`, and in files outside `components/ui/` on an inline style, a style element and a colour in brackets such as `bg-[#...]`. It does not fail on raw colours such as `text-zinc-500`, and not on widths and heights.
 5. Search the component for `accent`: lint lets it through because it is a project colour role, but in shadcn it meant a hover background and here it means the orange accent. Hover and selected backgrounds are `tint`.
 
 ## Anti-patterns

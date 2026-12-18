@@ -52,7 +52,9 @@ paths: ["frontend/**"]
 ## Theming
 
 - Token → utility mapping uses `@theme inline` (not plain `@theme`) — plain `@theme` inlines values at parse time and breaks `var()` references.
-- Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, except raw widths and heights, which are allowed until the Composition layer (#179); a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
+- Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, except widths and heights (below); a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
+- `globals.css` is the only stylesheet; only `layout.tsx` imports it, and outside `components/ui/` the lint also fails on an inline style, a style element and a colour in brackets. (see skill: design-system)
+- A width or height gets a name only where two places must agree (the reading column, the Spread's list column); other layout sizes are stated where they are used. (see skill: design-system)
 - A component added with `shadcn add` is reworked to the project's names before it is committed. (see skill: design-system)
 - Tokens are hand-written in `globals.css`; never re-theme with a shadcn preset, which would overwrite the project's names (see `docs/adr/0015-design-system-owned-vocabulary.md`).
 
@@ -60,10 +62,10 @@ paths: ["frontend/**"]
 
 - Load-more pagination, not infinite scroll.
 - Close overlays by flipping `open` to false, never by unmounting the open Radix/Vaul root — unmount skips the exit animation and Vaul's body-style restore (stuck `pointer-events` risk).
-- Opening a Dialog from a `DropdownMenuItem` requires `event.preventDefault()` in `onSelect` — the menu's focus-restore races the dialog's focus trap otherwise.
+- Opening a Dialog from a `DropdownMenuItem`: `event.preventDefault()` in `onSelect` (the menu's focus-restore races the dialog's focus trap otherwise), then close the menu through its `open` state in the same handler so no menu stays open behind the dialog.
 - Unread-first default view, sorted by composite score descending.
-- Mark-as-read: dwell-based auto-mark, 3s after the reader's content loads (#94 decision) — never auto-mark unread.
-- Full opacity + filled accent circle for unread, 0.6 opacity + check-circle (CircleCheckBig) for read. The `ReadDot` token is the single source (list rows + reader overline).
+- Mark-as-read: dwell-based auto-mark, 5 s by default (the `mark_read_dwell_seconds` preference) after the reader's content loads — never auto-mark unread.
+- Unread row: full opacity, bold title and a small filled accent dot; read row: 0.6 opacity and an `ink-soft` check-circle (CircleCheckBig). `ReadDot` in `article-badges.tsx` draws the dot, and only list rows show it.
 
 ## Testing
 
