@@ -4,17 +4,18 @@ import { describe, expect, it, vi } from "vitest";
 import { ReadFilterToggle } from "@/components/read-filter-toggle";
 
 describe("ReadFilterToggle", () => {
-  it("renders both segments with the matching value pressed", () => {
-    render(<ReadFilterToggle value="unread" onChange={vi.fn()} />);
+  it("shows the words Unread and Read and no icon", () => {
+    const { container } = render(
+      <ReadFilterToggle value="unread" onChange={vi.fn()} />,
+    );
 
-    expect(screen.getByRole("radio", { name: "Unread" })).toHaveAttribute(
-      "aria-checked",
-      "true",
+    expect(screen.getByRole("radio", { name: "Unread" })).toHaveTextContent(
+      /^Unread$/,
     );
-    expect(screen.getByRole("radio", { name: "Read" })).toHaveAttribute(
-      "aria-checked",
-      "false",
+    expect(screen.getByRole("radio", { name: "Read" })).toHaveTextContent(
+      /^Read$/,
     );
+    expect(container.querySelector("svg")).toBeNull();
   });
 
   it("calls onChange with the other filter when the inactive segment is clicked", async () => {
