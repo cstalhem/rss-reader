@@ -3,7 +3,11 @@ import { renderWithProviders } from "@/test/utils";
 import { describe, expect, it } from "vitest";
 import { Badge } from "@/components/ui/badge";
 import { SettingsNavBadge } from "@/components/settings-nav-badge";
-import { WeightControl } from "@/components/categories/weight-controls";
+import {
+  WeightControl,
+  WeightIndicator,
+} from "@/components/categories/weight-controls";
+import { CategoryChip, ScoreChip } from "@/components/article-badges";
 
 function classes(name: string) {
   return screen.getByText(name).className.split(/\s+/);
@@ -68,6 +72,21 @@ describe("Badge", () => {
     expect(c).toContain("bg-ink");
     expect(c).toContain("text-paper");
     expect(c).toContain("tabular-nums");
+  });
+});
+
+describe("chips that set the meta role", () => {
+  it("stay sentence case, not the kicker's uppercase", () => {
+    renderWithProviders(
+      <>
+        <ScoreChip score={7.5} />
+        <CategoryChip label="Tech" />
+        <WeightIndicator weight="normal" />
+      </>,
+    );
+    for (const name of ["7.5", "Tech", "Normal"]) {
+      expect(classes(name)).toContain("normal-case");
+    }
   });
 });
 

@@ -21,7 +21,7 @@ export function ScoreChip({ score }: { score: number }) {
   return (
     <Badge
       variant="secondary"
-      className="rounded-corner type-meta px-space-2xs"
+      className="rounded-corner type-meta px-space-2xs normal-case"
     >
       {score.toFixed(1)}
     </Badge>
@@ -38,7 +38,7 @@ export function CategoryChip({
   return (
     <Badge
       variant="outline"
-      className="text-ink-soft rounded-corner type-meta gap-space-2xs px-space-2xs max-w-full items-center truncate"
+      className="text-ink-soft rounded-corner type-meta gap-space-2xs px-space-2xs max-w-full items-center truncate normal-case"
     >
       {needsTriage && (
         <span
