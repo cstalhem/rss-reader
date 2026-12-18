@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IndexPage } from "@/components/index-page";
 import { server } from "@/test/mocks/server";
-import { renderWithProviders, screen, within } from "@/test/utils";
+import { renderWithProviders, screen, waitFor, within } from "@/test/utils";
 import type { Feed, FeedFolder } from "@/lib/types";
 
 const search = vi.hoisted(() => ({ current: "" }));
@@ -68,15 +68,18 @@ const row = (name: string | RegExp) => screen.findByRole("link", { name });
 describe("IndexPage", () => {
   it("lists All articles, loose feeds, each folder with its feeds, and Blocked", async () => {
     renderWithProviders(<IndexPage />);
-    await row(/^Solo/);
-    const names = screen
-      .getAllByRole("link")
-      .map((l) => l.textContent ?? "")
-      .filter((t) => !t.startsWith("←"));
     const order = ["All articles", "Solo", "Tech", "Ars", "Empty", "Blocked"];
-    const positions = order.map((o) => names.findIndex((n) => n.startsWith(o)));
-    expect(positions.every((p) => p >= 0)).toBe(true);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    await waitFor(() => {
+      const names = screen
+        .getAllByRole("link")
+        .map((l) => l.textContent ?? "")
+        .filter((t) => !t.startsWith("←"));
+      const positions = order.map((o) =>
+        names.findIndex((n) => n.startsWith(o)),
+      );
+      expect(positions.every((p) => p >= 0)).toBe(true);
+      expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    });
   });
 
   it("shows a feed's unread number and last fetch, and no count at zero", async () => {
