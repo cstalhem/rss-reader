@@ -142,6 +142,7 @@ export function HomeShell() {
           feeds={feeds}
           filter={readFilter}
           onFilterChange={setReadFilter}
+          articleId={openDetail?.id ?? null}
           onClose={spread ? close : undefined}
         >
           {(secondLine) => (
@@ -156,7 +157,7 @@ export function HomeShell() {
                   and covers it). */}
               <div
                 className={cn(
-                  "flex min-w-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
+                  "duration-settle flex min-w-0 flex-1 flex-col transition-[width] md:flex-none",
                   spread
                     ? "md:w-list md:shrink-0 md:overflow-y-auto md:border-r"
                     : "md:w-full",

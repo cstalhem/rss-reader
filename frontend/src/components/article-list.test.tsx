@@ -214,6 +214,16 @@ describe("ArticleList", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
+  it("makes the read dot a 44 px target", async () => {
+    renderList();
+
+    const [dot] = await screen.findAllByRole("button", {
+      name: "Mark as read",
+    });
+    // jsdom has no layout: the size class is the 44 px (2.75rem) target.
+    expect(dot).toHaveClass("size-11");
+  });
+
   it("marks a row read via the dot toggle and dims the row", async () => {
     const user = userEvent.setup();
     let patchedRead: boolean | null = null;

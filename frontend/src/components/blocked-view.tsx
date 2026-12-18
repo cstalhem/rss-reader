@@ -47,7 +47,7 @@ function BlockedRow({
       )}
     >
       <div className="min-w-0 flex-1">
-        <h3 className="type-control truncate leading-snug">{article.title}</h3>
+        <h3 className="type-control truncate">{article.title}</h3>
         <p className="text-ink-soft type-meta truncate">
           {meta}
           {also.length > 0 && <> · also blocked by {also.join(", ")}</>}

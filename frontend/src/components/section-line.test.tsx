@@ -141,6 +141,24 @@ describe("SectionLine", () => {
     );
   });
 
+  it("carries the open article in the index page's address", () => {
+    renderLine({ selection: { type: "folder", id: 1 }, articleId: 7 });
+
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index?scope=folder-1&article=7",
+    );
+  });
+
+  it("carries the open article from All too", () => {
+    renderLine({ articleId: 7 });
+
+    expect(screen.getByRole("link", { name: "Index" })).toHaveAttribute(
+      "href",
+      "/index?article=7",
+    );
+  });
+
   it("opens the bare index page from All", () => {
     renderLine();
 

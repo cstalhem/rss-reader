@@ -65,7 +65,7 @@ paths: ["frontend/**"]
 - Opening a Dialog from a `DropdownMenuItem`: `event.preventDefault()` in `onSelect` (the menu's focus-restore races the dialog's focus trap otherwise), then close the menu through its `open` state in the same handler so no menu stays open behind the dialog.
 - Unread-first default view, sorted by composite score descending.
 - Mark-as-read: dwell-based auto-mark, 5 s by default (the `mark_read_dwell_seconds` preference) after the reader's content loads — never auto-mark unread.
-- Unread row: full opacity, bold title and a small filled accent dot; read row: 0.6 opacity and an `ink-soft` check-circle (CircleCheckBig). `ReadDot` in `article-badges.tsx` draws the dot, and only list rows show it.
+- Unread row: full opacity, semibold title and a small filled accent dot; read row: 0.6 opacity and an `ink-soft` check-circle (CircleCheckBig). `ReadDot` in `article-badges.tsx` draws the dot, and only list rows show it.
 
 ## Testing
 

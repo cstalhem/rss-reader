@@ -66,6 +66,7 @@ Labels are sentence case in `type-control` at weight 500. A red Cancel is wrong:
 ## Typefaces
 
 - `font-display`: Newsreader, for nameplate, headlines, headings and titles.
+- `font-masthead`: Libre Caslon Display, for the masthead's name only.
 - `font-text`: Source Serif 4, for reading text.
 - `font-label`: Public Sans, for the interface and the app's base face.
 - `font-code`: the system monospace, for code.
@@ -79,6 +80,7 @@ One class each: `type-<role>` sets typeface, size, line height, weight and lette
 | Role | Face | Size (phone → wide) | Notes |
 |---|---|---|---|
 | `nameplate` | display | 40 → 64 px | weight 500 |
+| `masthead` | masthead | 40 → 64 px | the nameplate's size, weight 400 |
 | `headline` | display | 31 → 47 px | weight 500 |
 | `heading` | display | 26 → 28 px | weight 500 |
 | `title` | display | 22 → 24 px | weight 500 |
