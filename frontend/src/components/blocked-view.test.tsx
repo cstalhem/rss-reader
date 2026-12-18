@@ -138,4 +138,27 @@ describe("BlockedView", () => {
 
     expect(onOpen).not.toHaveBeenCalled();
   });
+
+  it('lists the "No longer blocked" group last even when its article is the newest', async () => {
+    const reweighted = {
+      ...mockBlockedArticles[2],
+      published_at: "2026-07-09T09:00:00",
+    };
+    server.use(
+      http.get("/api/articles", () =>
+        HttpResponse.json({
+          items: [reweighted, mockBlockedArticles[0], mockBlockedArticles[1]],
+          has_more: false,
+        }),
+      ),
+    );
+    renderBlockedView();
+
+    await screen.findByText("No longer blocked");
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent ?? "");
+
+    expect(headings[headings.length - 1]).toMatch(/^No longer blocked/);
+  });
 });
