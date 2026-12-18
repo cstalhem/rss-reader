@@ -81,7 +81,7 @@ export function ArticleReader({
   }, [articleId, wasUnreadAtOpen, contentLoaded, resolvedDwellMs, markMutate]);
 
   return (
-    <div className="bg-paper animate-in fade-in duration-settle fixed inset-0 z-40 flex flex-col md:sticky md:top-0 md:z-auto md:h-svh md:min-w-0 md:flex-1">
+    <div className="bg-paper animate-in fade-in duration-settle fixed inset-0 z-40 flex flex-col md:static md:z-auto md:min-h-0 md:min-w-0 md:flex-1">
       {/* On a narrow window the reader takes the window under one line with the
           name and the way back to the list. */}
       <header className="border-rule px-space-md flex h-11 shrink-0 items-center justify-between border-b md:hidden">

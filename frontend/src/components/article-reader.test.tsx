@@ -213,7 +213,7 @@ describe("ArticleReader", () => {
 
     const reader = line.parentElement!;
     expect(reader).toHaveClass("fixed", "inset-0");
-    expect(reader).toHaveClass("md:sticky");
+    expect(reader).toHaveClass("md:static");
   });
 
   it("closes on '← Contents' in the foot and on Escape", async () => {
