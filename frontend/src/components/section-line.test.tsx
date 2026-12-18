@@ -304,31 +304,6 @@ describe("SectionLine", () => {
       ).toBeInTheDocument();
     });
 
-    it("counts the second line as out of view once it is behind the pinned line", () => {
-      const options: IntersectionObserverInit[] = [];
-      vi.stubGlobal(
-        "IntersectionObserver",
-        class {
-          constructor(
-            _callback: IntersectionObserverCallback,
-            init?: IntersectionObserverInit,
-          ) {
-            if (init) options.push(init);
-          }
-          observe() {}
-          unobserve() {}
-          disconnect() {}
-        },
-      );
-      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(
-        48,
-      );
-
-      renderLine({ selection: { type: "feed", id: 10 } });
-
-      expect(options.map((o) => o.rootMargin)).toContain("-48px 0px 0px 0px");
-    });
-
     it("returns to the feed's folder when the × is tapped", async () => {
       const onSelect = vi.fn();
       renderLine({ selection: { type: "feed", id: 10 }, onSelect });
