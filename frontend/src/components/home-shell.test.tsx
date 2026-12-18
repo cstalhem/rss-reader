@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeShell } from "@/components/home-shell";
 import {
+  mockArticleDetail,
   mockArticles,
   mockBlockedArticles,
 } from "@/test/mocks/handlers/articles";
@@ -283,5 +284,153 @@ describe("HomeShell section line", () => {
 
     await waitFor(() => expect(currentUrl()).toBe("/"));
     expect(nav.state.entries).toHaveLength(1);
+  });
+});
+
+describe("HomeShell open article in the address", () => {
+  const closeButtons = () => screen.queryAllByRole("button", { name: "Close" });
+
+  async function openFirst(user: ReturnType<typeof userEvent.setup>) {
+    const rows = await screen.findAllByRole("article");
+    await user.click(rows[0]);
+    await screen.findAllByRole("button", { name: "Close" });
+  }
+
+  it("puts the opened article beside the scope, and a reload shows it", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    const first = renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    expect(currentUrl()).toMatch(/^\/\?scope=folder-1&article=\d+$/);
+    first.unmount();
+
+    renderWithProviders(<HomeShell />);
+    expect(
+      (await screen.findAllByRole("button", { name: "Close" })).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("closes the article and keeps the scope when Back is pressed", async () => {
+    folderHasArticles();
+    nav.reset("/?scope=folder-1");
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    nav.back();
+
+    await waitFor(() => expect(closeButtons()).toHaveLength(0));
+    expect(currentUrl()).toBe("/?scope=folder-1");
+  });
+
+  it("replaces the article in the address when another is chosen beside it", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+    const before = currentUrl();
+    const stepsBefore = nav.state.entries.length;
+
+    await user.click((await screen.findAllByRole("article"))[1]);
+
+    await waitFor(() => expect(currentUrl()).not.toBe(before));
+    expect(currentUrl()).toMatch(/^\/\?article=\d+$/);
+    expect(nav.state.entries).toHaveLength(stepsBefore);
+  });
+
+  it("keeps the article open and in the address when the scope or the filter changes", async () => {
+    folderHasArticles();
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+    const id = currentUrl().split("article=")[1];
+
+    await user.click(await section(/^Tech/));
+
+    expect(await screen.findByText("Unread in Tech")).toBeInTheDocument();
+    expect(currentUrl()).toBe(`/?scope=folder-1&article=${id}`);
+    expect(closeButtons().length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("radio", { name: /Read$/ }));
+
+    expect(await screen.findByText("Read in Tech")).toBeInTheDocument();
+    expect(currentUrl()).toBe(`/?scope=folder-1&article=${id}`);
+    expect(closeButtons().length).toBeGreaterThan(0);
+  });
+
+  it("shows the list with no article and replaces the address when the article does not load", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get("/api/articles/:id", ({ params }) => {
+        asked.push(String(params.id));
+        return HttpResponse.json({ detail: "Not found" }, { status: 404 });
+      }),
+    );
+    nav.reset("/?scope=folder-1&article=999");
+    renderWithProviders(<HomeShell />);
+
+    // The address is honoured (the article is requested) before it is dropped.
+    await waitFor(() => expect(currentUrl()).toBe("/?scope=folder-1"));
+    expect(asked).toEqual(["999"]);
+    expect(closeButtons()).toHaveLength(0);
+    expect(nav.state.entries).toHaveLength(1);
+  });
+
+  it("keeps the article when the address is corrected for a missing scope", async () => {
+    nav.reset("/?scope=feed-999&article=1");
+    renderWithProviders(<HomeShell />);
+
+    await waitFor(() => expect(currentUrl()).toBe("/?article=1"));
+    expect(
+      (await screen.findAllByRole("button", { name: "Close" })).length,
+    ).toBeGreaterThan(0);
+    expect(nav.state.entries).toHaveLength(1);
+  });
+
+  it("does not mark an article read again after the reader was told it is unread", async () => {
+    const patches: boolean[] = [];
+    server.use(
+      http.get("/api/preferences", () =>
+        HttpResponse.json({ mark_read_dwell_seconds: 0 }),
+      ),
+      http.patch("/api/articles/:id", async ({ params, request }) => {
+        const body = (await request.json()) as { is_read: boolean };
+        patches.push(body.is_read);
+        return HttpResponse.json({
+          ...mockArticleDetail,
+          id: Number(params.id),
+          is_read: body.is_read,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    // The dwell marks the open article read ...
+    await waitFor(() => expect(patches).toEqual([true]));
+    // ... and the reader's own list row marks it unread again.
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Mark as unread" }))[0],
+    );
+    await waitFor(() => expect(patches).toEqual([true, false]));
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(patches).toEqual([true, false]);
+  });
+
+  it("keeps the list column full width until the article has loaded", async () => {
+    server.use(
+      http.get("/api/articles/:id", () => new Promise<never>(() => {})),
+    );
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+
+    await screen.findAllByRole("article");
+    expect(document.querySelector("[data-density]")).toHaveAttribute(
+      "data-density",
+      "rest",
+    );
   });
 });
