@@ -17,11 +17,41 @@ import {
   selectionToHref,
 } from "@/lib/selection";
 import {
+  type Article,
   type ArticleListItem,
   type FeedSelection,
   type ReadFilter,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/**
+ * The reader wants a list item (it carries the feed's name); the detail
+ * supplies the rest, so a reload has no list to take it from. The item is
+ * taken once, when the article first shows, because the reader's dwell
+ * auto-mark relies on its read state at open time; only the feed name stays
+ * live, as the feeds can load after the article.
+ */
+function OpenReader({
+  detail,
+  feedTitle,
+  onClose,
+}: {
+  detail: Article;
+  feedTitle: string;
+  onClose: () => void;
+}) {
+  const [opened] = useState<ArticleListItem>(() => ({
+    ...detail,
+    feed_title: "",
+    summary_preview: null,
+  }));
+  return (
+    <ArticleReader
+      article={{ ...opened, feed_title: feedTitle }}
+      onClose={onClose}
+    />
+  );
+}
 
 export function HomeShell() {
   const router = useRouter();
@@ -36,17 +66,7 @@ export function HomeShell() {
   // The open article lives in the address as `article=<id>` and nowhere else.
   const articleId = articleFromSearch(searchParams);
   const detailQuery = useArticle(articleId);
-  const feedTitle = (feedId: number) =>
-    feeds.find((f) => f.id === feedId)?.title ?? "";
-  // The reader wants a list item (it carries the feed's name); the detail
-  // supplies the rest, so a reload has no list to take it from.
-  const openArticle: ArticleListItem | null = detailQuery.data
-    ? {
-        ...detailQuery.data,
-        feed_title: feedTitle(detailQuery.data.feed_id),
-        summary_preview: null,
-      }
-    : null;
+  const openDetail = detailQuery.data ?? null;
 
   // Ephemeral read-state filter — resets to "unread" on every fresh load
   // (never persisted) and deliberately carries across scope switches within
@@ -101,7 +121,7 @@ export function HomeShell() {
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col transition-[width] duration-300 md:flex-none",
-            articleId !== null
+            openDetail !== null
               ? "md:w-[380px] md:shrink-0 md:border-r"
               : "md:w-full",
           )}
@@ -123,7 +143,7 @@ export function HomeShell() {
                     selection={selection}
                     filter={readFilter}
                     onOpen={open}
-                    readerOpen={articleId !== null}
+                    readerOpen={openDetail !== null}
                     secondLine={secondLine}
                   />
                 )}
@@ -131,8 +151,15 @@ export function HomeShell() {
             )}
           </SectionLine>
         </div>
-        {openArticle !== null && (
-          <ArticleReader article={openArticle} onClose={close} />
+        {openDetail !== null && (
+          <OpenReader
+            key={openDetail.id}
+            detail={openDetail}
+            feedTitle={
+              feeds.find((f) => f.id === openDetail.feed_id)?.title ?? ""
+            }
+            onClose={close}
+          />
         )}
       </main>
     </div>

@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeShell } from "@/components/home-shell";
 import {
+  mockArticleDetail,
   mockArticles,
   mockBlockedArticles,
 } from "@/test/mocks/handlers/articles";
@@ -385,5 +386,51 @@ describe("HomeShell open article in the address", () => {
       (await screen.findAllByRole("button", { name: "Close" })).length,
     ).toBeGreaterThan(0);
     expect(nav.state.entries).toHaveLength(1);
+  });
+
+  it("does not mark an article read again after the reader was told it is unread", async () => {
+    const patches: boolean[] = [];
+    server.use(
+      http.get("/api/preferences", () =>
+        HttpResponse.json({ mark_read_dwell_seconds: 0 }),
+      ),
+      http.patch("/api/articles/:id", async ({ params, request }) => {
+        const body = (await request.json()) as { is_read: boolean };
+        patches.push(body.is_read);
+        return HttpResponse.json({
+          ...mockArticleDetail,
+          id: Number(params.id),
+          is_read: body.is_read,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    await openFirst(user);
+
+    // The dwell marks the open article read ...
+    await waitFor(() => expect(patches).toEqual([true]));
+    // ... and the reader's own list row marks it unread again.
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Mark as unread" }))[0],
+    );
+    await waitFor(() => expect(patches).toEqual([true, false]));
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(patches).toEqual([true, false]);
+  });
+
+  it("keeps the list column full width until the article has loaded", async () => {
+    server.use(
+      http.get("/api/articles/:id", () => new Promise<never>(() => {})),
+    );
+    nav.reset("/?article=1");
+    renderWithProviders(<HomeShell />);
+
+    await screen.findAllByRole("article");
+    expect(document.querySelector("[data-density]")).toHaveAttribute(
+      "data-density",
+      "rest",
+    );
   });
 });
