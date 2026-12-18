@@ -57,5 +57,8 @@ _Avoid_: theme, style guide, UI kit
 **Section line**: The line under the masthead that names the scopes at the top level (All, each folder, Blocked) and marks the current one. Choosing a folder opens its feeds on a second line, and "Other" opens the feeds that sit outside folders without being a scope itself. It is the one place that says where the reader is.
 _Avoid_: navigation bar, tab bar, menu, sidebar
 
+**Index page**: The page that lists every feed under its folder with its unread count and last fetch, and holds adding and managing feeds and folders, the way to the Blocked scope, the scoring status, the theme choice and the way to settings.
+_Avoid_: feeds page, feed management, sidebar
+
 **Match band**: An article's composite score shown as words (strong, good or loose match) in the list and the Reader; the number itself is never shown, and a blocked article has no band.
 _Avoid_: score chip, relevance number, rating
