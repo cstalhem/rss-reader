@@ -53,11 +53,11 @@ function DesktopRail({
     <div className="flex min-h-screen w-full items-stretch justify-center">
       <nav className="bg-paper border-rule px-space-md py-space-xl w-56 shrink-0 border-r">
         <Link
-          href="/"
+          href="/index"
           className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-space-md gap-space-xs py-space-xs pr-space-xs pl-space-md flex items-center text-left transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
-          <span>Back to reading</span>
+          <span>Index</span>
         </Link>
         <h1 className="text-ink-soft type-kicker mb-space-sm px-space-xs">
           Settings
@@ -108,11 +108,11 @@ function PhoneDrillIn({ children }: { children: React.ReactNode }) {
     <div className="px-space-md py-space-lg mx-auto w-full max-w-3xl">
       {isIndex ? (
         <Link
-          href="/"
+          href="/index"
           className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-space-md -ml-space-xs gap-space-xs py-space-xs pr-space-xs pl-space-xs flex w-fit items-center text-left transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
-          <span>Back to reading</span>
+          <span>Index</span>
         </Link>
       ) : (
         <Button

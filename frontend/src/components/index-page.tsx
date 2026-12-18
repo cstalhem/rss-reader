@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTheme } from "next-themes";
 import type { ReactNode } from "react";
 
+import { ScoringStatusChip } from "@/components/scoring-status-chip";
 import { Badge } from "@/components/ui/badge";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useArticleCounts } from "@/hooks/useArticleCounts";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
 import { useFeeds } from "@/hooks/useFeeds";
@@ -63,8 +66,29 @@ function FeedRow({ feed, indent }: { feed: Feed; indent?: boolean }) {
   );
 }
 
+/** Light, System or Dark. Radix fires "" when the active item is pressed again, so that is ignored. */
+function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <div className="gap-space-sm px-space-md py-space-xs flex min-h-11 items-center border-b">
+      <span className="type-control flex-1">Theme</span>
+      <ToggleGroup
+        type="single"
+        value={theme ?? "system"}
+        onValueChange={(next) => next && setTheme(next)}
+        aria-label="Theme"
+      >
+        <ToggleGroupItem value="light">Light</ToggleGroupItem>
+        <ToggleGroupItem value="system">System</ToggleGroupItem>
+        <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
+      </ToggleGroup>
+    </div>
+  );
+}
+
 /**
- * The index page: every scope the list can open on, each with its count.
+ * The index page: every scope the list can open on, each with its count, then the
+ * theme switch, the way to settings and the scoring status.
  * "← Contents" returns to the scope and article the page was opened from,
  * which the address carries.
  */
@@ -115,6 +139,14 @@ export function IndexPage() {
         name="Blocked"
         count={counts?.blocked ?? 0}
       />
+      <ThemeSwitch />
+      <Link
+        href="/settings"
+        className="type-control px-space-md py-space-xs hover:bg-tint flex min-h-11 items-center border-b"
+      >
+        Settings
+      </Link>
+      <ScoringStatusChip />
     </main>
   );
 }
