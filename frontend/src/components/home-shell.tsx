@@ -142,7 +142,7 @@ export function HomeShell() {
           feeds={feeds}
           filter={readFilter}
           onFilterChange={setReadFilter}
-          articleId={openDetail?.id ?? null}
+          articleId={articleMissing ? null : articleId}
           onClose={spread ? close : undefined}
         >
           {(secondLine) => (
