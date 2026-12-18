@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
 
 function renderFields() {
   renderWithProviders(
@@ -83,6 +84,20 @@ describe("text fields", () => {
     const c = screen.getByText("Name").className.split(/\s+/);
     expect(c).toContain("type-kicker");
     expect(c).toContain("text-ink-soft");
+  });
+
+  it("a label beside a switch in a horizontal field is sentence case in the control role", () => {
+    renderWithProviders(
+      <Field orientation="horizontal">
+        <FieldLabel htmlFor="x">Mute feed</FieldLabel>
+        <Switch id="x" />
+      </Field>,
+    );
+    const c = screen.getByText("Mute feed").className.split(/\s+/);
+    expect(c).toContain(
+      "group-data-[orientation=horizontal]/field:type-control",
+    );
+    expect(c).not.toContain("uppercase");
   });
 
   it("no page file sets a height on a field", () => {
