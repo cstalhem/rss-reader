@@ -106,7 +106,11 @@ describe("ArticleReader", () => {
 
   it("shows no match band for a blocked article", () => {
     renderReader(
-      listItem({ composite_score: 0, score_reasoning: "Blocked: Crypto" }),
+      listItem({
+        composite_score: 0,
+        scoring_state: "blocked",
+        score_reasoning: "Directly relevant to your interests.",
+      }),
     );
 
     expect(screen.queryByText(/match/)).not.toBeInTheDocument();
