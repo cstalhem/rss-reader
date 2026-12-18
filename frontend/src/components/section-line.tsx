@@ -30,6 +30,8 @@ interface SectionLineProps {
   feeds: Feed[];
   filter: ReadFilter;
   onFilterChange: (filter: ReadFilter) => void;
+  /** The open article, kept in the index page's address so "← Contents" returns to it. */
+  articleId?: number | null;
   /** The way back to the list: shown as "← Contents" from 768 px, when given. */
   onClose?: () => void;
   /**
@@ -66,6 +68,7 @@ export function SectionLine({
   feeds,
   filter,
   onFilterChange,
+  articleId = null,
   onClose,
   children,
 }: SectionLineProps) {
@@ -275,7 +278,12 @@ export function SectionLine({
             asChild
             className="px-space-2xs! shrink-0"
           >
-            <Link href={selectionToHref(selection).replace(/^\//, "/index")}>
+            <Link
+              href={selectionToHref(selection, articleId).replace(
+                /^\//,
+                "/index",
+              )}
+            >
               Index
             </Link>
           </Button>
