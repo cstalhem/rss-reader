@@ -42,12 +42,47 @@ describe("Switch", () => {
       "group-data-[state=checked]/switch:block",
     );
     expect(classes(thumb as HTMLElement)).toContain(
-      "group-data-[size=default]/switch:data-[state=checked]:translate-x-[18px]",
+      "group-data-[size=default]/switch:data-[state=checked]:translate-x-[22px]",
+    );
+  });
+});
+
+describe("Switch size", () => {
+  it("default is 48 × 26 px with an 18 px block", () => {
+    renderWithProviders(<Switch aria-label="Mute" />);
+    const root = screen.getByRole("switch", { name: "Mute" });
+    const c = classes(root);
+    expect(c).toContain("data-[size=default]:w-12");
+    expect(c).toContain("data-[size=default]:h-[26px]");
+    const thumb = classes(
+      root.querySelector("[data-slot=switch-thumb]") as HTMLElement,
+    );
+    expect(thumb).toContain("group-data-[size=default]/switch:size-[18px]");
+  });
+
+  it("on: the block rests as far from the right edge as it did from the left", () => {
+    renderWithProviders(<Switch aria-label="Mute" defaultChecked />);
+    const root = screen.getByRole("switch", { name: "Mute" });
+    const thumb = classes(
+      root.querySelector("[data-slot=switch-thumb]") as HTMLElement,
+    );
+    // inside the 1 px border the slot is 46 px wide; 3 px + 18 px block + 3 px
+    // leaves a 22 px slide.
+    expect(thumb).toContain("group-data-[size=default]/switch:ml-[3px]");
+    expect(thumb).toContain(
+      "group-data-[size=default]/switch:data-[state=checked]:translate-x-[22px]",
     );
   });
 });
 
 describe("Checkbox", () => {
+  it("is 18 px", () => {
+    renderWithProviders(<Checkbox aria-label="Pick" />);
+    const c = classes(screen.getByRole("checkbox", { name: "Pick" }));
+    expect(c).toContain("size-[18px]");
+    expect(c).not.toContain("size-4");
+  });
+
   it("checked: fill is the checked colour and it shows a tick", () => {
     renderWithProviders(<Checkbox aria-label="Pick" defaultChecked />);
     const root = screen.getByRole("checkbox", { name: "Pick" });
