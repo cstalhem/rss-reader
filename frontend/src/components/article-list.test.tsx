@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ArticleList } from "@/components/article-list";
 import type { ArticleCategory } from "@/lib/types";
 import { mockArticles } from "@/test/mocks/handlers/articles";
@@ -61,7 +61,27 @@ function renderList({
   return { queryClient, onOpen, setReaderOpen };
 }
 
+/** Make `matchMedia` answer `(min-width: Npx)` queries for a window `px` wide. */
+function setWindowWidth(px: number) {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => {
+    const min = Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0);
+    return {
+      matches: px >= min,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+  });
+}
+
+const leadRows = () =>
+  Array.from(document.querySelectorAll("article")).map((row) =>
+    row.hasAttribute("data-lead"),
+  );
+
 describe("ArticleList", () => {
+  beforeEach(() => setWindowWidth(500));
+
   it("renders article rows from the API as one stream with no day headings", async () => {
     renderList();
 
@@ -283,5 +303,85 @@ describe("ArticleList", () => {
     expect(
       screen.getByText("Articles for this view will appear here."),
     ).toBeInTheDocument();
+  });
+
+  describe("lead group", () => {
+    const withReasoning = () =>
+      server.use(
+        http.get("/api/articles", () =>
+          HttpResponse.json({
+            items: mockArticles.slice(0, 5).map((a) => ({
+              ...a,
+              score_reasoning: `Reasoning for ${a.title}`,
+            })),
+            has_more: false,
+          }),
+        ),
+      );
+
+    it("makes the first three rows the lead group from 640 px with no article open", async () => {
+      setWindowWidth(640);
+      renderList();
+      await screen.findByText("Article 1");
+      expect(leadRows().slice(0, 5)).toEqual([true, true, true, false, false]);
+    });
+
+    it("has no lead group under 640 px, or while an article is open", async () => {
+      setWindowWidth(639);
+      const { setReaderOpen } = renderList();
+      await screen.findByText("Article 1");
+      expect(leadRows().some(Boolean)).toBe(false);
+
+      setWindowWidth(1280);
+      setReaderOpen(true);
+      await waitFor(() =>
+        expect(
+          screen.getByText("Article 1").closest("[data-density]"),
+        ).toHaveAttribute("data-density", "dense"),
+      );
+      expect(leadRows().some(Boolean)).toBe(false);
+    });
+
+    it("cuts a lead's reasoning after six lines under 1024 px and shows it whole from 1024 px", async () => {
+      withReasoning();
+      setWindowWidth(1023);
+      renderList();
+      const reasoning = await screen.findByText("Reasoning for Article 1");
+      expect(reasoning).toHaveClass("line-clamp-6");
+    });
+
+    it("shows a lead's reasoning whole from 1024 px", async () => {
+      withReasoning();
+      setWindowWidth(1024);
+      renderList();
+      const reasoning = await screen.findByText("Reasoning for Article 1");
+      expect(reasoning).not.toHaveClass("line-clamp-6");
+      expect(reasoning).not.toHaveClass("line-clamp-2");
+    });
+
+    it("keeps a lead in place, dimmed, when it is marked read", async () => {
+      const user = userEvent.setup();
+      server.use(
+        http.patch("/api/articles/:id", async ({ params }) =>
+          HttpResponse.json({
+            ...mockArticles[0],
+            id: Number(params.id),
+            is_read: true,
+            summary: null,
+            content: null,
+          }),
+        ),
+      );
+      setWindowWidth(800);
+      renderList();
+      const [dot] = await screen.findAllByRole("button", {
+        name: "Mark as read",
+      });
+      const row = dot.closest("article")!;
+      await user.click(dot);
+      await waitFor(() => expect(row).toHaveClass("opacity-60"));
+      expect(row).toHaveAttribute("data-lead");
+      expect(leadRows().slice(0, 4)).toEqual([true, true, true, false]);
+    });
   });
 });
