@@ -1,0 +1,120 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { Badge } from "@/components/ui/badge";
+import { useArticleCounts } from "@/hooks/useArticleCounts";
+import { useFeedFolders } from "@/hooks/useFeedFolders";
+import { useFeeds } from "@/hooks/useFeeds";
+import {
+  articleFromSearch,
+  selectionFromSearch,
+  selectionToHref,
+} from "@/lib/selection";
+import type { Feed } from "@/lib/types";
+import { formatAge } from "@/lib/utils";
+
+/** Display order, then id: the backend's own ordering. */
+function byDisplayOrder(
+  a: { display_order: number; id: number },
+  b: { display_order: number; id: number },
+): number {
+  return a.display_order - b.display_order || a.id - b.id;
+}
+
+/** One 44 px row that opens a scope: its name, an optional note, a count at the end. */
+function ScopeRow({
+  href,
+  name,
+  note,
+  count,
+  indent = false,
+}: {
+  href: string;
+  name: string;
+  note?: ReactNode;
+  count: number;
+  indent?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      className={`gap-space-sm px-space-md py-space-xs hover:bg-tint flex min-h-11 items-center border-b ${indent ? "pl-space-xl" : ""}`}
+    >
+      <span className="type-control min-w-0 flex-1 truncate">{name}</span>
+      {note && <span className="type-meta text-ink-soft">{note}</span>}
+      {count > 0 && <Badge variant="count">{count}</Badge>}
+    </Link>
+  );
+}
+
+function FeedRow({ feed, indent }: { feed: Feed; indent?: boolean }) {
+  const age = formatAge(feed.last_fetched_at);
+  return (
+    <ScopeRow
+      href={selectionToHref({ type: "feed", id: feed.id })}
+      name={feed.title}
+      note={age && `${age} ago`}
+      count={feed.unread_count}
+      indent={indent}
+    />
+  );
+}
+
+/**
+ * The index page: every scope the list can open on, each with its count.
+ * "← Contents" returns to the scope and article the page was opened from,
+ * which the address carries.
+ */
+export function IndexPage() {
+  const params = useSearchParams();
+  const back = selectionToHref(
+    selectionFromSearch(params),
+    articleFromSearch(params),
+  );
+  const feeds = [...(useFeeds().data ?? [])].sort(byDisplayOrder);
+  const folders = [...(useFeedFolders().data ?? [])].sort(byDisplayOrder);
+  const counts = useArticleCounts().data;
+
+  return (
+    <main className="bg-paper min-h-svh">
+      <Link
+        href={back}
+        className="type-control px-space-md py-space-xs text-accent flex min-h-11 items-center border-b"
+      >
+        ← Contents
+      </Link>
+      <ScopeRow
+        href={selectionToHref({ type: "all" })}
+        name="All articles"
+        count={counts?.unread ?? 0}
+      />
+      {feeds
+        .filter((feed) => feed.folder_id === null)
+        .map((feed) => (
+          <FeedRow key={feed.id} feed={feed} />
+        ))}
+      {folders.map((folder) => (
+        <section key={folder.id}>
+          <ScopeRow
+            href={selectionToHref({ type: "folder", id: folder.id })}
+            name={folder.name}
+            count={folder.unread_count}
+          />
+          {feeds
+            .filter((feed) => feed.folder_id === folder.id)
+            .map((feed) => (
+              <FeedRow key={feed.id} feed={feed} indent />
+            ))}
+        </section>
+      ))}
+      <ScopeRow
+        href={selectionToHref({ type: "blocked" })}
+        name="Blocked"
+        count={counts?.blocked ?? 0}
+      />
+    </main>
+  );
+}
