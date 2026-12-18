@@ -77,7 +77,7 @@ function BlockedRow({
 
 interface BlockedViewProps {
   onOpen: (article: ArticleListItem) => void;
-  /** The section line's second line, placed first inside the scrolling box. */
+  /** The section line's second line, placed first in the list. */
   secondLine?: ReactNode;
 }
 
@@ -96,7 +96,7 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
 
   if (isPending) {
     return (
-      <div className="h-full overflow-y-auto">
+      <div>
         {secondLine}
         <div className="p-space-md space-y-space-lg">
           {Array.from({ length: SKELETON_ROW_COUNT }, (_, i) => (
@@ -112,7 +112,7 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
 
   if (isError) {
     return (
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex flex-col">
         {secondLine}
         <div className="min-h-0 flex-1">
           <ErrorState message="Couldn't load blocked articles. Retrying…" />
@@ -123,7 +123,7 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
 
   if (articles.length === 0) {
     return (
-      <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex flex-col">
         {secondLine}
         <div className="p-space-xl flex min-h-0 flex-1 items-center justify-center">
           <Empty>
@@ -143,11 +143,11 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div>
       {secondLine}
       {groups.map((group) => (
         <section key={group.name}>
-          <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs sticky top-0 z-[1] flex items-baseline">
+          <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs flex items-baseline">
             <span className="text-danger/80 type-kicker">{group.name}</span>
             <span className="text-ink-soft type-meta">
               {group.articles.length} article

@@ -1,7 +1,13 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { ReadFilterToggle } from "@/components/read-filter-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -25,7 +31,7 @@ interface SectionLineProps {
   onFilterChange: (filter: ReadFilter) => void;
   /**
    * Renders the list. The second line is handed in to be placed as the first
-   * thing inside the list's scrolling box, so it scrolls away with the list.
+   * thing in the list, so it scrolls away with the page.
    */
   children: (secondLine: ReactNode) => ReactNode;
 }
@@ -58,6 +64,7 @@ export function SectionLine({
   children,
 }: SectionLineProps) {
   const navRef = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const markedRef = useRef<HTMLButtonElement>(null);
   const markedKey = selectionToHref(selection);
 
@@ -168,7 +175,7 @@ export function SectionLine({
 
   const secondLine =
     open === null ? null : (
-      <SecondLine onInViewChange={setSecondLineInView}>
+      <SecondLine barRef={barRef} onInViewChange={setSecondLineInView}>
         {open.type === "folder" && (
           <Button
             variant="ghost"
@@ -204,7 +211,7 @@ export function SectionLine({
 
   return (
     <>
-      <div className="shrink-0 border-b">
+      <div ref={barRef} className="bg-paper sticky top-0 z-10 border-b">
         <div className="gap-space-xs px-space-md flex items-center">
           {showFeed ? (
             <div className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center">
@@ -270,9 +277,12 @@ export function SectionLine({
  * in view, so the line above can name the single feed once it scrolls away.
  */
 function SecondLine({
+  barRef,
   onInViewChange,
   children,
 }: {
+  /** The pinned line: the second line counts as out of view behind it. */
+  barRef: RefObject<HTMLElement | null>;
   onInViewChange: (inView: boolean) => void;
   children: ReactNode;
 }) {
@@ -283,15 +293,17 @@ function SecondLine({
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      onInViewChange(entry.isIntersecting),
+    const pinned = barRef.current?.offsetHeight ?? 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => onInViewChange(entry.isIntersecting),
+      { rootMargin: `-${pinned}px 0px 0px 0px` },
     );
     observer.observe(element);
     return () => {
       observer.disconnect();
       onInViewChange(true);
     };
-  }, [onInViewChange]);
+  }, [barRef, onInViewChange]);
 
   return (
     <nav
