@@ -226,10 +226,10 @@ const CSS_COLOUR_NAMES = [
 ].join("|");
 const TOKEN_START = "(?<=[\\[_,():\\x2f])";
 const TOKEN_END = "(?=[_,():\\x2f\\]])";
-const COLOUR_TOKEN = `(?:(?:${CSS_COLOUR_NAMES})${TOKEN_END}|(?<!url\\()#[0-9a-f]{3,8}${TOKEN_END}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color)(?=\\())`;
+const COLOUR_TOKEN = `(?:(?:${CSS_COLOUR_NAMES})${TOKEN_END}|#[0-9a-f]{3,8}${TOKEN_END}|(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color-mix|color)(?=\\())`;
 const VARIANT_BRACKET =
   "(?:data|aria|has|supports|nth|nth-last|min|max|in|not)-";
-const BRACKET_COLOUR = `(?<!${VARIANT_BRACKET})\\[(?!&)[^\\]\\s]*?${TOKEN_START}${COLOUR_TOKEN}`;
+const BRACKET_COLOUR = `(?<!${VARIANT_BRACKET})\\[(?!&)(?:url\\([^)\\s]*\\)|(?!url\\()[^\\]\\s])*?${TOKEN_START}${COLOUR_TOKEN}`;
 const rawStyleSelectors = [
   {
     selector: "JSXAttribute[name.name='style']",

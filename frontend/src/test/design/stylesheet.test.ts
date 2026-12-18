@@ -85,6 +85,7 @@ describe("no raw styles in page code", () => {
     "Zbg-[var(--x,Zred)]",
     "Zbg-[linear-gradient(to_right,Zred_0%,Zblue_100%)]",
     "Zmask-[linear-gradient(Zblack,Ztransparent)]",
+    "Zbg-[url(/a.png),Zred]",
   ])("flags a colour in brackets: %s", async (c) => {
     const code = clean(`export const a = <div className="flex ${c}" />;`);
     expect(await lint(code, page)).toHaveLength(1);
@@ -105,6 +106,9 @@ describe("no raw styles in page code", () => {
     "grid-cols-[1fr_2fr]",
     "bg-[length:auto]",
     "bg-[url(/img.svg#red)]",
+    "bg-[url(/icons/white/logo.svg)]",
+    "bg-[url(/img/white_logo.svg)]",
+    "bg-[url(/img/red.png)]",
     "fill-[url(#grad)]",
     "has-[#fade]:flex",
     "group-has-[#fade]:flex",
