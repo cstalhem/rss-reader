@@ -76,7 +76,7 @@ describe("Badge", () => {
 });
 
 describe("chips that set the meta role", () => {
-  it("stay sentence case at weight 500, not the kicker's uppercase", () => {
+  it("stay at 16 px, weight 500 and sentence case, not the kicker's uppercase", () => {
     renderWithProviders(
       <>
         <ScoreChip score={7.5} />
@@ -87,6 +87,8 @@ describe("chips that set the meta role", () => {
     for (const name of ["7.5", "Tech", "Normal"]) {
       expect(classes(name)).toContain("normal-case");
       expect(classes(name)).toContain("font-medium");
+      expect(classes(name)).toContain("type-control");
+      expect(classes(name)).not.toContain("type-meta");
     }
   });
 });

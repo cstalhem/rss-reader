@@ -23,7 +23,7 @@ export function WeightIndicator({ weight }: { weight: CategoryWeight }) {
     <Badge
       variant="secondary"
       className={cn(
-        "rounded-corner type-meta px-space-2xs font-medium normal-case",
+        "rounded-corner type-control px-space-2xs font-medium normal-case",
         WEIGHT_TONE[weight],
       )}
     >
