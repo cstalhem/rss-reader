@@ -79,23 +79,66 @@ describe("ArticleReader", () => {
     expect(source).not.toMatch(/duration-\d/);
   });
 
-  it("renders title, meta, scores, reasoning, and the sanitized body", async () => {
+  it("renders the source, date and match band, then the headline, then the author and rating control", async () => {
+    renderReader(listItem({ author: "Ada Lovelace" }));
+
+    const heading = screen.getByRole("heading", { level: 1 });
+    const meta = screen.getByText(/Feed B/);
+    const band = screen.getByText("Strong match");
+    const author = screen.getByText("Ada Lovelace");
+    const rating = screen.getByRole("radio", { name: "Thumbs up" });
+    const before = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(meta.compareDocumentPosition(band) & before).toBeTruthy();
+    expect(band.compareDocumentPosition(heading) & before).toBeTruthy();
+    expect(heading.compareDocumentPosition(author) & before).toBeTruthy();
+    expect(author.compareDocumentPosition(rating) & before).toBeTruthy();
+    expect(await screen.findByText("Full article content")).toBeInTheDocument();
+  });
+
+  it("sets the reasoning apart under 'Why it is here', upright", () => {
     renderReader(listItem());
 
-    expect(
-      screen.getByRole("heading", { name: "Article 1" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Feed B/)).toBeInTheDocument();
-    expect(screen.getByText("Relevance")).toBeInTheDocument();
-    expect(screen.getByText("17.4")).toBeInTheDocument();
-    expect(screen.getByText("Quality")).toBeInTheDocument();
-    expect(
-      screen.getByText("Directly relevant to your interests."),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Machine Learning")).toBeInTheDocument();
+    const reasoning = screen.getByText("Directly relevant to your interests.");
+    expect(screen.getByText("Why it is here")).toBeInTheDocument();
+    expect(reasoning.closest("[class*='italic']")).toBeNull();
+    expect(reasoning.closest("blockquote")).toBeNull();
+  });
 
-    // Body arrives from the detail query (content = "<p>Full article content</p>").
-    expect(await screen.findByText("Full article content")).toBeInTheDocument();
+  it("shows no 'Why it is here' for an article without reasoning", () => {
+    renderReader(listItem({ score_reasoning: null }));
+
+    expect(screen.queryByText("Why it is here")).not.toBeInTheDocument();
+  });
+
+  it("shows the categories and 'Read at the source' in the foot", async () => {
+    renderReader(listItem());
+
+    expect(await screen.findByText("Machine Learning")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Read at the source" });
+    expect(link).toHaveAttribute("href", "https://example.com/articles/1");
+    expect(
+      screen.getByRole("button", { name: /Contents/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("fades in over settle with no slide, in one reading column of 66ch", () => {
+    renderReader(listItem());
+
+    const container = screen
+      .getByRole("heading", { name: "Article 1" })
+      .closest(".animate-in")!;
+    expect(container.className).toContain("fade-in");
+    expect(container.className).toContain("duration-settle");
+    expect(container.className).not.toContain("slide-in");
+
+    const read = (path: string) =>
+      readFileSync(join(process.cwd(), path), "utf8");
+    const reader = read("src/components/article-reader.tsx");
+    const badges = read("src/components/article-badges.tsx");
+    const css = read("src/app/globals.css");
+    expect(reader + badges).not.toMatch(/ReaderScores|68ch|66ch/);
+    expect(css).not.toContain("68ch");
+    expect(css.match(/66ch/g)).toHaveLength(1);
   });
 
   it("styles the feed HTML through the article container, with no per-element class", async () => {
@@ -154,15 +197,6 @@ describe("ArticleReader", () => {
 
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(2);
-  });
-
-  it("shows the interest and quality scores in the editorial readout", () => {
-    renderReader(listItem({ composite_score: 17.4, quality_score: 8 }));
-
-    expect(screen.getByText("Relevance")).toBeInTheDocument();
-    expect(screen.getByText("17.4")).toBeInTheDocument();
-    expect(screen.getByText("Quality")).toBeInTheDocument();
-    expect(screen.getByText("8")).toBeInTheDocument();
   });
 
   it("auto-marks the article read after the dwell window", async () => {

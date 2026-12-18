@@ -1,11 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ArticleCategory } from "@/lib/types";
 import { describe, expect, it } from "vitest";
-import {
-  CategoryChip,
-  CategoryLabel,
-  MatchBand,
-} from "@/components/article-badges";
+import { CategoryLabel, MatchBand } from "@/components/article-badges";
 
 const cat = (
   id: number,
@@ -18,20 +14,6 @@ const cat = (
   effective_weight: "normal",
   parent_display_name: null,
   needs_triage,
-});
-
-describe("CategoryChip", () => {
-  it("shows a leading dot when the category needs triage", () => {
-    render(<CategoryChip label="Machine Learning" needsTriage />);
-    const chip = screen.getByText("Machine Learning").closest("span");
-    expect(chip?.querySelector("[aria-hidden]")).toBeInTheDocument();
-  });
-
-  it("renders no dot for an established category", () => {
-    render(<CategoryChip label="Machine Learning" needsTriage={false} />);
-    const chip = screen.getByText("Machine Learning").closest("span");
-    expect(chip?.querySelector("[aria-hidden]")).not.toBeInTheDocument();
-  });
 });
 
 describe("MatchBand", () => {

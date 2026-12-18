@@ -57,6 +57,7 @@
   --spacing-space-2xl: var(--space-2xl);
   --spacing-space-3xl: var(--space-3xl);
   --spacing-gutter: var(--gutter);
+  --container-reading: var(--reading-column);
   --transition-duration-quick: var(--motion-quick);
   --transition-duration-settle: var(--motion-settle);
   --ease-standard: var(--motion-standard);
@@ -130,6 +131,7 @@
   --gutter: var(--space-md);
   --motion-quick: 100ms;
   --motion-settle: 200ms;
+  --reading-column: 66ch;
   --motion-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 @media (min-width: 640px) {
@@ -363,7 +365,7 @@
     line-height: var(--type-body-line-height);
     font-weight: var(--type-body-weight);
     letter-spacing: var(--type-body-tracking);
-    max-width: 66ch;
+    max-width: var(--reading-column);
     overflow-wrap: break-word;
   }
   :where(.article-container) > :where(* + *) {
