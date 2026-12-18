@@ -34,3 +34,14 @@ export function formatAge(iso: string | null): string {
   if (hours < 24) return `${hours}h`;
   return `${Math.round(hours / 24)}d`;
 }
+
+/** Placeholder cuts of the match band until #183 settles them. */
+const STRONG_MATCH_FROM = 12;
+const GOOD_MATCH_FROM = 6;
+
+/** The words an article's composite score is shown as; the number is never shown. */
+export function matchBandWords(score: number): string {
+  if (score >= STRONG_MATCH_FROM) return "Strong match";
+  if (score >= GOOD_MATCH_FROM) return "Good match";
+  return "Loose match";
+}
