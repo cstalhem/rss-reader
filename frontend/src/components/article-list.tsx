@@ -98,9 +98,9 @@ function ArticleRow({
       <div className="min-w-0">
         <h3
           className={cn(
-            "mt-space-2xs leading-tight",
+            "mt-space-2xs",
             lead ? "type-heading" : "type-title",
-            !read && "font-semibold",
+            !read && "weight-unread",
             // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
             // A lead's title always wraps.
             !lead && (dense ? "line-clamp-2" : "md:truncate"),

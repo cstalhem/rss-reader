@@ -94,9 +94,7 @@ function TriageRow({
         {/* Mobile: stacked */}
         <div className="gap-space-xs flex flex-col md:hidden">
           <div className="min-w-0">
-            <h4 className="type-control leading-snug">
-              {category.display_name}
-            </h4>
+            <h4 className="type-control">{category.display_name}</h4>
             <div className="text-ink-soft type-meta mt-space-2xs gap-space-xs flex items-center">
               <span className="tabular-nums">
                 {category.article_count} articles

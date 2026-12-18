@@ -143,7 +143,7 @@ function ManagedRow({
     );
   }
   return (
-    <div className="flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto [&::-webkit-scrollbar]:hidden">
+    <div className="scrollbar-line flex snap-x snap-mandatory overflow-x-auto">
       <div className="w-full shrink-0 snap-start">{children}</div>
       <Button
         type="button"
