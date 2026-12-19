@@ -86,7 +86,7 @@ export function GroupModal({
                       onClick={() =>
                         onConfirm({ kind: "existing", id: parent.id })
                       }
-                      className="hover:bg-tint rounded-corner type-meta px-space-xs py-space-xs flex w-full items-center text-left disabled:opacity-50"
+                      className="hover:bg-tint rounded-corner type-meta px-space-xs py-space-xs disabled:opacity-disabled flex w-full items-center text-left"
                     >
                       {parent.display_name}
                     </button>

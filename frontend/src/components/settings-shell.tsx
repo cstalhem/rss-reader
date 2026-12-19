@@ -54,7 +54,7 @@ function DesktopRail({
       <nav className="bg-paper border-rule px-space-md py-space-xl w-56 shrink-0 border-r">
         <Link
           href="/index"
-          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-space-md gap-space-xs py-space-xs pr-space-xs pl-space-md flex items-center text-left transition-colors"
+          className="text-ink-soft hover:bg-tint hover:text-ink rounded-corner type-meta mb-space-md gap-space-xs py-space-xs pr-space-xs pl-space-md flex items-center text-left transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Index</span>
@@ -74,7 +74,7 @@ function DesktopRail({
                     "rounded-corner type-meta gap-space-xs py-space-xs pr-space-xs pl-space-md relative flex w-full items-center text-left transition-colors",
                     isActive
                       ? "bg-tint text-ink weight-active"
-                      : "text-ink-soft hover:bg-tint/50 hover:text-ink",
+                      : "text-ink-soft hover:bg-tint hover:text-ink",
                   )}
                 >
                   {isActive && (
@@ -109,7 +109,7 @@ function PhoneDrillIn({ children }: { children: React.ReactNode }) {
       {isIndex ? (
         <Link
           href="/index"
-          className="text-ink-soft hover:bg-tint/50 hover:text-ink rounded-corner type-meta mb-space-md -ml-space-xs gap-space-xs py-space-xs pr-space-xs pl-space-xs flex w-fit items-center text-left transition-colors"
+          className="text-ink-soft hover:bg-tint hover:text-ink rounded-corner type-meta mb-space-md -ml-space-xs gap-space-xs py-space-xs pr-space-xs pl-space-xs flex w-fit items-center text-left transition-colors"
         >
           <ArrowLeft className="size-4 shrink-0" />
           <span>Index</span>

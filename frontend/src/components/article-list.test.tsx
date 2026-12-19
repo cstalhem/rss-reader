@@ -214,6 +214,23 @@ describe("ArticleList", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
+  it("opens the article from the keyboard through its title, and the read dot is its own tab stop", async () => {
+    const user = userEvent.setup();
+    const { onOpen } = renderList();
+    await screen.findByText("Article 1");
+
+    await user.tab();
+    expect(document.activeElement).toHaveAccessibleName("Mark as read");
+    await user.tab();
+    expect(document.activeElement).toHaveTextContent("Article 1");
+    await user.keyboard("{Enter}");
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Article 1" }),
+    );
+  });
+
   it("makes the read dot a 44 px target", async () => {
     renderList();
 
@@ -251,7 +268,7 @@ describe("ArticleList", () => {
       name: "Mark as read",
     });
     const firstRow = markButtons[0].closest("article");
-    expect(firstRow).not.toHaveClass("opacity-60");
+    expect(firstRow).not.toHaveClass("text-ink-soft");
 
     await user.click(markButtons[0]);
 
@@ -265,7 +282,7 @@ describe("ArticleList", () => {
     );
     expect(
       screen.getByRole("button", { name: "Mark as unread" }).closest("article"),
-    ).toHaveClass("opacity-60");
+    ).toHaveClass("text-ink-soft");
   });
 
   it("requests is_read=true and renders read articles when filter is 'read'", async () => {
@@ -392,7 +409,7 @@ describe("ArticleList", () => {
       });
       const row = dot.closest("article")!;
       await user.click(dot);
-      await waitFor(() => expect(row).toHaveClass("opacity-60"));
+      await waitFor(() => expect(row).toHaveClass("text-ink-soft"));
       expect(row).toHaveAttribute("data-lead");
       expect(leadRows().slice(0, 4)).toEqual([true, true, true, false]);
     });

@@ -42,8 +42,8 @@ function BlockedRow({
     <article
       onClick={() => onOpen(article)}
       className={cn(
-        "gap-space-xs px-space-md py-space-xs flex cursor-pointer items-center opacity-60",
-        !isLast && "border-rule/50 border-b",
+        "gap-space-xs px-space-md py-space-xs text-ink-soft flex cursor-pointer items-center",
+        !isLast && "border-rule-soft border-b",
       )}
     >
       <div className="min-w-0 flex-1">

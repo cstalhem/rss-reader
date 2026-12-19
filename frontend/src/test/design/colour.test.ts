@@ -143,9 +143,11 @@ describe("lint guard", () => {
       `hover:${utility}`,
       `[&_a]:${utility}`,
     ]) {
-      expect(
-        await lint(`export const a = <div className="flex ${written}" />;`),
-      ).toHaveLength(1);
+      // A written alpha is also flagged in page code, by its own rule.
+      const found = await lint(
+        `export const a = <div className="flex ${written}" />;`,
+      );
+      expect(found.filter((m) => /shadcn/.test(m.message))).toHaveLength(1);
     }
   });
 
@@ -158,7 +160,7 @@ describe("lint guard", () => {
   it("passes the project's names", async () => {
     expect(
       await lint(
-        `export const a = <div className="bg-paper text-ink-soft border-rule ring-accent/50 bg-accent-strong text-danger bg-raised" />;`,
+        `export const a = <div className="bg-paper text-ink-soft border-rule bg-accent-strong text-danger bg-raised" />;`,
       ),
     ).toHaveLength(0);
     expect(await lint(`export const a = "var(--sidebar-width)";`)).toHaveLength(

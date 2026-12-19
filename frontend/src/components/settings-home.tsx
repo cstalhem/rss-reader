@@ -50,7 +50,7 @@ export function SettingsHome() {
           <li key={section.id}>
             <Link
               href={section.href}
-              className="hover:bg-tint border-rule/60 gap-space-sm px-space-md py-space-sm flex w-full items-center border-b text-left last:border-b-0"
+              className="hover:bg-tint border-rule-soft gap-space-sm px-space-md py-space-sm flex w-full items-center border-b text-left last:border-b-0"
             >
               <section.icon className="text-ink-soft size-4 shrink-0" />
               <span className="type-meta flex-1">{section.label}</span>

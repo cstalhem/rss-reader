@@ -47,6 +47,17 @@ const RAW_SPACING = `(?<![\\w-])-?(?:p|px|py|pt|pr|pb|pl|ps|pe|m|mx|my|mt|mr|mb|
 const spacingMessage =
   "Raw spacing: use a spacing step (space-2xs, space-xs, space-sm, space-md, space-lg, space-xl, space-2xl, space-3xl or gutter); 0, px and auto are fine.";
 
+// Raw opacity and alpha live in components/ui only (#312 D5), as raw sizes and
+// spacing do. Page code uses the named roles (`rule-soft`, `tint-soft`) and
+// `opacity-disabled`. A text size with a line height (`text-sm/6`) is not an
+// alpha; the text-size rule takes it.
+const RAW_OPACITY = `(?<![\\w-])opacity-(?:\\d+|\\[[^\\]\\s]+\\])(?![\\w-])`;
+const ALPHA_COLOUR = `(?<![\\w-])(?:${COLOUR_PREFIXES}|divide)-(?!(?:xs|sm|base|lg|xl|[2-9]xl)\\/)[a-z][\\w-]*\\/(?:\\d+|\\[[^\\]\\s]+\\])(?![\\w-])`;
+const opacityMessage =
+  "Raw opacity: use opacity-disabled for a disabled control, or a colour role such as ink-soft (raw opacity lives in components/ui only).";
+const alphaMessage =
+  "Colour with an alpha: use a colour role such as rule-soft or tint-soft (raw alpha lives in components/ui only).";
+
 const literalAndTemplate = (re, message, flags = "") => [
   { selector: `Literal[value=/${re}/${flags}]`, message },
   { selector: `TemplateElement[value.raw=/${re}/${flags}]`, message },
@@ -278,6 +289,8 @@ const eslintConfig = defineConfig([
         ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(RAW_SPACING, spacingMessage),
+        ...literalAndTemplate(RAW_OPACITY, opacityMessage),
+        ...literalAndTemplate(ALPHA_COLOUR, alphaMessage),
       ],
     },
   },
@@ -293,6 +306,8 @@ const eslintConfig = defineConfig([
         ...literalAndTemplate(RAW_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(BRACKET_TEXT_SIZE, textSizeMessage),
         ...literalAndTemplate(RAW_SPACING, spacingMessage),
+        ...literalAndTemplate(RAW_OPACITY, opacityMessage),
+        ...literalAndTemplate(ALPHA_COLOUR, alphaMessage),
       ],
     },
   },
