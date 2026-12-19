@@ -55,16 +55,15 @@ function BlockedRow({
       </div>
       <Button
         variant="ghost"
-        size="icon"
+        size="sm"
         aria-label={`Rescue "${article.title}"`}
-        className="md:rounded-corner md:gap-space-2xs md:px-space-sm shrink-0 rounded-full md:w-auto"
         onClick={(e) => {
           e.stopPropagation();
           onRescue(article.id);
         }}
       >
-        <LifeBuoy className="size-5 md:size-4" />
-        <span className="hidden md:inline">Rescue</span>
+        <LifeBuoy data-icon="inline-start" />
+        Rescue
       </Button>
     </article>
   );

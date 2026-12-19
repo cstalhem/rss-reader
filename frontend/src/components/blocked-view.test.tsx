@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { BlockedView } from "@/components/blocked-view";
+import { Button } from "@/components/ui/button";
 import { mockBlockedArticles } from "@/test/mocks/handlers/articles";
 import { server } from "@/test/mocks/server";
 import {
@@ -127,6 +128,25 @@ describe("BlockedView", () => {
     expect(
       container.querySelector(".lucide-circle, .lucide-circle-check-big"),
     ).toBeNull();
+  });
+
+  it("gives the Rescue button no class that restyles the primitive", async () => {
+    renderBlockedView();
+    const rescue = await screen.findByRole("button", {
+      name: `Rescue "${mockBlockedArticles[0].title}"`,
+    });
+
+    // The same Button with no className of its own, for comparison.
+    render(
+      <Button
+        variant={rescue.dataset.variant as "ghost"}
+        size={rescue.dataset.size as "sm"}
+      >
+        Plain
+      </Button>,
+    );
+    const plain = screen.getByRole("button", { name: "Plain" });
+    expect(rescue.className).toBe(plain.className);
   });
 
   it("does not open the article when its Rescue button is pressed", async () => {

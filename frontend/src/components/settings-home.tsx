@@ -34,7 +34,7 @@ export function SettingsHome() {
             </EmptyMedia>
             <EmptyTitle>Select a setting</EmptyTitle>
             <EmptyDescription>
-              Choose a section from the sidebar to get started.
+              Choose a section to get started.
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
