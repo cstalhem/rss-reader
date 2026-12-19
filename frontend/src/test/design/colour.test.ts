@@ -186,3 +186,15 @@ describe("Tailwind colours", () => {
     expect(white).not.toMatch(/\.text-white/);
   });
 });
+
+describe("selected text", () => {
+  it("takes the highlight colour anywhere in the app", async () => {
+    const compiler = await compile(css, {
+      base: process.cwd(),
+      onDependency: () => {},
+    });
+    const out = compiler.build([]);
+    const rule = out.match(/(?:^|\})\s*::selection\s*\{([^}]*)\}/)?.[1];
+    expect(rule).toMatch(/background-color:\s*var\(--highlight\)/);
+  });
+});
