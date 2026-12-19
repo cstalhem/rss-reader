@@ -1,7 +1,7 @@
 "use client";
 
 import DOMPurify from "dompurify";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import { CategoryLabel, MatchBand } from "@/components/article-badges";
 import { RatingControl } from "@/components/rating-control";
@@ -55,14 +55,7 @@ export function ArticleReader({
     [rawBody],
   );
 
-  // Esc closes the reader (listener mounted only while the reader is open).
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onClose]);
+  useCloseOnEscape(onClose);
 
   // Dwell auto-mark (#94): mark read `dwellMs` after the content is readable,
   // if the article was unread when opened. Never auto-marks unread, and never
@@ -82,9 +75,152 @@ export function ArticleReader({
   }, [articleId, wasUnreadAtOpen, contentLoaded, resolvedDwellMs, markMutate]);
 
   return (
+    <ReaderFrame onClose={onClose}>
+      <div>
+        <div className="text-ink-soft type-meta gap-space-xs flex flex-wrap items-center">
+          <span>
+            {article.feed_title} · {formatAge(article.published_at)}
+          </span>
+          {article.composite_score !== null && !isBlocked && (
+            <>
+              <span aria-hidden>·</span>
+              <MatchBand score={article.composite_score} />
+            </>
+          )}
+        </div>
+
+        <h1 className="type-heading mt-space-sm">{article.title}</h1>
+
+        <div className="mt-space-md gap-space-sm flex items-center">
+          {article.author && (
+            <span className="text-ink-soft type-meta">{article.author}</span>
+          )}
+          <RatingControl
+            articleId={article.id}
+            rating={rating}
+            className="ml-auto"
+          />
+        </div>
+
+        {article.score_reasoning !== null && !isBlocked && (
+          <section className="border-rule mt-space-md py-space-sm border-y">
+            <h2 className="text-ink-soft type-kicker">Why it is here</h2>
+            <p className="type-meta mt-space-2xs">{article.score_reasoning}</p>
+          </section>
+        )}
+      </div>
+
+      {detailQuery.isError ? (
+        <p className="text-ink-soft type-meta mt-space-xl">
+          Couldn&apos;t load this article.{" "}
+          <a
+            href={article.url}
+            target="_blank"
+            rel="noreferrer"
+            className={`underline ${HIT_AREA}`}
+          >
+            Open the original
+          </a>
+        </p>
+      ) : detailQuery.isPending ? (
+        <div className="mt-space-xl space-y-space-sm">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-[92%]" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-[85%]" />
+          <Skeleton className="h-4 w-[70%]" />
+          <Skeleton className="mt-space-lg h-4 w-full" />
+          <Skeleton className="h-4 w-[88%]" />
+          <Skeleton className="h-4 w-[60%]" />
+        </div>
+      ) : bodyHtml === null ? (
+        <p className="text-ink-soft type-meta mt-space-xl">
+          This article has no content.{" "}
+          <a
+            href={article.url}
+            target="_blank"
+            rel="noreferrer"
+            className={`underline ${HIT_AREA}`}
+          >
+            Open the original
+          </a>
+        </p>
+      ) : (
+        <div
+          className="article-container mt-space-lg"
+          dangerouslySetInnerHTML={{ __html: bodyHtml }}
+        />
+      )}
+
+      <footer className="border-rule mt-space-xl pt-space-md gap-space-sm type-meta flex flex-col border-t">
+        {categories.length > 0 && (
+          <div className="text-ink-soft">
+            <CategoryLabel categories={categories} />
+          </div>
+        )}
+        <div className="gap-space-md flex items-center">
+          <a
+            href={article.url}
+            target="_blank"
+            rel="noreferrer"
+            className={`text-accent underline ${HIT_AREA}`}
+          >
+            Read at the source
+          </a>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`text-accent ml-auto ${HIT_AREA}`}
+          >
+            ← Contents
+          </button>
+        </div>
+      </footer>
+    </ReaderFrame>
+  );
+}
+
+/**
+ * The reader for an article that failed to load for a reason other than not
+ * found: the error, and the way back. The article stays in the address, so a
+ * reload tries again.
+ */
+export function ArticleReaderError({ onClose }: { onClose: () => void }) {
+  useCloseOnEscape(onClose);
+  return (
+    <ReaderFrame onClose={onClose}>
+      <p className="text-ink-soft type-meta">
+        Couldn&apos;t load this article. Reload the page to try again.
+      </p>
+    </ReaderFrame>
+  );
+}
+
+/** Esc closes the reader (listener mounted only while the reader is open). */
+function useCloseOnEscape(onClose: () => void) {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+}
+
+/**
+ * The reader's frame: it covers the window when the window is narrow, under
+ * one line with the name and the way back to the list, and sits beside the
+ * list in the Spread.
+ */
+function ReaderFrame({
+  onClose,
+  children,
+}: {
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  return (
     <div className="bg-paper animate-in fade-in duration-settle fixed inset-0 z-40 flex flex-col md:static md:z-auto md:min-h-0 md:min-w-0 md:flex-1">
-      {/* On a narrow window the reader takes the window under one line with the
-          name and the way back to the list. */}
       <header className="border-rule px-space-md flex h-11 shrink-0 items-center justify-between border-b md:hidden">
         <button
           type="button"
@@ -97,112 +233,7 @@ export function ArticleReader({
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="px-space-md pt-space-xl pb-space-3xl">
-          <div className="max-w-reading mx-auto">
-            <div>
-              <div className="text-ink-soft type-meta gap-space-xs flex flex-wrap items-center">
-                <span>
-                  {article.feed_title} · {formatAge(article.published_at)}
-                </span>
-                {article.composite_score !== null && !isBlocked && (
-                  <>
-                    <span aria-hidden>·</span>
-                    <MatchBand score={article.composite_score} />
-                  </>
-                )}
-              </div>
-
-              <h1 className="type-heading mt-space-sm">{article.title}</h1>
-
-              <div className="mt-space-md gap-space-sm flex items-center">
-                {article.author && (
-                  <span className="text-ink-soft type-meta">
-                    {article.author}
-                  </span>
-                )}
-                <RatingControl
-                  articleId={article.id}
-                  rating={rating}
-                  className="ml-auto"
-                />
-              </div>
-
-              {article.score_reasoning !== null && !isBlocked && (
-                <section className="border-rule mt-space-md py-space-sm border-y">
-                  <h2 className="text-ink-soft type-kicker">Why it is here</h2>
-                  <p className="type-meta mt-space-2xs">
-                    {article.score_reasoning}
-                  </p>
-                </section>
-              )}
-            </div>
-
-            {detailQuery.isError ? (
-              <p className="text-ink-soft type-meta mt-space-xl">
-                Couldn&apos;t load this article.{" "}
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`underline ${HIT_AREA}`}
-                >
-                  Open the original
-                </a>
-              </p>
-            ) : detailQuery.isPending ? (
-              <div className="mt-space-xl space-y-space-sm">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-[92%]" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-[85%]" />
-                <Skeleton className="h-4 w-[70%]" />
-                <Skeleton className="mt-space-lg h-4 w-full" />
-                <Skeleton className="h-4 w-[88%]" />
-                <Skeleton className="h-4 w-[60%]" />
-              </div>
-            ) : bodyHtml === null ? (
-              <p className="text-ink-soft type-meta mt-space-xl">
-                This article has no content.{" "}
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`underline ${HIT_AREA}`}
-                >
-                  Open the original
-                </a>
-              </p>
-            ) : (
-              <div
-                className="article-container mt-space-lg"
-                dangerouslySetInnerHTML={{ __html: bodyHtml }}
-              />
-            )}
-
-            <footer className="border-rule mt-space-xl pt-space-md gap-space-sm type-meta flex flex-col border-t">
-              {categories.length > 0 && (
-                <div className="text-ink-soft">
-                  <CategoryLabel categories={categories} />
-                </div>
-              )}
-              <div className="gap-space-md flex items-center">
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`text-accent underline ${HIT_AREA}`}
-                >
-                  Read at the source
-                </a>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className={`text-accent ml-auto ${HIT_AREA}`}
-                >
-                  ← Contents
-                </button>
-              </div>
-            </footer>
-          </div>
+          <div className="max-w-reading mx-auto">{children}</div>
         </div>
       </div>
     </div>

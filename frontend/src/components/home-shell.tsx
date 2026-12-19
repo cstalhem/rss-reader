@@ -4,13 +4,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { ArticleList } from "@/components/article-list";
-import { ArticleReader } from "@/components/article-reader";
+import { ArticleReader, ArticleReaderError } from "@/components/article-reader";
 import { BlockedView } from "@/components/blocked-view";
 import { Masthead } from "@/components/masthead";
 import { SectionLine } from "@/components/section-line";
 import { useFeeds } from "@/hooks/useFeeds";
 import { useFeedFolders } from "@/hooks/useFeedFolders";
 import { useArticle } from "@/hooks/useArticle";
+import { ApiError } from "@/lib/api";
 import {
   articleFromSearch,
   resolveSelection,
@@ -87,8 +88,11 @@ export function HomeShell() {
   // so it runs once per heal, never in a loop.
   const query = searchParams.toString();
   const currentHref = query ? `/?${query}` : "/";
-  // An article that does not load is dropped from the address, the same way.
-  const articleMissing = detailQuery.isError;
+  // An article that is not found is dropped from the address, the same way.
+  // Any other error keeps it, so a reload tries again.
+  const articleMissing =
+    detailQuery.error instanceof ApiError && detailQuery.error.status === 404;
+  const articleFailed = detailQuery.isError && !articleMissing;
   const canonicalHref = selectionToHref(
     selection,
     articleMissing ? null : articleId,
@@ -119,7 +123,7 @@ export function HomeShell() {
   // The Spread: from 768 px an open article sits beside the list, each column
   // scrolling by itself under one line across both; below 768 px the Reader
   // covers the window, so none of these classes apply.
-  const spread = openDetail !== null;
+  const spread = openDetail !== null || articleFailed;
 
   // The Spread is one screen tall, so the browser drops the window's scroll
   // while it shows. The list's place is taken when an article is opened and
@@ -188,6 +192,7 @@ export function HomeShell() {
                   />
                 )}
               </div>
+              {articleFailed && <ArticleReaderError onClose={close} />}
               {openDetail !== null && (
                 <OpenReader
                   key={openDetail.id}

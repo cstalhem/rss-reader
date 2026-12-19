@@ -17,6 +17,9 @@ import {
 } from "@/test/mocks/handlers/articles";
 import { server } from "@/test/mocks/server";
 import {
+  createTestQueryClient,
+  createWrapper,
+  render,
   renderWithProviders,
   screen,
   userEvent,
@@ -417,6 +420,24 @@ describe("HomeShell open article in the address", () => {
     expect(asked).toEqual(["999"]);
     expect(closeButtons()).toHaveLength(0);
     expect(nav.state.entries).toHaveLength(1);
+  });
+
+  it("keeps the article in the address and shows the error when it fails for another reason", async () => {
+    server.use(
+      http.get("/api/articles/:id", () =>
+        HttpResponse.json({ detail: "Server error" }, { status: 500 }),
+      ),
+    );
+    // The hook retries other errors; no wait between the retries here.
+    const client = createTestQueryClient();
+    client.setDefaultOptions({ queries: { retryDelay: 0 } });
+    nav.reset("/?scope=folder-1&article=999");
+    render(<HomeShell />, { wrapper: createWrapper(client) });
+
+    expect(
+      (await screen.findAllByText(/Couldn.t load this article/)).length,
+    ).toBeGreaterThan(0);
+    expect(currentUrl()).toBe("/?scope=folder-1&article=999");
   });
 
   it("keeps the article when the address is corrected for a missing scope", async () => {
