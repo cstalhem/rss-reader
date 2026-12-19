@@ -20,7 +20,7 @@ function Switch({
       data-size={size}
       className={cn(
         HIT_AREA,
-        "peer group/switch rounded-corner border-ink-soft duration-quick data-[state=checked]:border-checked data-[state=checked]:bg-checked inline-flex shrink-0 items-center border bg-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50 data-[size=default]:h-[26px] data-[size=default]:w-12 data-[size=sm]:h-4 data-[size=sm]:w-7",
+        "peer group/switch rounded-corner border-ink-soft duration-quick data-[state=checked]:border-checked data-[state=checked]:bg-checked disabled:opacity-disabled inline-flex shrink-0 items-center border bg-transparent transition-colors disabled:cursor-not-allowed data-[size=default]:h-[26px] data-[size=default]:w-12 data-[size=sm]:h-4 data-[size=sm]:w-7",
         className,
       )}
       {...props}

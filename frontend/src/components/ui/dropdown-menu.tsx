@@ -76,7 +76,7 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       className={cn(
-        "group/dropdown-menu-item focus:bg-tint focus:text-ink not-data-[variant=destructive]:focus:**:text-ink data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-tint data-[variant=destructive]:focus:text-danger data-[variant=destructive]:*:[svg]:text-danger rounded-corner type-control relative flex min-h-11 cursor-default items-center gap-1.5 px-1.5 py-1 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/dropdown-menu-item focus:bg-tint focus:text-ink not-data-[variant=destructive]:focus:**:text-ink data-[variant=destructive]:text-danger data-[variant=destructive]:focus:bg-tint data-[variant=destructive]:focus:text-danger data-[variant=destructive]:*:[svg]:text-danger rounded-corner type-control data-disabled:opacity-disabled relative flex min-h-11 cursor-default items-center gap-1.5 px-1.5 py-1 outline-hidden select-none data-disabled:pointer-events-none data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -98,7 +98,7 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       className={cn(
-        "focus:bg-tint focus:text-ink focus:**:text-ink rounded-corner type-control relative flex min-h-11 cursor-default items-center gap-1.5 py-1 pr-8 pl-1.5 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "focus:bg-tint focus:text-ink focus:**:text-ink rounded-corner type-control data-disabled:opacity-disabled relative flex min-h-11 cursor-default items-center gap-1.5 py-1 pr-8 pl-1.5 outline-hidden select-none data-disabled:pointer-events-none data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       checked={checked}
@@ -141,7 +141,7 @@ function DropdownMenuRadioItem({
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
       className={cn(
-        "focus:bg-tint focus:text-ink focus:**:text-ink rounded-corner type-control relative flex min-h-11 cursor-default items-center gap-1.5 py-1 pr-8 pl-1.5 outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "focus:bg-tint focus:text-ink focus:**:text-ink rounded-corner type-control data-disabled:opacity-disabled relative flex min-h-11 cursor-default items-center gap-1.5 py-1 pr-8 pl-1.5 outline-hidden select-none data-disabled:pointer-events-none data-inset:pl-7 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

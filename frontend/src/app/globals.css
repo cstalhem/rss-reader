@@ -11,7 +11,7 @@
  * next/font CSS variables are also mapped here (they are var() references and
  * are NOT auto-detected by Tailwind — this explicit mapping is required).
  *
- * `--color-*: initial` removes every Tailwind default colour, so the 19 colour
+ * `--color-*: initial` removes every Tailwind default colour, so the 21 colour
  * roles are the only colours a utility can name. `transparent` and `current`
  * are keywords, not colours, and stay.
  */
@@ -22,9 +22,11 @@
   --color-paper: var(--paper);
   --color-raised: var(--raised);
   --color-tint: var(--tint);
+  --color-tint-soft: var(--tint-soft);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-checked: var(--checked);
@@ -59,15 +61,18 @@
   --spacing-gutter: var(--gutter);
   --container-reading: var(--reading-column);
   --container-list: var(--list-column);
+  --opacity-disabled: var(--disabled-opacity);
   --transition-duration-quick: var(--motion-quick);
   --transition-duration-settle: var(--motion-settle);
   --ease-standard: var(--motion-standard);
 }
 
 /*
- * SINGLE SOURCE OF TRUTH for theme colours — the 19 colour roles. `:root` is
+ * SINGLE SOURCE OF TRUTH for theme colours — the 21 colour roles. `:root` is
  * the light theme and `.dark` its override (next-themes, attribute="class").
- * The palette is Espresso & Orange.
+ * The palette is Espresso & Orange. `rule-soft` (dividers between rows and
+ * inside panels) and `tint-soft` (tinted panels, the strip of a text field)
+ * are mixed from their base role in each theme.
  */
 :root {
   --paper: #f9f8f7;
@@ -89,6 +94,8 @@
   --info-wash: #e3f0fe;
   --danger: #b61537;
   --danger-wash: #fee8e8;
+  --rule-soft: color-mix(in srgb, var(--rule) 60%, transparent);
+  --tint-soft: color-mix(in srgb, var(--tint) 50%, transparent);
   --corner: 1px;
 }
 
@@ -112,6 +119,8 @@
   --info-wash: #19324c;
   --danger: #feaaac;
   --danger-wash: #482425;
+  --rule-soft: color-mix(in srgb, var(--rule) 60%, transparent);
+  --tint-soft: color-mix(in srgb, var(--tint) 50%, transparent);
 }
 
 /*
@@ -135,6 +144,8 @@
   --reading-column: 66ch;
   --list-column: 240px;
   --motion-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* Every disabled control: `opacity-disabled`. */
+  --disabled-opacity: 0.5;
 }
 @media (min-width: 640px) {
   :root {

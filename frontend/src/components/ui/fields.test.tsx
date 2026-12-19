@@ -40,7 +40,7 @@ describe("text fields", () => {
   it("have no box: a half-strength tint strip with an ink-soft line under it", () => {
     const fields = renderFields();
     for (const c of Object.values(fields)) {
-      expect(c).toContain("bg-tint/50");
+      expect(c).toContain("bg-tint-soft");
       expect(c).toContain("border-b");
       expect(c).toContain("border-ink-soft");
       expect(c).not.toContain("border");
@@ -71,7 +71,7 @@ describe("text fields", () => {
     const el = screen.getByLabelText("off");
     expect(el).toBeDisabled();
     const c = el.className.split(/\s+/);
-    expect(c).toContain("disabled:opacity-50");
+    expect(c).toContain("disabled:opacity-disabled");
     expect(c.filter((x) => /^(dark:)?disabled:bg-/.test(x))).toEqual([]);
   });
 
