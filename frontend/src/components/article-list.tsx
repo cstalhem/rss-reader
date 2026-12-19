@@ -56,7 +56,8 @@ function ArticleRow({
 }) {
   const read = article.is_read;
   const categories = article.categories ?? [];
-  const body = article.score_reasoning ?? article.summary_preview;
+  // An empty reasoning, or one of only whitespace, falls back to the excerpt.
+  const body = article.score_reasoning?.trim() || article.summary_preview;
   return (
     <article
       data-lead={lead ? "" : undefined}

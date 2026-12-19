@@ -184,6 +184,24 @@ describe("ArticleList", () => {
     expect(row).not.toHaveTextContent(/match/i);
   });
 
+  it.each([
+    ["empty", ""],
+    ["only whitespace", "  \n "],
+  ])("shows the excerpt when the reasoning is %s", async (_, reasoning) => {
+    server.use(
+      http.get("/api/articles", () =>
+        HttpResponse.json({
+          items: [{ ...mockArticles[0], score_reasoning: reasoning }],
+          has_more: false,
+        }),
+      ),
+    );
+    renderList();
+
+    const row = (await screen.findByText("Article 1")).closest("article")!;
+    expect(within(row).getByText("Preview of article 1")).toBeInTheDocument();
+  });
+
   it("opens the article when a row is tapped, but a read-dot tap only changes the read state", async () => {
     const user = userEvent.setup();
     let patchedRead: boolean | null = null;
