@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { ArticleList } from "@/components/article-list";
 import { ArticleReader } from "@/components/article-reader";
@@ -106,8 +106,10 @@ export function HomeShell() {
   // it. Closing adds no step.
   const open = (article: ArticleListItem) => {
     const href = selectionToHref(selection, article.id);
-    if (articleId === null) router.push(href, { scroll: false });
-    else router.replace(href, { scroll: false });
+    if (articleId === null) {
+      listScroll.current = window.scrollY;
+      router.push(href, { scroll: false });
+    } else router.replace(href, { scroll: false });
   };
   // No scroll: the page behind the reader keeps its place, so the list is
   // where it was left (Next scrolls to the top on a navigation otherwise).
@@ -118,6 +120,16 @@ export function HomeShell() {
   // scrolling by itself under one line across both; below 768 px the Reader
   // covers the window, so none of these classes apply.
   const spread = openDetail !== null;
+
+  // The Spread is one screen tall, so the browser drops the window's scroll
+  // while it shows. The list's place is taken when an article is opened and
+  // given back once the list has the window again (external system sync).
+  const listScroll = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (spread || listScroll.current === null) return;
+    window.scrollTo(0, listScroll.current);
+    listScroll.current = null;
+  }, [spread]);
 
   return (
     <div

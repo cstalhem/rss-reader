@@ -1,6 +1,14 @@
 import { http, HttpResponse } from "msw";
 import { useSyncExternalStore } from "react";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { HomeShell } from "@/components/home-shell";
 import {
   mockArticleDetail,
@@ -481,6 +489,11 @@ describe("HomeShell Spread", () => {
   };
   const masthead = () =>
     screen.getByRole("heading", { level: 1, name: "The Daily Reader" });
+  const closeButtons = () =>
+    screen.queryAllByRole("button", { name: "← Contents" });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
   it("puts a 240 px list column, scrolling by itself, beside the Reader when an article is open", async () => {
     setWindowWidth(768);
@@ -525,6 +538,32 @@ describe("HomeShell Spread", () => {
     await screen.findByRole("navigation", { name: "Sections" });
 
     expect(masthead().closest(".md\\:hidden")).toBeNull();
+  });
+
+  it("shows the list at the place it was left when '← Contents' is pressed", async () => {
+    // jsdom has no layout, so the window's scroll is a plain number here.
+    let scrollY = 0;
+    vi.spyOn(window, "scrollY", "get").mockImplementation(() => scrollY);
+    vi.spyOn(window, "scrollTo").mockImplementation(((x: number, y: number) => {
+      scrollY = y;
+    }) as typeof window.scrollTo);
+    setWindowWidth(768);
+    const user = userEvent.setup();
+    renderWithProviders(<HomeShell />);
+    const rows = await screen.findAllByRole("article");
+
+    scrollY = 1200;
+    await user.click(rows[2]);
+    const bar = (await screen.findByRole("navigation", { name: "Sections" }))
+      .parentElement!.parentElement!;
+    await within(bar).findByRole("button", { name: "← Contents" });
+    // The Spread is one screen tall, so the browser drops the window's scroll.
+    scrollY = 0;
+
+    await user.click(within(bar).getByRole("button", { name: "← Contents" }));
+
+    await waitFor(() => expect(closeButtons()).toHaveLength(0));
+    expect(scrollY).toBe(1200);
   });
 
   it("puts a folder's feeds on a second line inside the narrow list", async () => {
