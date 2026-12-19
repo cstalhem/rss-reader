@@ -1,12 +1,12 @@
 ---
 name: design-system
-description: Design system vocabulary: colour roles and their jobs, corner, spacing steps, typefaces, text roles, article container, motion. Use to pick a token name or rework a shadcn component.
+description: Design system vocabulary: colour roles and their jobs, corner, spacing steps, opacity, typefaces, text roles, layout names, article container, motion. Use to pick a token name or rework a shadcn component.
 when_to_use: When writing or changing any frontend styling, adding a component with `shadcn add`, or choosing a colour, radius, typeface, text size, spacing or transition.
 ---
 
 # Design system
 
-The tokens are in `frontend/src/app/globals.css`, and `/dev/specimen` (dev server only) shows every role in use. The palette is Espresso & Orange, one design, no switch.
+The tokens are in `frontend/src/app/globals.css`, and `/dev/specimen` (dev server only) shows every role in use. The palette is Espresso & Orange, in a light and a dark theme.
 
 ## Colour roles (utilities: `bg-paper`, `text-ink`, `border-rule`, …)
 
@@ -15,9 +15,11 @@ The tokens are in `frontend/src/app/globals.css`, and `/dev/specimen` (dev serve
 | `paper` | Page background |
 | `raised` | Menus, dialogs, popovers, cards: a surface above the page |
 | `tint` | Hovered and selected background |
+| `tint-soft` | `tint` at 50%: tinted panels and the strip of a text field |
 | `ink` | Primary text |
 | `ink-soft` | Secondary text |
 | `rule` | Borders and dividers (the default border colour) |
+| `rule-soft` | `rule` at 60%: dividers between rows and inside panels |
 | `accent` | What can be pressed (links, text buttons) and where focus is |
 | `accent-strong` | Brand orange, used as a fill (the light theme's `checked`, a tinted selected field), not as a text colour |
 | `checked` | Fill of a switch or checkbox that is on: `accent-strong` in the light theme, `ink` in the dark |
@@ -34,11 +36,18 @@ Everything else is ink, soft ink and rules. shadcn's names (`background`, `card`
 
 ## Spacing
 
-`space-2xs` 4, `space-xs` 8, `space-sm` 12, `space-md` 16, `space-lg` 24, `space-xl` 32, `space-2xl` 48, `space-3xl` 64 px (rem). Use as `p-space-md`, `gap-space-sm`. `gutter` is the one layout name: `space-md` below 640 px, `space-xl` from 640 px. Breakpoints are Tailwind's.
+`space-2xs` 4, `space-xs` 8, `space-sm` 12, `space-md` 16, `space-lg` 24, `space-xl` 32, `space-2xl` 48, `space-3xl` 64 px (rem). Use as `p-space-md`, `gap-space-sm`. `gutter` is a layout name beside the two widths under Layout names: `space-md` below 640 px, `space-xl` from 640 px. Breakpoints are Tailwind's.
+
+## Opacity and alpha
+
+- `opacity-disabled` (0.5) dims every disabled control, in `components/ui/` and in page code.
+- A dimmed row (a read article, a blocked article, a rejected auto-group) takes `ink-soft` for its text and no opacity, so its buttons keep their own colours.
+- A softer divider or panel is `rule-soft` or `tint-soft`, never `border-rule/60` or `bg-tint/40`.
+- Raw opacity and alpha live only in `components/ui/`: the button's hover, the dialog's scrim and the checked field's wash. Outside it the lint fails on `opacity-<n>` and on a colour with an `/<n>` alpha.
 
 ## Primitives
 
-Primitives live in `components/ui/`.
+Primitives live in `components/ui/`. Page code does not restyle a primitive with named utilities, such as `rounded-full` or padding on a `Button`: a look the page needs is a variant or size of the primitive. No check enforces this.
 
 **Button variants** (`variant`):
 
@@ -59,7 +68,7 @@ Labels are sentence case in `type-control` at weight 500. A red Cancel is wrong:
 
 **Switch and checkbox**: a switch is 48 × 26 px with an 18 px square thumb (`sm`: 28 × 16 px); a checkbox is 18 px. Both have a 1 px corner, an `ink-soft` edge, and the `checked` fill with a check mark when on. Both keep a 44 px hit area.
 
-**Fields**: input, textarea and select trigger are a strip of `tint` at half strength with an `ink-soft` line under it, at least 44 px tall, with `type-control` text at every width. An invalid field turns the line `danger`; there is no ring.
+**Fields**: input, textarea and select trigger are a strip of `tint-soft` with an `ink-soft` line under it, at least 44 px tall, with `type-control` text at every width. An invalid field turns the line `danger`; there is no ring.
 
 **Focus**: one rule in `globals.css` draws a 2 px `accent` outline with a 2 px offset on `:focus-visible`. Primitives carry no `outline-none` or focus-ring classes. Rows of menus, search lists and open selects, the panels of dialogs and drawers, and the command input keep `outline-hidden`; rows show the `tint` highlight instead.
 
@@ -110,7 +119,7 @@ Put `article-container` on the reader's content wrapper. It applies the roles to
 
 ## Layout names
 
-Two widths have names because two places must agree on them: `max-w-reading` (the reading column, 66ch, shared by the Reader and the article container) and `w-list` (the Spread's list column, 240 px). Other widths and heights are stated where they are used.
+The layout names are `gutter` (under Spacing) and two widths that have names because two places must agree on them: `max-w-reading` (the reading column, 66ch, shared by the Reader and the article container) and `w-list` (the Spread's list column, 240 px). Other widths and heights are stated where they are used.
 
 ## Motion
 
@@ -121,7 +130,7 @@ Two widths have names because two places must agree on them: `max-w-reading` (th
 1. Replace every shadcn colour name using this map: `background` → `paper`; `card`, `popover` → `raised`; `muted`, `accent`, `secondary`, `sidebar-accent` → `tint`; `foreground` → `ink`; `muted-foreground` → `ink-soft`; `border`, `input` → `rule`; `primary` as text and `ring` → `accent`; `primary` as a fill → `ink` (the default button) or `checked` (a switch or checkbox); `destructive` → `danger`.
 2. Replace `rounded-*` steps with `rounded-corner` (or `rounded-full`) and delete `shadow-*`.
 3. Replace `font-sans`/`serif`/`mono` with a typeface name.
-4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin, gap or space (`p-4`, `gap-1.5`, `space-y-2`; `0`, `px` and `auto` pass), and on a size in brackets. In every file it fails on a stylesheet import other than `layout.tsx`'s import of `globals.css`, and in files outside `components/ui/` on an inline style, a style element and a colour in brackets such as `bg-[#...]`. It does not fail on raw colours such as `text-zinc-500`, and not on widths and heights.
+4. Run `cd frontend && bun run lint`. In every file it fails on shadcn's colour names (except `accent`), Tailwind's radius steps, `font-sans`, `font-serif`, `font-mono` and `font-heading`, and `shadow` and `drop-shadow` utilities. In files outside `components/ui/` it also fails on a raw Tailwind text size, on a numeric padding, margin, gap or space (`p-4`, `gap-1.5`, `space-y-2`; `0`, `px` and `auto` pass), and on a size in brackets. In every file it fails on a stylesheet import other than `layout.tsx`'s import of `globals.css`, and in files outside `components/ui/` on an inline style, a style element, a colour in brackets such as `bg-[#...]`, an `opacity-<n>` and a colour with an `/<n>` alpha. It does not fail on raw colours such as `text-zinc-500`, and not on widths and heights.
 5. Search the component for `accent`: lint lets it through because it is a project colour role, but in shadcn it meant a hover background and here it means the orange accent. Hover and selected backgrounds are `tint`.
 
 ## Anti-patterns
@@ -129,4 +138,5 @@ Two widths have names because two places must agree on them: `max-w-reading` (th
 - WRONG: `bg-[#f9f8f7]`, `text-zinc-500`, `rounded-lg`, `shadow-md`, `font-sans` outside the names above. RIGHT: `bg-paper`, `text-ink-soft`, `rounded-corner`, a `raised` surface with `border-rule`, `font-label`.
 - WRONG: a status colour as decoration. RIGHT: status colours only in messages about an outcome.
 - WRONG: `text-sm`, `p-4` or `gap-[10px]` outside `components/ui/`. RIGHT: `type-meta`, `p-space-md`, `gap-space-sm`.
+- WRONG: `opacity-60` on a read row, or `border-rule/50` between rows. RIGHT: `text-ink-soft` on the row, `border-rule-soft`.
 - WRONG: an inline `font-size` for a heading. RIGHT: `type-heading`, or the container's tag styles inside an article.
