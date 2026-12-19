@@ -24,18 +24,21 @@ function renderBlockedView() {
 }
 
 describe("BlockedView", () => {
-  it("groups blocked articles by blocking category, showing counts and a shared article under both groups", async () => {
+  it("groups blocked articles by blocking category, headed by the category's name only, and a shared article under both groups", async () => {
     renderBlockedView();
 
-    const cryptoHeading = await screen.findByText("Crypto");
-    expect(cryptoHeading.closest("h2")).toHaveTextContent("2 articles");
-
-    const gossipHeading = screen.getByText("Celebrity Gossip");
-    expect(gossipHeading.closest("h2")).toHaveTextContent("1 article");
-
-    // The fallback group for a reweighted category.
-    const fallbackHeading = screen.getByText("No longer blocked");
-    expect(fallbackHeading.closest("h2")).toHaveTextContent("1 article");
+    // No count: one from the loaded page would break the rule that counts
+    // come from the backend.
+    await screen.findByText("Crypto");
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent);
+    expect(headings).toEqual([
+      "Crypto",
+      "Celebrity Gossip",
+      // The fallback group for a reweighted category.
+      "No longer blocked",
+    ]);
 
     // The double-blocked article appears under both of its groups.
     const occurrences = screen.getAllByText(

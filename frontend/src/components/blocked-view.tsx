@@ -142,12 +142,8 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
       {secondLine}
       {groups.map((group) => (
         <section key={group.name}>
-          <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs flex items-baseline">
-            <span className="text-ink type-kicker">{group.name}</span>
-            <span className="text-ink-soft type-meta">
-              {group.articles.length} article
-              {group.articles.length === 1 ? "" : "s"}
-            </span>
+          <h2 className="bg-paper text-ink type-kicker px-space-md pt-space-md pb-space-2xs">
+            {group.name}
           </h2>
           {group.articles.map((article, i) => (
             <BlockedRow
