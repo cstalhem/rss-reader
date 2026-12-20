@@ -46,7 +46,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       // Sonner's own stylesheet casts a shadow; an inline style outranks it.
-      toastOptions={{ style: { boxShadow: "none" } }}
+      // It also sets its own typeface and sizes with selectors that outrank a
+      // utility class, so the text roles are marked important.
+      toastOptions={{
+        style: { boxShadow: "none" },
+        classNames: {
+          title: "type-control!",
+          description: "type-meta!",
+          actionButton: "type-control!",
+          cancelButton: "type-control!",
+        },
+      }}
       {...props}
     />
   );

@@ -54,7 +54,9 @@ paths: ["frontend/**"]
 - Token → utility mapping uses `@theme inline` (not plain `@theme`) — plain `@theme` inlines values at parse time and breaks `var()` references.
 - Every visual value has one home: a named token in `globals.css` or a primitive in `components/ui/`; code elsewhere picks from the names and never states a raw value, except widths and heights (below); a new kind of value gets its names before it is used outside primitives. (see skill: design-system)
 - `globals.css` is the only stylesheet; only `layout.tsx` imports it, and outside `components/ui/` the lint also fails on an inline style, a style element and a colour in brackets. (see skill: design-system)
-- A width or height gets a name only where two places must agree (the reading column, the Spread's list column); other layout sizes are stated where they are used. (see skill: design-system)
+- The layout names are `gutter`, `max-w-reading` (the reading column) and `w-list` (the Spread's list column); a width or height gets a name only where two places must agree, and other layout sizes are stated where they are used. (see skill: design-system)
+- Raw opacity and alpha live only in `components/ui/`; page code uses `rule-soft`, `tint-soft` and `opacity-disabled` instead, and dims a row with `ink-soft` text, never with opacity. (see skill: design-system)
+- Page code does not restyle a primitive with named utilities (such as `rounded-full` or padding on a `Button`); a look the page needs is a variant or size of the primitive. No check enforces this. (see skill: design-system)
 - A component added with `shadcn add` is reworked to the project's names before it is committed. (see skill: design-system)
 - Tokens are hand-written in `globals.css`; never re-theme with a shadcn preset, which would overwrite the project's names (see `docs/adr/0015-design-system-owned-vocabulary.md`).
 
@@ -65,7 +67,7 @@ paths: ["frontend/**"]
 - Opening a Dialog from a `DropdownMenuItem`: `event.preventDefault()` in `onSelect` (the menu's focus-restore races the dialog's focus trap otherwise), then close the menu through its `open` state in the same handler so no menu stays open behind the dialog.
 - Unread-first default view, sorted by composite score descending.
 - Mark-as-read: dwell-based auto-mark, 5 s by default (the `mark_read_dwell_seconds` preference) after the reader's content loads — never auto-mark unread.
-- Unread row: full opacity, semibold title and a small filled accent dot; read row: 0.6 opacity and an `ink-soft` check-circle (CircleCheckBig). `ReadDot` in `article-badges.tsx` draws the dot, and only list rows show it.
+- Unread row: `ink` text, semibold title and a small filled accent dot; read row: `ink-soft` text, no opacity, and an `ink-soft` check-circle (CircleCheckBig). `ReadDot` in `article-badges.tsx` draws the dot, and only list rows show it.
 
 ## Testing
 

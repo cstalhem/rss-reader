@@ -56,7 +56,8 @@ function ArticleRow({
 }) {
   const read = article.is_read;
   const categories = article.categories ?? [];
-  const body = article.score_reasoning ?? article.summary_preview;
+  // An empty reasoning, or one of only whitespace, falls back to the excerpt.
+  const body = article.score_reasoning?.trim() || article.summary_preview;
   return (
     <article
       data-lead={lead ? "" : undefined}
@@ -66,8 +67,8 @@ function ArticleRow({
         "px-space-md py-space-md cursor-pointer",
         lead && "py-space-lg",
         open && "bg-tint",
-        read && "opacity-60",
-        !isLast && "border-rule/50 border-b",
+        read && "text-ink-soft",
+        !isLast && "border-rule-soft border-b",
       )}
     >
       <div className="text-ink-soft type-meta gap-space-2xs flex items-center">
@@ -101,12 +102,21 @@ function ArticleRow({
             "mt-space-2xs",
             lead ? "type-heading" : "type-title",
             !read && "weight-unread",
-            // Dense: 2-line clamp at md:. Rest: single-line truncate at md:.
-            // A lead's title always wraps.
-            !lead && (dense ? "line-clamp-2" : "md:truncate"),
           )}
         >
-          {article.title}
+          {/* The row's one control for opening, so a row opens from the
+              keyboard: Enter clicks it, and the click reaches the row. */}
+          <button type="button" className="w-full cursor-pointer text-left">
+            <span
+              className={cn(
+                // Dense: 2-line clamp at md:. Rest: single-line truncate at
+                // md:. A lead's title always wraps.
+                !lead && (dense ? "line-clamp-2" : "md:block md:truncate"),
+              )}
+            >
+              {article.title}
+            </span>
+          </button>
         </h3>
 
         {body && !dense && (

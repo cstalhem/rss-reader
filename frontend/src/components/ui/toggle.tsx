@@ -8,7 +8,7 @@ import { HIT_AREA } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const toggleVariants = cva(
-  `${HIT_AREA} inline-flex h-8 items-center justify-center gap-space-2xs px-space-sm type-control font-medium whitespace-nowrap text-ink-soft transition-colors duration-quick hover:text-ink disabled:pointer-events-none disabled:opacity-50 data-[state=on]:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
+  `${HIT_AREA} inline-flex h-8 min-w-11 items-center justify-center gap-space-2xs px-space-sm type-control font-medium whitespace-nowrap text-ink-soft transition-colors duration-quick hover:text-ink disabled:pointer-events-none disabled:opacity-disabled data-[state=on]:text-ink [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4`,
 );
 
 function Toggle({

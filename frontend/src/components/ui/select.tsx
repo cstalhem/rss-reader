@@ -33,7 +33,7 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "data-[placeholder]:text-ink-soft aria-invalid:border-danger [&_svg:not([class*='text-'])]:text-ink-soft type-control gap-space-xs border-ink-soft bg-tint/50 px-space-sm py-space-xs duration-quick *:data-[slot=select-value]:gap-space-xs flex min-h-11 w-fit items-center justify-between rounded-none border-0 border-b whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "data-[placeholder]:text-ink-soft aria-invalid:border-danger [&_svg:not([class*='text-'])]:text-ink-soft type-control gap-space-xs border-ink-soft bg-tint-soft px-space-sm py-space-xs duration-quick *:data-[slot=select-value]:gap-space-xs disabled:opacity-disabled flex min-h-11 w-fit items-center justify-between rounded-none border-0 border-b whitespace-nowrap transition-colors disabled:cursor-not-allowed *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}
@@ -105,7 +105,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "focus:bg-tint focus:text-ink data-[state=checked]:bg-tint [&_svg:not([class*='text-'])]:text-ink-soft rounded-corner type-control relative flex min-h-11 w-full cursor-default items-center gap-2 py-1.5 pr-8 pl-2 outline-hidden select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "focus:bg-tint focus:text-ink data-[state=checked]:bg-tint [&_svg:not([class*='text-'])]:text-ink-soft rounded-corner type-control data-[disabled]:opacity-disabled relative flex min-h-11 w-full cursor-default items-center gap-2 py-1.5 pr-8 pl-2 outline-hidden select-none data-[disabled]:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className,
       )}
       {...props}

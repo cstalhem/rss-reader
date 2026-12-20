@@ -9,7 +9,7 @@ export function SettingsPlaceholder({
   return (
     <div className="gap-space-md flex flex-col">
       <h2 className="type-title">{title}</h2>
-      <div className="border-rule/60 bg-tint/20 rounded-corner gap-space-xs px-space-lg py-space-3xl flex flex-col items-center justify-center border border-dashed text-center">
+      <div className="border-rule-soft bg-tint-soft rounded-corner gap-space-xs px-space-lg py-space-3xl flex flex-col items-center justify-center border border-dashed text-center">
         <span className="text-ink-soft type-meta">Coming soon</span>
         <span className="text-ink-soft type-meta max-w-sm">{blurb}</span>
       </div>

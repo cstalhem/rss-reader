@@ -221,7 +221,9 @@ export function SectionLine({
       <div ref={barRef} className="bg-paper sticky top-0 z-10 border-b">
         <div className="gap-space-2xs px-space-md flex items-center">
           {showFeed || blocked ? (
-            <div className="gap-space-xs py-space-xs flex min-w-0 flex-1 items-center">
+            // The end padding keeps the ×'s 44 px hit area off the next
+            // control's when a long name pushes the × to the end.
+            <div className="gap-space-xs py-space-xs pr-space-2xs flex min-w-0 flex-1 items-center">
               <span className="type-control px-space-sm truncate">
                 {blocked ? "Blocked" : selectedFeed?.title}
               </span>

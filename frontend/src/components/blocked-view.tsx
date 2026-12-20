@@ -42,8 +42,8 @@ function BlockedRow({
     <article
       onClick={() => onOpen(article)}
       className={cn(
-        "gap-space-xs px-space-md py-space-xs flex cursor-pointer items-center opacity-60",
-        !isLast && "border-rule/50 border-b",
+        "gap-space-xs px-space-md py-space-xs text-ink-soft flex cursor-pointer items-center",
+        !isLast && "border-rule-soft border-b",
       )}
     >
       <div className="min-w-0 flex-1">
@@ -55,16 +55,15 @@ function BlockedRow({
       </div>
       <Button
         variant="ghost"
-        size="icon"
+        size="sm"
         aria-label={`Rescue "${article.title}"`}
-        className="md:rounded-corner md:gap-space-2xs md:px-space-sm shrink-0 rounded-full md:w-auto"
         onClick={(e) => {
           e.stopPropagation();
           onRescue(article.id);
         }}
       >
-        <LifeBuoy className="size-5 md:size-4" />
-        <span className="hidden md:inline">Rescue</span>
+        <LifeBuoy data-icon="inline-start" />
+        Rescue
       </Button>
     </article>
   );
@@ -142,12 +141,8 @@ export function BlockedView({ onOpen, secondLine }: BlockedViewProps) {
       {secondLine}
       {groups.map((group) => (
         <section key={group.name}>
-          <h2 className="bg-paper gap-space-xs px-space-md pt-space-md pb-space-2xs flex items-baseline">
-            <span className="text-ink type-kicker">{group.name}</span>
-            <span className="text-ink-soft type-meta">
-              {group.articles.length} article
-              {group.articles.length === 1 ? "" : "s"}
-            </span>
+          <h2 className="bg-paper text-ink type-kicker px-space-md pt-space-md pb-space-2xs">
+            {group.name}
           </h2>
           {group.articles.map((article, i) => (
             <BlockedRow

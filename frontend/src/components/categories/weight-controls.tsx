@@ -74,7 +74,7 @@ export function WeightControl({
             disabled={disabled}
             onClick={() => onChange(weight)}
             className={cn(
-              "border-rule type-meta gap-space-2xs px-space-xs py-space-2xs inline-flex min-w-0 items-center justify-center border-r whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:opacity-50",
+              "border-rule type-meta gap-space-2xs px-space-xs py-space-2xs disabled:opacity-disabled inline-flex min-w-0 items-center justify-center border-r whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed",
               fullWidth && "flex-1 md:flex-none",
               active ? "bg-ink text-paper" : "text-ink-soft hover:bg-tint",
             )}

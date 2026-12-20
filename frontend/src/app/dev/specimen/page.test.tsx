@@ -23,6 +23,7 @@ afterEach(() => {
 
 const TEXT_ROLES = [
   "nameplate",
+  "masthead",
   "headline",
   "heading",
   "title",
@@ -101,6 +102,9 @@ describe("specimen page", () => {
     const swatch = label.parentElement!.querySelector(".bg-accent-strong");
     expect(swatch).not.toBeNull();
     expect(swatch).toBeEmptyDOMElement();
+    // The soft roles: a divider between rows and a tinted panel.
+    expect(screen.getByText("Soft rule")).toHaveClass("border-rule-soft");
+    expect(screen.getByText("Soft tint")).toHaveClass("bg-tint-soft");
   });
 
   it("uses only the project's spacing and text names", () => {
@@ -131,7 +135,7 @@ describe("specimen page", () => {
     expect(raw).toEqual([]);
   });
 
-  it("shows one sample of each of the 11 text roles", () => {
+  it("shows one sample of each of the 12 text roles", () => {
     renderWithProviders(<SpecimenPage />);
     const section = document.querySelector("[data-section=text-roles]")!;
     for (const role of TEXT_ROLES) {

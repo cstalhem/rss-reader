@@ -129,6 +129,7 @@ function Row({ children }: { children: React.ReactNode }) {
 
 const TEXT_ROLES = [
   ["nameplate", "type-nameplate", "RSS Reader"],
+  ["masthead", "type-masthead", "The Daily Reader"],
   ["headline", "type-headline", "A headline for the lead story"],
   ["heading", "type-heading", "A section heading"],
   ["title", "type-title", "An article title in a list"],
@@ -194,6 +195,14 @@ export default function SpecimenPage() {
             className="bg-accent-strong rounded-corner size-space-xl"
           />
           <p className="type-control">Primary fill</p>
+        </div>
+        <div className="gap-space-xs flex flex-col self-start">
+          <p className="type-meta border-rule-soft py-space-xs border-b">
+            Soft rule
+          </p>
+          <p className="type-meta bg-tint-soft rounded-corner px-space-sm py-space-xs">
+            Soft tint
+          </p>
         </div>
         <p className="type-meta text-ink-soft">
           Ink, soft ink, rules and the paper and raised surfaces appear

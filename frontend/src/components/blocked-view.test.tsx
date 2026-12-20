@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { BlockedView } from "@/components/blocked-view";
+import { Button } from "@/components/ui/button";
 import { mockBlockedArticles } from "@/test/mocks/handlers/articles";
 import { server } from "@/test/mocks/server";
 import {
@@ -24,18 +25,21 @@ function renderBlockedView() {
 }
 
 describe("BlockedView", () => {
-  it("groups blocked articles by blocking category, showing counts and a shared article under both groups", async () => {
+  it("groups blocked articles by blocking category, headed by the category's name only, and a shared article under both groups", async () => {
     renderBlockedView();
 
-    const cryptoHeading = await screen.findByText("Crypto");
-    expect(cryptoHeading.closest("h2")).toHaveTextContent("2 articles");
-
-    const gossipHeading = screen.getByText("Celebrity Gossip");
-    expect(gossipHeading.closest("h2")).toHaveTextContent("1 article");
-
-    // The fallback group for a reweighted category.
-    const fallbackHeading = screen.getByText("No longer blocked");
-    expect(fallbackHeading.closest("h2")).toHaveTextContent("1 article");
+    // No count: one from the loaded page would break the rule that counts
+    // come from the backend.
+    await screen.findByText("Crypto");
+    const headings = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent);
+    expect(headings).toEqual([
+      "Crypto",
+      "Celebrity Gossip",
+      // The fallback group for a reweighted category.
+      "No longer blocked",
+    ]);
 
     // The double-blocked article appears under both of its groups.
     const occurrences = screen.getAllByText(
@@ -124,6 +128,25 @@ describe("BlockedView", () => {
     expect(
       container.querySelector(".lucide-circle, .lucide-circle-check-big"),
     ).toBeNull();
+  });
+
+  it("gives the Rescue button no class that restyles the primitive", async () => {
+    renderBlockedView();
+    const rescue = await screen.findByRole("button", {
+      name: `Rescue "${mockBlockedArticles[0].title}"`,
+    });
+
+    // The same Button with no className of its own, for comparison.
+    render(
+      <Button
+        variant={rescue.dataset.variant as "ghost"}
+        size={rescue.dataset.size as "sm"}
+      >
+        Plain
+      </Button>,
+    );
+    const plain = screen.getByRole("button", { name: "Plain" });
+    expect(rescue.className).toBe(plain.className);
   });
 
   it("does not open the article when its Rescue button is pressed", async () => {

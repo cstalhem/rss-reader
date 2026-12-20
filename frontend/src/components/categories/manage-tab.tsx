@@ -221,7 +221,7 @@ export function ManageTab() {
         </Button>
       </div>
 
-      <div className="border-rule/60 bg-tint/30 text-ink-soft rounded-corner type-meta gap-space-xs px-space-sm py-space-xs flex items-start border">
+      <div className="border-rule-soft bg-tint-soft text-ink-soft rounded-corner type-meta gap-space-xs px-space-sm py-space-xs flex items-start border">
         <Info className="mt-space-2xs size-3.5 shrink-0" />
         <span>
           Groups are for display only. They organize this list into shelves and{" "}
@@ -254,7 +254,7 @@ export function ManageTab() {
                 type="button"
                 disabled={bulkUpdate.isPending}
                 onClick={() => applyBatchWeight(weight)}
-                className="border-rule text-ink-soft hover:bg-tint type-meta px-space-xs py-space-2xs border-r transition-colors last:border-r-0 disabled:opacity-50"
+                className="border-rule text-ink-soft hover:bg-tint type-meta px-space-xs py-space-2xs disabled:opacity-disabled border-r transition-colors last:border-r-0"
               >
                 {CATEGORY_WEIGHT_LABEL[weight]}
               </button>
@@ -299,7 +299,7 @@ export function ManageTab() {
               key={shelf.parent.id}
               className="border-rule rounded-corner overflow-hidden border"
             >
-              <header className="bg-tint border-rule/60 gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
+              <header className="bg-tint border-rule-soft gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
                 <div className="gap-space-xs flex min-w-0 items-center">
                   <Folder className="text-ink-soft size-4 shrink-0" />
                   <h4 className="type-meta truncate">
@@ -321,7 +321,7 @@ export function ManageTab() {
                   Ungroup all
                 </Button>
               </header>
-              <div className="divide-rule/60 px-space-sm divide-y">
+              <div className="divide-rule-soft px-space-sm divide-y">
                 {shelf.children.map((category) => (
                   <CategoryRow
                     key={category.id}
@@ -343,7 +343,7 @@ export function ManageTab() {
                 Everything is grouped.
               </p>
             ) : (
-              <div className="divide-rule/60 divide-y">
+              <div className="divide-rule-soft divide-y">
                 {ungrouped.map((category) => (
                   <CategoryRow
                     key={category.id}

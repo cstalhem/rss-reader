@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, userEvent, within } from "@/test/utils";
@@ -393,6 +395,39 @@ describe("SectionLine", () => {
       expect(
         screen.getByRole("navigation", { name: "Sections" }),
       ).toBeInTheDocument();
+    });
+
+    it("leaves room for the ×'s 44 px hit area before the next control when the name is cut short", () => {
+      renderLine({ selection: { type: "feed", id: 10 } });
+      setSecondLineInView(false);
+
+      // jsdom has no layout, so the room is read from the spacing steps. A
+      // cut-short name fills the space, so the × sits at the end of its part
+      // of the line, and only that part's end padding and the line's gap lie
+      // between its box and the next control.
+      const css = readFileSync(
+        resolve(process.cwd(), "src/app/globals.css"),
+        "utf8",
+      );
+      const stepPx = (el: Element, prefix: string) => {
+        const name = [...el.classList]
+          .map((c) => c.match(new RegExp(`^${prefix}-space-([\\w-]+)$`))?.[1])
+          .find(Boolean);
+        if (!name) return 0;
+        const rem = css.match(new RegExp(`--space-${name}:\\s*([\\d.]+)rem`))!;
+        return Number(rem[1]) * 16;
+      };
+      const clear = screen.getByRole("button", { name: "Clear feed" });
+      const part = clear.parentElement!;
+      const line = part.parentElement!;
+      expect(part.lastElementChild).toBe(clear);
+      expect(part.nextElementSibling).not.toBeNull();
+      // The × is 32 px wide with a centred 44 px hit area.
+      expect(clear).toHaveClass("w-8", "after:min-w-11");
+      const overhang = (44 - 32) / 2;
+      expect(stepPx(part, "pr") + stepPx(line, "gap")).toBeGreaterThanOrEqual(
+        overhang,
+      );
     });
 
     it("returns to the feed's folder when the × is tapped", async () => {

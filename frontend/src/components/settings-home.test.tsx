@@ -46,4 +46,11 @@ describe("SettingsHome", () => {
     expect(screen.getByText("Select a setting")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
+
+  it("does not mention a sidebar when no section is chosen", () => {
+    mockUseIsMobile.mockReturnValue(false);
+    renderHome();
+
+    expect(document.body).not.toHaveTextContent(/sidebar/i);
+  });
 });

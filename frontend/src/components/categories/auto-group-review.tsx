@@ -70,11 +70,11 @@ export function AutoGroupReview({
             <section
               key={group.parent}
               className={cn(
-                "border-rule rounded-corner border transition-opacity",
-                isRejected && "opacity-45",
+                "border-rule rounded-corner border transition-colors",
+                isRejected && "text-ink-soft",
               )}
             >
-              <header className="border-rule/60 gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
+              <header className="border-rule-soft gap-space-xs px-space-sm py-space-xs flex items-center justify-between border-b">
                 <h4 className="type-meta">{group.parent}</h4>
                 <Button
                   size="sm"
@@ -86,7 +86,7 @@ export function AutoGroupReview({
                   {isRejected ? "Rejected — restore" : "Reject"}
                 </Button>
               </header>
-              <ul className="divide-rule/60 px-space-sm divide-y">
+              <ul className="divide-rule-soft px-space-sm divide-y">
                 {group.children.map((child) => {
                   const key = childKey(group.parent, child);
                   const dropped = droppedChildren.has(key);

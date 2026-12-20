@@ -56,6 +56,20 @@ describe("RatingControl", () => {
     );
   });
 
+  it("keeps the 44 px hit areas of thumbs down and thumbs up apart", () => {
+    renderControl(null);
+    // jsdom has no layout. A hit area is the item's box, grown to 44 px and
+    // centred on it; an item at least 44 px wide keeps its area inside its
+    // own box, so two items side by side cannot overlap.
+    for (const name of ["Thumbs down", "Thumbs up"]) {
+      expect(screen.getByRole("radio", { name }), name).toHaveClass(
+        "min-w-11",
+        "after:size-full",
+        "after:min-w-11",
+      );
+    }
+  });
+
   it("tapping up sends value:1", async () => {
     const getBody = stubRating();
     const user = userEvent.setup();

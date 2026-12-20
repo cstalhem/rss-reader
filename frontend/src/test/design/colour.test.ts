@@ -32,7 +32,10 @@ const PALETTE = {
 /** `checked` resolves to another role in each theme (#177 D10: accent-strong light, ink dark). */
 const CHECKED = { light: "accent-strong", dark: "ink" } as const;
 
-const ROLES = [...Object.keys(PALETTE), "checked"];
+/** Mixed from a base role in each theme (#312 D2). */
+const SOFT = ["rule-soft", "tint-soft"];
+
+const ROLES = [...Object.keys(PALETTE), "checked", ...SOFT];
 
 /** WCAG 2.x relative luminance and contrast ratio of two #rrggbb colours. */
 function contrast(a: string, b: string): number {
@@ -60,8 +63,8 @@ function declarations(selector: string): Record<string, string> {
 }
 
 describe("colour roles", () => {
-  it("defines the 19 roles at :root and .dark with the Espresso & Orange values", () => {
-    expect(ROLES).toHaveLength(19);
+  it("defines the 21 roles at :root and .dark with the Espresso & Orange values", () => {
+    expect(ROLES).toHaveLength(21);
     const light = declarations(":root");
     const dark = declarations(".dark");
     for (const [role, [l, d]] of Object.entries(PALETTE)) {
@@ -82,7 +85,7 @@ describe("colour roles", () => {
     );
   });
 
-  it("maps exactly the 19 roles to colour utilities", () => {
+  it("maps exactly the 21 roles to colour utilities", () => {
     const theme = css.match(/@theme inline\s*\{([^}]*)\}/)![1];
     const mapped = [...theme.matchAll(/--color-([\w-]+)\s*:\s*([^;]+);/g)].map(
       ([, name, v]) => [name, v.trim()],
@@ -140,9 +143,11 @@ describe("lint guard", () => {
       `hover:${utility}`,
       `[&_a]:${utility}`,
     ]) {
-      expect(
-        await lint(`export const a = <div className="flex ${written}" />;`),
-      ).toHaveLength(1);
+      // A written alpha is also flagged in page code, by its own rule.
+      const found = await lint(
+        `export const a = <div className="flex ${written}" />;`,
+      );
+      expect(found.filter((m) => /shadcn/.test(m.message))).toHaveLength(1);
     }
   });
 
@@ -155,7 +160,7 @@ describe("lint guard", () => {
   it("passes the project's names", async () => {
     expect(
       await lint(
-        `export const a = <div className="bg-paper text-ink-soft border-rule ring-accent/50 bg-accent-strong text-danger bg-raised" />;`,
+        `export const a = <div className="bg-paper text-ink-soft border-rule bg-accent-strong text-danger bg-raised" />;`,
       ),
     ).toHaveLength(0);
     expect(await lint(`export const a = "var(--sidebar-width)";`)).toHaveLength(
@@ -179,5 +184,17 @@ describe("Tailwind colours", () => {
 
     expect(red).not.toMatch(/\.bg-red-500/);
     expect(white).not.toMatch(/\.text-white/);
+  });
+});
+
+describe("selected text", () => {
+  it("takes the highlight colour anywhere in the app", async () => {
+    const compiler = await compile(css, {
+      base: process.cwd(),
+      onDependency: () => {},
+    });
+    const out = compiler.build([]);
+    const rule = out.match(/(?:^|\})\s*::selection\s*\{([^}]*)\}/)?.[1];
+    expect(rule).toMatch(/background-color:\s*var\(--highlight\)/);
   });
 });
